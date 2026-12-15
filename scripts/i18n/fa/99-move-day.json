@@ -101,7 +101,7 @@
     ],
     [
       "Reach ([\\d,]+) in a week to earn ([\\d,]+) XP, once a week\\. ([\\d,]+) is the health minimum\\.",
-      "اگه توی یه هفته به {n1} برسی، ⁦{n2} XP⁩ می‌گیری، هفته‌ای یه بار. {n3} حداقلِ لازم برای سلامتیه."
+      "اگه توی یه هفته به {n1} برسی، ⁦{n2}\u00a0XP⁩ می‌گیری، هفته‌ای یه بار. {n3} حداقلِ لازم برای سلامتیه."
     ],
     [
       "Your weekly goal is ([\\d,]+) Move minutes\\. ([\\d,]+) is the health minimum\\.",

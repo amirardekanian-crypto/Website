@@ -7,7 +7,7 @@
 // lifts labelled so in a new cycle's first days (and the Last cycle line not repeating them); Your weeks: the calendar with the week's row tinted, today
 // ringed, sessions of planned and time trained; Move minutes with a bar a week, the dashed line, "N more to earn" only this week and only from the
 // server's rule, the server's paid XP on a closed week and never a payout it has not made, a tap on a week choosing it in the chart AND the calendar,
-// Back to this week; Add activity and How it works still there. Screenshots at 390 and 320 px, English and Farsi, light and dark.
+// Back to this week; Add activity and How it works still there. Polish (2026-12-15): Milestones aligned across columns, XP kept with its number, the athlete card's picture drawn whole at 2:1. Screenshots at 390 and 320 px, English and Farsi, light and dark.
 // Serve the repo first (python -m http.server <port> --bind 127.0.0.1; see lib.js: PLAYWRIGHT, CHROMIUM, BASE), then run this.
 'use strict';
 const path = require('path');
@@ -185,6 +185,8 @@ async function main() {
       r = await read();
       t.check('a tap on week 2: chosen in the chart AND the calendar, 320 of 300, Week 2 and its day, Goal reached with the server\'s +150 XP, its breakdown and steps, no "more to earn", Back to this week, today still ringed',
         r.selBar === 'W2' && r.sel.length === 1 && /^W2/.test(r.sel[0]) && r.n === '320 of 300' && /^Week 2 · /.test(r.w) && r.st === 'Goal reached+150 XP' && /Plan 224/.test(r.keys) && /7,800 steps/.test(r.steps) && !/Goal 7,000/.test(r.steps) && r.go === 'Back to this week' && r.now, JSON.stringify(r).slice(0, 500));
+      const pill = await p.evaluate(() => { const e = document.querySelector('#fw-wrap .fw-mv-st .fw-mv-xp'); return e ? { ws: getComputedStyle(e).whiteSpace, nb: /\d\u00a0XP$/.test(e.textContent), h: Math.round(e.getBoundingClientRect().height) } : null; });
+      t.check('the paid week\'s "+150 XP" pill keeps its number and unit together (no-break space, no wrap, one line)', pill && pill.ws === 'nowrap' && pill.nb && pill.h < 30, JSON.stringify(pill));
       await p.screenshot({ path: path.join(shots, 'weeks-review-390.png'), fullPage: true });
       await p.click('#fw-wrap .fw-mv-go'); await H.settle(p);
       r = await read();
@@ -216,6 +218,19 @@ async function main() {
       const clear = await p.evaluate(() => { const bad = []; document.querySelectorAll('#fw-wrap .fw-wb b').forEach(b => { b.scrollIntoView({ block: 'center' });
         const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!hit || !b.contains(hit) && hit !== b) bad.push(b.textContent); }); scrollTo(0, 0); return bad; });
       t.check(`${w}px ${fa ? 'Farsi' : 'English'}${dark ? ' dark' : ''}: no Move number is crossed by the target line`, clear.length === 0, JSON.stringify(clear));
+      // Polish (2026-12-15): in each row of Milestones the numbers and the bars line up across the two columns, whatever the names do ("Sessions with Amir" wraps at 320).
+      const al = await p.evaluate(() => { const top = (e, s) => Math.round(e.querySelector(s).getBoundingClientRect().top * 10) / 10;
+        const cs = [...document.querySelectorAll('#sb-wrap .sb-c')], rows = [[cs[0], cs[1]], [cs[2], cs[3]]];
+        return rows.map(([a, b]) => ({ n: [top(a, '.sb-n'), top(b, '.sb-n')], bar: [top(a, '.sb-bar'), top(b, '.sb-bar')], lab: [a.querySelector('.sb-l').getClientRects().length && Math.round(a.querySelector('.sb-l').getBoundingClientRect().height), Math.round(b.querySelector('.sb-l').getBoundingClientRect().height)] })); });
+      t.check(`${w}px ${fa ? 'Farsi' : 'English'}${dark ? ' dark' : ''}: Milestones' numbers and bars line up across both columns in both rows`, al.every(r => r.n[0] === r.n[1] && r.bar[0] === r.bar[1]), JSON.stringify(al));
+      // The Move minutes' XP stays with its number (no break between them, the pill never wraps).
+      const xp = await p.evaluate(() => { const l = document.querySelector('#fw-wrap .fw-mv-left'), x = l && l.textContent.trim();
+        return { left: !!x && /[\d۰-۹]\u00a0(XP|امتیاز)$/.test(x), text: x, pills: [...document.querySelectorAll('#fw-wrap .fw-mv-xp')].map(e => getComputedStyle(e).whiteSpace) }; });
+      t.check(`${w}px ${fa ? 'Farsi' : 'English'}${dark ? ' dark' : ''}: "more to earn N XP" ends in a no-break space between the number and its unit, and the XP pills do not wrap`, xp.left === true && xp.pills.every(x => x === 'nowrap'), JSON.stringify(xp));
+      // The athlete card's picture is drawn whole, at its file's 2:1 shape (nothing cropped, so no head is cut), and the card does not run off the side.
+      const crop = await p.evaluate(() => { const img = document.querySelector('.pf-pic img'), r = img.getBoundingClientRect();
+        return { w: Math.round(r.width), h: Math.round(r.height), nat: img.naturalWidth && Math.round(img.naturalWidth / img.naturalHeight * 100) / 100, fit: getComputedStyle(img).objectFit }; });
+      t.check(`${w}px ${fa ? 'Farsi' : 'English'}${dark ? ' dark' : ''}: the athlete card's picture is drawn whole at the file's 2:1 shape`, crop.nat === 2 && Math.abs(crop.w / crop.h - 2) < 0.02, JSON.stringify(crop));
       if (w === 320) {
         const nm = await p.evaluate(() => [...document.querySelectorAll('#trend-wrap .im-cmp .im-oh')].map(e => Math.round(e.getBoundingClientRect().width)));
         t.check(`320px ${fa ? 'Farsi' : 'English'}${dark ? ' dark' : ''}: each comparison's name row has the card's width`, nm.length === 3 && nm.every(x => x >= 200), JSON.stringify(nm));

@@ -1,6 +1,6 @@
 // The emblem cabinet (2026-10-25; Amir picked direction A of the Emblem Cabinet: "go with your picks"): node scripts/headless/cabinet.js [--out <dir for screenshots>]
 //
-// Progress → Achievements is a cabinet of emblems (assets/js/emblems.js draws them), opened as its card on Results since the tool pages (2026-12-11): the level and
+// Progress → Achievements is a cabinet of emblems (assets/js/emblems.js draws them), since the Trophy Room (2026-12-15) a head, the shelf (the level and its XP to the next,
 // Your newest badges (Latest until then: the won ones not seen yet, with New; the three newest when nothing is new), All
 // achievements with a filter (kept on the phone, never synced), a medal for every ten levels and a section per family, each emblem a button that opens its sheet (won: the day, what
 // it paid, how many times, Share it, Tell the crew; not won: how far along, what it pays, the way to the next session); what is seen is this phone's own list; Progress's row says
@@ -114,7 +114,8 @@ async function openMe(browser, o = {}) {
     seed: Object.assign({ _hab_cfg: { onboarded: true, toured: true, installAsked: true, boardSwept: true, updatedAt: Date.now() } }, o.seed || {}) }, o.opts || {}));
 }
 const goCab = async p => { await p.evaluate(() => { goTo('plan'); goTo('achievements'); });   // through Progress, where its door is (it lights the tab it came from, IA-P3-1)
-  await H.until(p, () => !!document.querySelector('#ach-body .cab-grid'), 8000); await p.evaluate(() => document.querySelectorAll('#ach-body .cab-fold[aria-expanded="false"]').forEach(b => b.click())); await H.settle(p); };   // P3-2: a group is one folded row until it is opened
+  await H.until(p, () => !!document.querySelector('#ach-body .cab-grid') && !!document.querySelector('#ach-body .tr-lv') && !!document.querySelector('#ach-body .cab-sec[data-sec="level"]'), 15000); await H.settle(p); await p.evaluate(() => document.querySelectorAll('#ach-body .cab-fold[aria-expanded="false"]').forEach(b => b.click())); await H.settle(p);
+  await p.evaluate(() => document.querySelectorAll('#ach-body .cab-fold[aria-expanded="false"]').forEach(b => b.click())); await H.settle(p); };   // P3-2: a group is one folded row until it is opened (twice: an answer that lands between redraws the page)
 const waitDoor = p => H.until(p, () => !!document.querySelector('#achievements-row-wrap .tw'), 10000);
 // Back: history.back() is answered by the app's popstate handler (it closes the top layer), so wait for that event, not the clock; 1.5 s if nothing was armed.
 const back = async p => { await p.evaluate(() => new Promise(r => { const t = setTimeout(r, 1500); addEventListener('popstate', () => { clearTimeout(t); setTimeout(r, 0); }, { once: true }); history.back(); })); await H.settle(p); };
@@ -162,46 +163,46 @@ async function today(browser, C) {
     C.check('today: Progress\'s door says "34 of 94" (23 achievements and 8 mark tiers won, 3 level medals: 83 items and 11 medals), with nothing new on a first look',
       !!d && d.v === '34 of 94' && d.nw === '', JSON.stringify(d));
     C.check('today: a first look marks what is already won as seen, and the Progress tab has no dot', (await seenKeys(p)) && Object.keys(await seenKeys(p)).length === 31 && !(await dotOn(p)), JSON.stringify(await seenKeys(p)));
-    // P3-2 B (Amir, 2026-12-10): a group is one folded row (badges won, up to five, then +N), a tap opens the grid and a second folds it; a chip other than All opens what matches.
-    await p.evaluate(() => goTo('achievements')); await H.until(p, () => !!document.querySelector('#ach-body .cab-fold'), 8000); await H.settle(p);
-    const fold = () => p.evaluate(() => { const s = [...document.querySelectorAll('#ach-body .cab-sec')].find(x => x.dataset.sec === 'sessions'), b = s.querySelector('.cab-fold'), body = s.querySelector('.cab-body');
+    // P3-2 B (Amir, 2026-12-10), as the Trophy Room draws it (2026-12-15): a group is one folding row (its name, its next, three small emblems, a chevron), the first
+    // one the filter shows is open; a tap opens the grid and a second folds it.
+    await p.evaluate(() => goTo('achievements')); await H.until(p, () => !!document.querySelector('#ach-body .cab-sec[data-sec="streaks"] .tr-stack') && !!document.querySelector('#ach-body .tr-lv'), 15000); await H.settle(p);
+    const fold = () => p.evaluate(() => { const s = [...document.querySelectorAll('#ach-body .cab-sec')].find(x => x.dataset.sec === 'streaks'), b = s.querySelector('.cab-fold'), body = s.querySelector('.cab-body');
       return { n: document.querySelectorAll('#ach-body .cab-sec').length, folds: document.querySelectorAll('#ach-body .cab-fold').length, open: b.getAttribute('aria-expanded'), hidden: body.hidden, vis: !!body.querySelector('.cab-cell').offsetParent,
-        mini: s.querySelectorAll('.cab-mb:not(.is-lk)').length, ghosts: s.querySelectorAll('.cab-mb.is-lk').length, more: (s.querySelector('.cab-more') || {}).textContent || '', w: Math.round(s.querySelector('.cab-mb').getBoundingClientRect().width),
+        first: document.querySelector('#ach-body .cab-sec .cab-fold').getAttribute('aria-expanded'), mini: s.querySelectorAll('.tr-stack .tr-art').length, w: Math.round(s.querySelector('.tr-stack .tr-art').getBoundingClientRect().width),
         date: getComputedStyle(document.querySelector('#ach-body .cab-s')).fontSize, stored: Object.keys(localStorage).some(k => /cab_open|cabopen/i.test(k)) }; });
     const f0 = await fold();
-    await p.evaluate(() => document.querySelector('#ach-body .cab-filter').scrollIntoView({ block: 'start' })); await p.screenshot({ path: path.join(process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : require('os').tmpdir(), 'folded-390.png') }).catch(() => {});
-    C.check('P3-2: every group is one folded row: its header, then a white row of small badges (40 px) and a chevron; the grid is hidden', f0.folds === f0.n && f0.open === 'false' && f0.hidden && !f0.vis && f0.w === 40 && f0.mini <= 5, JSON.stringify(f0));
+    C.check('P3-2: every group is one folding row: its name and next, three small emblems (36 px) and a chevron; the first is open, the rest folded', f0.folds === f0.n && f0.first === 'true' && f0.open === 'false' && f0.hidden && !f0.vis && f0.w === 36 && f0.mini === 3, JSON.stringify(f0));
     C.check('P3-2: the dates under a badge are 12 px (the type token)', f0.date === '12px', f0.date);
-    await p.evaluate(() => document.querySelector('#ach-body .cab-sec[data-sec="sessions"] .cab-fold').click()); await H.settle(p);
+    await p.evaluate(() => document.querySelector('#ach-body .cab-sec[data-sec="streaks"] .cab-fold').click()); await H.settle(p);
     const f1 = await fold();
     C.check('P3-2: a tap on the row opens the group\'s grid, nothing is stored', f1.open === 'true' && !f1.hidden && f1.vis && !f1.stored, JSON.stringify(f1));
-    await p.evaluate(() => document.querySelector('#ach-body .cab-sec[data-sec="sessions"] .cab-fold').click()); await H.settle(p);
+    await p.evaluate(() => document.querySelector('#ach-body .cab-sec[data-sec="streaks"] .cab-fold').click()); await H.settle(p);
     C.check('P3-2: a second tap folds it again', (await fold()).open === 'false');
     await p.evaluate(() => cabSetFilter('won')); await H.settle(p);
     const f2 = await p.evaluate(() => ({ open: [...document.querySelectorAll('#ach-body .cab-fold')].map(b => b.getAttribute('aria-expanded')) }));
-    C.check('P3-2: a chip other than All opens the groups it shows', f2.open.length > 0 && f2.open.every(x => x === 'true'), JSON.stringify(f2));
+    C.check('P3-2: a new filter starts from its own first row open', f2.open.length > 1 && f2.open[0] === 'true' && f2.open.slice(1).every(x => x === 'false'), JSON.stringify(f2));
     await p.evaluate(() => cabSetFilter('all')); await H.settle(p);
     await goCab(p);
     const pg = await p.evaluate(() => ({
-      title: document.querySelector('#screen-achievements .ceil-title').textContent.trim(), line: document.getElementById('ach-line').textContent.trim(),
+      title: document.querySelector('#ach-body .tr-h1').textContent.trim(), line: document.getElementById('ach-line').textContent.trim(),
       heads: [...document.querySelectorAll('#ach-body .cab-t')].map(e => e.textContent.trim()), tiles: document.querySelectorAll('#ach-body .cab-cell').length,
-      next: (document.querySelector('#ach-body .ac-next .ac-nm') || {}).textContent, latest: [...document.querySelectorAll('#ach-body .tp .tw-bd')].map(c => ({ n: c.querySelector('.tw-bn').textContent, nw: !!c.querySelector('.tw-new') })), cards: document.querySelectorAll('#ach-body .cab-card:not(.cab-hon)').length,
-      cover: (() => { const c = document.querySelector('#ach-body > .tw.tp'), lv = c && c.querySelector('.tw-lv'); return c && { h1: c.querySelector('h1.tp-t').textContent, sum: c.querySelector('.tw-h .tw-s').textContent.replace(/\s+/g, ' ').trim(),
-        lv: (c.querySelector('.tw-lt b') || {}).textContent, next: (c.querySelector('.tw-lt small') || {}).textContent, medal: !!c.querySelector('.tw-lv .tw-lm svg'), tag: lv && lv.tagName, click: lv && lv.getAttribute('onclick'),
-        first: document.querySelector('#ach-body').firstElementChild === c, xp: /XP/.test(c.textContent), oldLine: getComputedStyle(document.getElementById('ach-line')).display, h1s: [...document.querySelectorAll('#screen-achievements h1')].filter(h => h.getBoundingClientRect().height > 0).length }; })(),
+      next: (document.querySelector('#ach-body .tr-feat .tr-big') || {}).textContent, latest: [...document.querySelectorAll('#ach-body .tr-hero .tr-bd')].map(c => ({ n: c.querySelector('.tr-bn').textContent, nw: !!c.querySelector('.tr-new') })), cards: document.querySelectorAll('#ach-body .cab-card:not(.cab-hon)').length,
+      cover: (() => { const c = document.querySelector('#ach-body .tr-hero'), lv = c && c.querySelector('.tr-lv'); return c && { h1: document.querySelector('#ach-body > .tr-head h1').textContent, sum: document.querySelector('#ach-body .tr-count').textContent.replace(/\s+/g, ' ').trim(),
+        lv: (c.querySelector('.tr-lt b') || {}).textContent, next: (c.querySelector('.tr-lt small') || {}).textContent, medal: !!c.querySelector('.tr-lv .tr-lm svg'), tag: lv && lv.tagName, click: lv && lv.getAttribute('onclick'),
+        first: document.querySelector('#ach-body').firstElementChild.classList.contains('tr-head') && document.querySelector('#ach-body').children[1] === c, oldLine: getComputedStyle(document.getElementById('ach-line')).display, h1s: [...document.querySelectorAll('#screen-achievements h1')].filter(h => h.getBoundingClientRect().height > 0).length }; })(),
       dots: document.querySelectorAll('#ach-body .cab-dot').length, lit: (document.querySelector('#global-tabs .nav-item.active') || {}).dataset.tab,
       v11: !!document.querySelector('#ach-body .cab-cell[data-k="sessions_3"]'), chips: [...document.querySelectorAll('#ach-body .cab-chip')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|'),
       won: document.querySelector('#ach-body .cab-cell[data-k="first_blood"] svg').innerHTML.indexOf('var(--ghost') < 0, ghost: document.querySelector('#ach-body .cab-cell[data-k="the_distance"] svg').innerHTML.indexOf('var(--ghost') >= 0,
       sub: ['first_blood', 'the_distance', 'half_year'].map(k => document.querySelector('#ach-body .cab-cell[data-k="' + k + '"] .cab-s').textContent), labs: document.querySelector('#ach-body .cab-cell[data-k="the_distance"]').getAttribute('aria-label') }));
     C.check('today: the page is the cabinet: title Achievements, "34 won · 60 to win" under it, the Progress tab lit', pg.title === 'Achievements' && pg.line === '34 won · 60 to win' && pg.lit === 'plan', JSON.stringify([pg.title, pg.line, pg.lit]));
-    C.check('today: Next up, Latest, All achievements with the chips, the level, then a section per family (Streaks holds weeks and months), in the emblem map\'s order',
-      pg.next === 'Straight Talk' || !!pg.next, pg.next);
-    C.check('today: the order of the page (Latest is the cover\'s row since the tool pages, 2026-12-11)', pg.heads.join() === 'Honours,All achievements,Level 24,Sessions,Streaks,Getting stronger,Comebacks,Habits,With Amir,Trophies', pg.heads.join());
-    C.check('the tool pages: the cabinet opens as its card on Results, first on the page: its h1 "Achievements", "34 of 94", the level\'s medal and Level 24 as one button to its medal, the bar, "Next: level 25", no XP figure; the old line is hidden and one h1 shows',
-      !!pg.cover && pg.cover.first && pg.cover.h1 === 'Achievements' && pg.cover.sum === '34 of 94' && pg.cover.lv === 'Level 24' && pg.cover.next === 'Next: level 25' && pg.cover.medal && pg.cover.tag === 'BUTTON' && pg.cover.click === "openEmblem('level:20')" && !pg.cover.xp && pg.cover.oldLine === 'none' && pg.cover.h1s === 1, JSON.stringify(pg.cover));
+    C.check('today: Within reach leads with the nearest one started', !!pg.next, pg.next);
+    C.check('today: the collection, one row per family in the emblem map\'s order (Streaks holds weeks and months), then the level medals and Honours', pg.heads.join() === 'Sessions,Streaks,Getting stronger,Comebacks,Habits,With Amir,Trophies,Level medals,Honours', pg.heads.join());
+    const L24 = lvl(profileFx().career.xp);
+    C.check('the Trophy Room: the head (h1 Achievements, "34 of 94"), then the shelf: the level\'s medal and Level 24 as one button to its medal, the bar, and the XP to level 25 (the design shows it); the old line is hidden and one h1 shows',
+      !!pg.cover && pg.cover.first && pg.cover.h1 === 'Achievements' && pg.cover.sum === '34 of 94' && pg.cover.lv === 'Level 24' && pg.cover.next === L24.to_next.toLocaleString('en-US') + ' XP to level 25' && pg.cover.medal && pg.cover.tag === 'BUTTON' && pg.cover.click === "openEmblem('level:20')" && pg.cover.oldLine === 'none' && pg.cover.h1s === 1, JSON.stringify(pg.cover));
     C.check('today: every emblem is a button (83 items and 11 medals) and none of the 33 new ids is there', pg.tiles === 94 && !pg.v11, JSON.stringify([pg.tiles, pg.v11]));
     C.check('today: nothing is new, so Your newest badges (Latest until 2026-12-11) are the three most recent, with no New tag and no clay dot anywhere; Latest\'s big cards are gone', pg.latest.length === 3 && pg.latest.every(c => !c.nw) && pg.dots === 0 && pg.cards === 0, JSON.stringify([pg.latest, pg.dots, pg.cards]));
-    C.check('today: the chips: All is on, then Won, To win and the four kinds', pg.chips === 'All*|Won|To win|Consistency|Commitment|Progress|Resilience', pg.chips);
+    C.check('today: the filter: All is on, then Earned and To win', pg.chips === 'All*|Earned|To win', pg.chips);
     C.check('today: won is drawn in colour, not won is a ghost (the same shape, grey)', pg.won && pg.ghost);
     const fbDay = dayT(by('first_blood').day), distNo = by('the_distance');
     C.check('today: under a won emblem its day, under a not-won one "Not yet", the aria label says Not won yet', pg.sub[0] === fbDay && pg.sub[1] === 'Not yet' && /Not won yet/.test(pg.labs), JSON.stringify([pg.sub, pg.labs, fbDay]));
@@ -256,8 +257,8 @@ async function today(browser, C) {
     await goProgress(p);
     C.check('seen: the Progress tab carries a dot, and no number', await dotOn(p) && (await p.evaluate(() => document.querySelector('#global-tabs .nav-item[data-tab="plan"] .nav-dot').textContent === '')));
     await goCab(p);
-    const n = await p.evaluate(() => ({ cards: [...document.querySelectorAll('#ach-body .tp .tw-bd')].map(c => c.querySelector('.tw-bn').textContent + (c.querySelector('.tw-new') ? ' NEW' : '')), sum: document.querySelector('#ach-body .tp .tw-h .tw-s').textContent.replace(/\s+/g, ' ').trim(), dots: [...document.querySelectorAll('#ach-body .cab-cell .cab-dot')].map(d => d.closest('.cab-cell').dataset.k).sort() }));
-    C.check('seen: Your newest badges show the three with New, newest first, the head says "3 new", and each carries a clay dot in its section', n.cards.length === 3 && n.cards.every(c => / NEW$/.test(c)) && / · 3 new$/.test(n.sum) && n.dots.join() === 'mark:century:1,moving_up,rematch_won', JSON.stringify(n));
+    const n = await p.evaluate(() => ({ cards: [...document.querySelectorAll('#ach-body .tr-hero .tr-bd')].map(c => c.querySelector('.tr-bn').textContent + (c.querySelector('.tr-new') ? ' NEW' : '')), dots: [...document.querySelectorAll('#ach-body .cab-cell .cab-dot')].map(d => d.closest('.cab-cell').dataset.k).sort() }));
+    C.check('seen: Your newest badges show the three with New, and each carries a clay dot in its section', n.cards.length === 3 && n.cards.every(c => / NEW$/.test(c)) && n.dots.join() === 'mark:century:1,moving_up,rematch_won', JSON.stringify(n));
     C.check('seen: opening the cabinet marks everything on it as seen: the key holds all 34 won and the dot is gone', Object.keys(await seenKeys(p)).length === 31 && !(await dotOn(p)), JSON.stringify(Object.keys(await seenKeys(p)).length));
     await tap(p, '#ach-body .cab-cell[data-k="moving_up"]');
     C.check('seen: opening an emblem takes its dot', (await p.evaluate(() => !document.querySelector('#ach-body .cab-cell[data-k="moving_up"] .cab-dot'))) && (await p.evaluate(() => document.querySelectorAll('#ach-body .cab-cell .cab-dot').length)) === 2);
@@ -266,7 +267,7 @@ async function today(browser, C) {
     const d2 = await doorOf(p);
     C.check('seen: back on Progress there is nothing new, the door says so and the tab has no dot', d2.nw === '' && !(await dotOn(p)), JSON.stringify(d2));
     await goCab(p);
-    C.check('seen: the next visit has no New tag and no dot', await p.evaluate(() => !document.querySelector('#ach-body .cab-new') && !document.querySelector('#ach-body .cab-dot')));
+    C.check('seen: the next visit has no New tag and no dot', await p.evaluate(() => !document.querySelector('#ach-body .tr-new') && !document.querySelector('#ach-body .cab-dot')));
     C.check('seen: the list is this phone\'s own: never in the synced snapshot', await p.evaluate(id => !Object.keys(_snapshot()).some(k => /cabseen|lvseen/.test(k)) && !!localStorage.getItem(id + '_cabseen'), H.ID));
     await ctx.close();
   }
@@ -323,11 +324,11 @@ async function staged(browser, C) {
   await goCab(p);
   const g = await p.evaluate(() => ({ line: document.getElementById('ach-line').textContent, cells: document.querySelectorAll('#ach-body .cab-cell').length,
     all33: ['sessions_3', 'sessions_400', 'weeks_7', 'months_9', 'bests_75', 'month_one', 'year_two', 'down_under', 'calendar_slam', 'nowruz', 'yalda', 'early_bird', 'night_owl'].every(k => !!document.querySelector('#ach-body .cab-cell[data-k="' + k + '"]')),
-    latest: [...document.querySelectorAll('#ach-body .tp .tw-bd')].length, news: document.querySelectorAll('#ach-body .tp .tw-bd .tw-new').length, row: !!document.querySelector('#ach-body .tp .tw-bds.is-row'),
-    secs: [...document.querySelectorAll('#ach-body .cab-sec')].map(s => s.querySelector('.cab-t').textContent + ' ' + s.querySelector('.cab-n').textContent.replace(/\s+/g, ' ')) }));
+    latest: [...document.querySelectorAll('#ach-body .tr-hero .tr-bd')].length, news: document.querySelectorAll('#ach-body .tr-hero .tr-new').length, dots: document.querySelectorAll('#ach-body .cab-cell .cab-dot').length,
+    secs: [...document.querySelectorAll('#ach-body .cab-sec')].map(s => s.dataset.sec) }));
   C.check('stage: the page counts them: "50 won · 77 to win", 127 emblems', g.line === '50 won · 77 to win' && g.cells === 127 && g.all33, JSON.stringify([g.line, g.cells, g.all33]));
-  C.check('stage: Your newest badges hold the new ones (at most ten), each with New, as one row that scrolls sideways', g.latest === 10 && g.news === 10 && g.row, JSON.stringify([g.latest, g.news, g.row]));
-  C.check('stage: each section counts its own (Sessions 14 of 31, Streaks 15 of 24, Trophies 13 of 37 once the calendar ones are in)', g.secs.length === 8, g.secs.join(' | '));
+  C.check('stage: the shelf holds three of the new ones, each with New; every new one keeps its dot in the collection', g.latest === 3 && g.news === 3 && g.dots === 16, JSON.stringify([g.latest, g.news, g.dots]));
+  C.check('stage: one row per family, then the level medals and Honours', g.secs.join() === 'sessions,streaks,stronger,comebacks,habits,amir,trophies,level,honours', g.secs.join(' | '));
   // done_on is the day shown; xp_won 0 shows no XP; times
   const s3 = by('sessions_3'), subs = await p.evaluate(() => ({ s3: document.querySelector('.cab-cell[data-k="sessions_3"] .cab-s').textContent, held: document.querySelector('.cab-cell[data-k="held"] .cab-s').textContent, b2b: document.querySelector('.cab-cell[data-k="back_to_back"] .cab-s').textContent }));
   C.check('stage: an emblem shows the day the work was DONE (done_on), "11 times" where times says so', subs.s3 === dayT(s3.done_on) && subs.held === '11 times' && subs.b2b === '4 times', JSON.stringify([subs, s3.done_on]));
@@ -351,20 +352,22 @@ async function staged(browser, C) {
   await p.evaluate(() => { MOM_T.ach.items.pop(); renderAchievements(); });
   // the filter: kept on this phone, never synced
   await tap(p, '#ach-body .cab-chip:nth-child(2)');
+  await p.evaluate(() => document.querySelectorAll('#ach-body .cab-fold[aria-expanded="false"]').forEach(b => b.click())); await H.settle(p);
   const f1 = await p.evaluate(() => ({ stored: localStorage.getItem('aa_cab_filter'), pressed: [...document.querySelectorAll('#ach-body .cab-chip[aria-pressed="true"]')].map(b => b.textContent).join(), ghosts: [...document.querySelectorAll('#ach-body .cab-cell')].filter(c => /Not won yet/.test(c.getAttribute('aria-label'))).length,
     cells: document.querySelectorAll('#ach-body .cab-cell').length, medals: document.querySelectorAll('#ach-body .cab-cell[data-k^="level:"]').length, synced: Object.keys(_snapshot()).some(k => /cab_filter/.test(k)) }));
-  C.check('filter: Won shows only what is won (50 emblems, the three medals reached), keeps the choice on the phone and never syncs it', f1.stored === 'won' && f1.pressed === 'Won' && f1.ghosts === 0 && f1.cells === 50 && f1.medals === 3 && !f1.synced, JSON.stringify(f1));
+  C.check('filter: Earned shows only what is won (50 emblems, the three medals reached), keeps the choice on the phone and never syncs it', f1.stored === 'won' && f1.pressed === 'Earned' && f1.ghosts === 0 && f1.cells === 50 && f1.medals === 3 && !f1.synced, JSON.stringify(f1));
   await tap(p, '#ach-body .cab-chip:nth-child(3)');
+  await p.evaluate(() => document.querySelectorAll('#ach-body .cab-fold[aria-expanded="false"]').forEach(b => b.click())); await H.settle(p);
   const f2 = await p.evaluate(() => ({ cells: document.querySelectorAll('#ach-body .cab-cell').length, wonOnes: [...document.querySelectorAll('#ach-body .cab-cell')].filter(c => !/Not won yet/.test(c.getAttribute('aria-label'))).length }));
   C.check('filter: To win shows only what is left (77 including the 8 medals not reached)', f2.cells === 77 && f2.wonOnes === 0, JSON.stringify(f2));
-  await tap(p, '#ach-body .cab-chip:nth-child(6)');
-  const f3 = await p.evaluate(() => ({ cells: document.querySelectorAll('#ach-body .cab-cell').length, medals: document.querySelectorAll('#ach-body .cab-cell[data-k^="level:"]').length, secs: [...document.querySelectorAll('#ach-body .cab-sec .cab-t')].map(e => e.textContent).join() }));
-  C.check('filter: a kind (Progress) shows that kind alone, no level medals (a medal is no kind)', f3.cells > 5 && f3.cells < 40 && f3.medals === 0 && !/^Level/.test(f3.secs), JSON.stringify(f3));
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 20000 });
   await goCab(p);
-  C.check('filter: the choice is still there after the app is opened again', (await p.evaluate(() => [...document.querySelectorAll('#ach-body .cab-chip[aria-pressed="true"]')].map(b => b.textContent).join())) === 'Progress');
+  C.check('filter: the choice is still there after the app is opened again', (await p.evaluate(() => [...document.querySelectorAll('#ach-body .cab-chip[aria-pressed="true"]')].map(b => b.textContent).join())) === 'To win');
   await tap(p, '#ach-body .cab-chip:nth-child(1)');
+  // a kind chosen on this phone before the Trophy Room (the four kinds were the filter until 2026-12-15) opens on All
+  await p.evaluate(() => { localStorage.setItem('aa_cab_filter', 'progress'); _cabFilter = null; renderAchievements(); }); await H.settle(p);
+  C.check('filter: a kind kept from before opens on All', (await p.evaluate(() => [...document.querySelectorAll('#ach-body .cab-chip[aria-pressed="true"]')].map(b => b.textContent).join())) === 'All');
   C.check('stage: no page errors', !p.errs.length, JSON.stringify(p.errs));
   await ctx.close();
 }
@@ -722,8 +725,8 @@ async function honours(browser, C, OUT) {
   const { ctx, p } = await openMe(browser, {});
   await goCab(p);
   const r = await p.evaluate(() => ({ cards: [...document.querySelectorAll('#ach-body .cab-hon')].map(c => c.querySelector('.cab-cn').firstChild.textContent + '/' + c.querySelector('.cab-cn small').textContent),
-    svg: [...document.querySelectorAll('#ach-body .cab-hon svg')].length, first: (document.querySelector('#ach-body .cab-t') || {}).textContent }));
-  C.check('honours: the shelf leads the cabinet with four trophies (no "near"), each named with its month', r.first === 'Honours' && r.cards.length === 4 && r.svg === 4
+    svg: [...document.querySelectorAll('#ach-body .cab-hon svg')].length, first: ([...document.querySelectorAll('#ach-body .cab-t')].pop() || {}).textContent }));
+  C.check('honours: the collection\'s last row holds four trophies (no "near"), each named with its month (the Trophy Room, 2026-12-15)', r.first === 'Honours' && r.cards.length === 4 && r.svg === 4
     && r.cards.map(c => c.split('/')[0]).sort().join() === 'Amir’s Pick,Full Month,Most improved,Most sessions' && r.cards.every(c => / \d{4}$/.test(c.split('/')[1])), JSON.stringify(r));
   await p.screenshot({ path: path.join(OUT, 'cabinet-honours.png') });
   await tap(p, '#ach-body .cab-hon[data-k$=":improved"]');

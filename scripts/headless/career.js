@@ -1311,20 +1311,22 @@ async function fourCourts(browser, C) {
     C.check('Achievements (2026-12-11): its tool on Results saying "N of 37", and no door of its own on Progress',
       !!d && d.l === 'Achievements' && /^\d+ of 37$/.test(d.v) && d.last && d.door === 0, JSON.stringify(d));
     await p.click('#achievements-row-wrap .tw');
-    await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-achievements' && !!document.querySelector('#ach-body .ac-next'), 3000);
+    await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-achievements' && !!document.querySelector('#ach-body .tr-feat'), 3000);
     const s = await p.evaluate(() => {
-      const n = document.querySelector('#ach-body .ac-next');
+      const n = document.querySelector('#ach-body .tr-feat');   // Within reach's nearest (the Trophy Room, 2026-12-15; Next up until then)
       return { screen: (document.querySelector('.screen.active') || {}).id, title: (document.querySelector('#screen-achievements .ceil-title') || {}).textContent.trim(),
         lit: [...document.querySelectorAll('#global-tabs .nav-item.active')].map(x => x.dataset.tab).join(),
-        next: n && { l: n.querySelector('.cs-l').textContent, nm: n.querySelector('.ac-nm').textContent, s: n.querySelector('.ac-s').textContent, bar: (n.querySelector('.cs-bar i') || {}).style && n.querySelector('.cs-bar i').style.width } };
+        tiles: [...document.querySelectorAll('#ach-body .tr-tile')].map(t => t.dataset.k + ' ' + t.querySelector('.tr-tt .tr-row:last-child small').textContent),
+        next: n && { l: (document.querySelector('#ach-body .tr-sec') || {}).textContent, nm: n.querySelector('.tr-big').textContent, s: n.querySelector('.tr-fl').textContent, bar: (n.querySelector('.tr-bar i') || {}).style && n.querySelector('.tr-bar i').style.width } };
     });
     C.check('Achievements: its own page, titled Achievements, with the Progress tab lit', s.screen === 'screen-achievements' && s.title === 'Achievements' && s.lit === 'plan', JSON.stringify([s.screen, s.title, s.lit]));
-    C.check('Next up names the closest one with its line and bar (Straight Talk, 2 more check-ins, 92%)',
-      !!s && !!s.next && s.next.l === 'Next up' && s.next.nm === 'Straight Talk' && s.next.s === '2 more check-ins before a session.' && s.next.bar === '92%', JSON.stringify(s && s.next));
-    // 2. Next up's tap opens that emblem's sheet
-    await p.click('#ach-body .ac-next');
+    // (Next up named the server's next, Straight Talk; Within reach ranks by the share done, so the 25 sessions tier at 24 of 25 leads, and Straight Talk follows)
+    C.check('Within reach names the closest one with what is left and its bar (25 sessions, 1 more session, 96%), then Straight Talk (2 more check-ins)',
+      !!s && !!s.next && s.next.l === 'Within reach' && s.next.nm === '25 sessions' && s.next.s === '1 more session' && s.next.bar === '96%' && s.tiles[0] === 'straight_talk 2 more check-ins', JSON.stringify(s && [s.next, s.tiles]));
+    // 2. its tap opens that emblem's sheet
+    await p.click('#ach-body .tr-tile[data-k="straight_talk"]');
     await H.until(p, () => document.getElementById('hist-overlay').classList.contains('visible'), 3000);
-    C.check('Next up opens its emblem in the sheet (Straight Talk, not won, 23 of 25)', await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return ov.classList.contains('visible') && ov.querySelector('.readiness-title').textContent === 'Straight Talk' && /23 of 25/.test(ov.textContent); }));
+    C.check('Within reach opens its emblem in the sheet (Straight Talk, not won, 23 of 25)', await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return ov.classList.contains('visible') && ov.querySelector('.readiness-title').textContent === 'Straight Talk' && /23 of 25/.test(ov.textContent); }));
     await p.evaluate(() => history.back());
     await H.until(p, () => !document.getElementById('hist-overlay').classList.contains('visible'), 3000);
     C.check('Back closes it', await p.evaluate(() => !document.getElementById('hist-overlay').classList.contains('visible')));
@@ -1345,11 +1347,11 @@ async function fourCourts(browser, C) {
     await goProgress(p);
     await H.until(p, () => !!document.querySelector('#achievements-row-wrap .tw'), 8000);   // get_achievements has answered (was '.cs-ach', gone from the app: it always ran out its 8 s)
     await p.evaluate(() => goTo('achievements'));
-    await H.until(p, () => !!document.querySelector('#ach-body .ac-next'), 3000);
+    await H.until(p, () => !!document.querySelector('#ach-body .tr-feat'), 3000);
     const n = await p.evaluate(() => achNudgeHTML({ weekLeft: 3, checkin: true }));
     C.check('the nudge: today\'s check-in makes 24 of 25, so the next one gives Straight Talk', /Answer the check-in before your next session and you get Straight Talk\./.test(n), n);
-    const fit = await p.evaluate(() => { const r = [...document.querySelectorAll('#ach-body .ac-next, #ach-body .cab-cell')].map(e => e.getBoundingClientRect().right); return { right: Math.max(...r), vw: innerWidth, sideways: document.documentElement.scrollWidth > innerWidth + 1 }; });
-    C.check('320 px: Next up and the emblems fit, no sideways scroll', fit.right <= fit.vw && !fit.sideways, JSON.stringify(fit));
+    const fit = await p.evaluate(() => { const r = [...document.querySelectorAll('#ach-body .tr-feat, #ach-body .tr-tile, #ach-body .cab-cell')].map(e => e.getBoundingClientRect().right); return { right: Math.max(...r), vw: innerWidth, sideways: document.documentElement.scrollWidth > innerWidth + 1 }; });
+    C.check('320 px: Within reach and the emblems fit, no sideways scroll', fit.right <= fit.vw && !fit.sideways, JSON.stringify(fit));
     await ctx.close();
   }
   // 5. no answer (the server without stage80): no section, nothing else changes

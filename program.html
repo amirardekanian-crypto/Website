@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=151"></script>
+<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=154"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -8942,7 +8942,7 @@
   #screen-plan #fw-wrap .fw-mv-st { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px; }
   #screen-plan #fw-wrap .fw-mv-ok { display: inline-flex; align-items: center; gap: 6px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--fw-plan); }
   #screen-plan #fw-wrap .fw-mv-ok i { display: inline-block; width: 5px; height: 10px; margin-inline: 3px 2px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
-  #screen-plan #fw-wrap .fw-mv-xp { padding: 4px 10px; border-radius: 999px; background: var(--k-acc-tint); color: var(--fw-plan); font: 700 var(--fs-small)/1.3 'Barlow', sans-serif; }
+  #screen-plan #fw-wrap .fw-mv-xp { white-space: nowrap; padding: 4px 10px; border-radius: 999px; background: var(--k-acc-tint); color: var(--fw-plan); font: 700 var(--fs-small)/1.3 'Barlow', sans-serif; }
   #screen-plan #fw-wrap .fw-mv-left { font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--k-str-t); }
   #screen-plan #fw-wrap .fw-mv-best { margin-inline-start: auto; }
   #screen-plan #fw-wrap .fw-wch { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 16px; padding-inline-end: 36px; }
@@ -8982,7 +8982,11 @@
   .sb-card { margin: 16px var(--g) 0; padding: 16px 16px 4px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
   .sb-t, .im-t { margin: 0; font: 700 var(--fs-title)/1.2 'Barlow', sans-serif; color: var(--ink); }
   .sb-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 4px; }
-  .sb-c { position: relative; display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; }
+  /* ALIGNED ROWS (2026-12-15): each cell takes four rows of the grid (name, number, bar, the "every mark reached" line) and lays its parts on the GRID's rows
+     (subgrid), so a name that wraps in one column ("Sessions with Amir" at 320 px) pushes the number and the bar down in its neighbour too: the numbers
+     and bars of a pair always line up. Without subgrid the name keeps two lines' room. */
+  .sb-c { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start; min-width: 0; padding: 12px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; }
+  @supports not (grid-template-rows: subgrid) { .sb-c { grid-row: auto; row-gap: 4px; grid-template-rows: none; } .sb-l { min-height: 2.5em; } .sb-v, .sb-x { margin-top: 0; } .sb-bar { margin-top: 4px; } }
   button.sb-c { cursor: pointer; }
   button.sb-c:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 12px; }
   .sb-c:nth-child(odd) { padding-inline-end: 12px; border-inline-end: 1px solid var(--hair); }
@@ -8990,21 +8994,22 @@
   .sb-c:nth-child(n+3) { border-top: 1px solid var(--hair); }
   .sb-c:last-child:nth-child(odd) { grid-column: 1 / -1; border-inline-end: 0; }
   .sb-l { font: 500 var(--fs-body)/1.25 'Barlow', sans-serif; color: var(--grey); }
-  .sb-v { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .sb-v { display: flex; align-items: baseline; gap: 6px; min-width: 0; margin-top: 4px; }
   .sb-n { font: 800 var(--fs-display)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
   .sb-of { font: 500 var(--fs-body)/1 'Barlow', sans-serif; color: var(--grey); white-space: nowrap; }
-  .sb-bar { display: block; height: 8px; margin-top: 4px; border-radius: 4px; background: var(--sand); overflow: hidden; }
+  .sb-bar { display: block; height: 8px; margin-top: 8px; border-radius: 4px; background: var(--sand); overflow: hidden; }
   .sb-bar i { display: block; height: 100%; border-radius: inherit; background: var(--kf); }
-  .sb-x { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .sb-x { margin-top: 4px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   /* THE ATHLETE CARD (2026-12-14, "results-board"): the cycle's picture, the level's medal in a white disc on its lower edge, Level N and the next level,
      the bar in the power colour. pfHeroHTML(). Logical properties: in Farsi the medal sits on the right. */
   .pf-card { display: block; width: calc(100% - 2 * var(--g)); margin: 16px var(--g) 0; padding: 0; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh);
     color: var(--ink); font: inherit; text-align: start; overflow: hidden; }
   button.pf-card { cursor: pointer; }
   button.pf-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .pf-pic { display: block; height: 128px; background: var(--sand); }
-  .pf-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-  .pf-card.is-pic .pf-pic { height: 112px; }
+  /* THE PICTURE (2026-12-15): the cycle's picture is a 2:1 file, and the card now draws it whole at that shape, as the other cycle cards do (a fixed
+     128 px strip cut the top of a head off on a phone), so no crop is chosen and no face can be cut at any width. */
+  .pf-pic { display: block; aspect-ratio: 2 / 1; background: var(--sand); }
+  .pf-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .pf-row { display: flex; align-items: flex-end; gap: 12px; padding: 0 16px 16px; }
   .pf-md { flex: none; display: grid; place-items: center; width: 88px; height: 88px; margin-top: -40px; padding: 8px; box-sizing: border-box; border-radius: 50%; background: var(--row); box-shadow: var(--sh); }
   .pf-md svg { display: block; width: 100%; height: 100%; }
@@ -9326,6 +9331,138 @@
   .tp .tw-bds.is-row .tw-bd { flex: 0 0 30%; scroll-snap-align: start; }
   #screen-achievements #ach-body > .tp:first-child { margin-top: 0; }
   #screen-achievements #ach-body > .tp + .ac-next { margin-top: 12px; }
+  /* ══ THE TROPHY ROOM (Amir and Codex, 2026-12-15: the approved B + C design, "achievement-trophy-room") ══ The cabinet's page, top to bottom: the head
+     (Achievements, N of M down to the collection, Share your card), the shelf on the dark ground (the level's medal, Level N, the XP to the next level and its
+     bar in Power's orange, then the newest badges with the newest in the middle, larger, standing on a ledge), Within reach (the nearest on Power's tint, large,
+     with what is left, its bar and its XP; two more in a ring of Strength's blue) and Your collection (All · Earned · To win, then one folding row per family:
+     its next or its latest, three small emblems, a chevron). cabHTML(), cabHeroHTML(), cabReachHTML(), cabCollHTML(). Colours are the app's set; white
+     text only on --hero. Not won is the emblems' own ghost, with a lock where the design shows one. Font sizes are the --fs-* tokens. */
+  #screen-achievements .tr-head { display: flex; align-items: center; gap: 4px; margin: 0 var(--g) 12px; }
+  #screen-achievements .tr-h1 { flex: 1; min-width: 0; margin: 0; font: 800 var(--fs-title)/1.15 'Barlow', sans-serif; letter-spacing: -.02em; color: var(--ink); overflow-wrap: anywhere; }
+  #screen-achievements .tr-count { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 12px; background: none;
+    color: var(--ink); cursor: pointer; font: 700 var(--fs-small)/1 'Barlow', sans-serif; white-space: nowrap; }
+  #screen-achievements .tr-count .rd-chev { width: 12px; height: 12px; color: var(--grey); }
+  #screen-achievements .tr-sh { flex: none; display: inline-flex; }
+  #screen-achievements .tr-sh:empty { display: none; }
+  #screen-achievements :is(.tr-count, .tr-lv, .tr-bd, .tr-feat, .tr-tile, .tr-tabs button, .tr-sum):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .tr-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  .tr-bar { display: block; height: 8px; border-radius: 8px; background: var(--hair); overflow: hidden; }
+  .tr-bar i { display: block; height: 100%; border-radius: inherit; background: var(--k-pow-f); }
+  .tr-box { margin: 0 var(--g); padding: 14px; border-radius: 22px; background: var(--row); box-shadow: var(--sh); }
+  .tr-sec { margin: 22px var(--g) 10px; font: 800 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: -.01em; color: var(--ink); }
+  .tr-art { position: relative; flex: none; display: block; width: var(--w); height: var(--w); }
+  .tr-art > svg { display: block; width: 100%; height: 100%; }
+  .tr-art.is-lk { --paper: #868A96; }
+  body[data-dark] .tr-art.is-lk { --paper: #6E7280; }
+  .tr-lock { position: absolute; inset-inline-end: -2px; bottom: -2px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--row);
+    background: var(--ink); color: var(--row); }
+  .tr-lock svg { width: 11px; height: 11px; }
+  .tr-tag { flex: none; display: inline-block; padding: 4px 9px; border-radius: 999px; background: var(--k-str-tint); color: var(--k-str-t); font: 700 var(--fs-label)/1.2 'Barlow', sans-serif; white-space: nowrap; }
+  /* the shelf on the dark ground */
+  .tr-hero { position: relative; margin: 0 var(--g); padding: 15px 13px 12px; border-radius: 22px; color: #fff; box-shadow: var(--sh);
+    background: radial-gradient(ellipse at 50% 72%, color-mix(in srgb, var(--k-str-f) 30%, transparent) 0%, transparent 62%), var(--hero); }
+  .tr-hero small { display: block; font: 500 var(--fs-label)/1.3 'Barlow', sans-serif; color: var(--mint); }
+  .tr-lv { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: start; }
+  button.tr-lv { cursor: pointer; }
+  .tr-lm { flex: none; display: block; width: 52px; height: 52px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.3)); }
+  .tr-lm svg { display: block; width: 100%; height: 100%; }
+  .tr-lt { flex: 1; min-width: 0; display: grid; gap: 8px; }
+  .tr-lt .tr-row { align-items: baseline; flex-wrap: wrap; row-gap: 2px; }
+  .tr-lt b { font: 800 var(--fs-lead)/1.1 'Barlow', sans-serif; letter-spacing: -.01em; }
+  .tr-hero .tr-bar { height: 6px; background: color-mix(in srgb, var(--mint) 24%, transparent); }
+  .tr-lab { margin-top: 12px; padding-top: 11px; border-top: 1px solid color-mix(in srgb, var(--mint) 22%, transparent); }
+  .tr-hero.no-lv .tr-lab { margin-top: 0; padding-top: 0; border-top: 0; }
+  .tr-shelf { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
+  .tr-shelf.n1 { grid-template-columns: minmax(0, 1fr); }
+  .tr-shelf.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tr-shelf::before { content: ''; position: absolute; left: -4px; right: -4px; top: 94px; height: 9px; border-top: 1px solid color-mix(in srgb, var(--mint) 34%, transparent);
+    background: linear-gradient(color-mix(in srgb, var(--mint) 18%, transparent), transparent); pointer-events: none; }
+  .tr-bd { position: relative; z-index: 1; min-width: 0; display: grid; justify-items: center; align-content: start; gap: 3px; padding: 0 0 4px; border: 0; border-radius: 12px;
+    background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }
+  .tr-be { position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100px; padding-bottom: 8px; }
+  .tr-be i { display: block; width: 62px; height: 62px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+  .tr-bd.is-top .tr-be i { width: min(86px, 100%); height: 86px; }
+  .tr-be svg { display: block; width: 100%; height: 100%; }
+  .tr-bn { max-width: 100%; font: 700 var(--fs-label)/1.2 'Barlow', sans-serif; text-wrap: balance; overflow-wrap: anywhere; }
+  .tr-new { position: absolute; top: 0; inset-inline-end: 0; padding: 2px 7px; border-radius: 10px; background: var(--look); color: var(--on-look);
+    font: 700 var(--fs-label)/1.3 'Barlow', sans-serif; font-style: normal; transform: rotate(6deg); }
+  .tr-empty { margin: 8px 0 4px; font: 500 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--mint); }
+  /* Within reach */
+  .tr-reach { padding: 12px; }
+  .tr-feat { display: grid; gap: 8px; width: 100%; padding: 12px 14px; border: 0; border-radius: 16px; background: var(--k-pow-tint); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+  .tr-ft { display: flex; align-items: center; gap: 10px; }
+  .tr-fn { flex: 1; min-width: 0; display: grid; gap: 5px; }
+  .tr-big { font: 800 var(--fs-head)/1.1 'Barlow', sans-serif; letter-spacing: -.03em; overflow-wrap: anywhere; }
+  .tr-fl { font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; }
+  .tr-feat .tr-bar { background: color-mix(in srgb, var(--k-pow-f) 26%, transparent); }
+  .tr-feat .tr-tag { background: var(--row); color: var(--ink); }
+  :is(.tr-feat, .tr-tile, .tr-done) small { font: 500 var(--fs-label)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .tr-feat .tr-lock { border-color: var(--k-pow-tint); }
+  .tr-tiles { padding: 4px 2px 0; }
+  .tr-tile { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--hair); background: none; color: var(--ink);
+    font: inherit; text-align: start; cursor: pointer; }
+  .tr-tile:last-child { padding-bottom: 2px; border-bottom: 0; }
+  .tr-tt { flex: 1; min-width: 0; display: grid; gap: 6px; }
+  .tr-tt b { min-width: 0; font: 700 var(--fs-body)/1.2 'Barlow', sans-serif; overflow-wrap: anywhere; }
+  .tr-tt .tr-n { flex: none; }
+  .tr-ring { flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%;
+    background: radial-gradient(closest-side, var(--row) calc(100% - 4px), transparent calc(100% - 3px)), conic-gradient(var(--k-str-f) var(--done), var(--hair) 0); }
+  .tr-ring .tr-lock { width: 18px; height: 18px; }
+  .tr-ring .tr-lock svg { width: 9px; height: 9px; }
+  .tr-done { display: grid; gap: 4px; font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .tr-done .tr-nextmd { margin-top: 8px; padding-bottom: 0; border-top: 1px solid var(--hair); border-bottom: 0; }
+  /* locked emblems in dark (Codex, 2026-12-15): a lighter ghost on the dark cards, so the shape and its number read; still grey beside the coloured ones that are won */
+  body[data-dark] :is(#ach-body .cab-cell.is-lk .cab-em, #ach-body .cab-mb.is-lk, .tr-art.is-lk, #hist-overlay .cab-sh-em.is-lk) { --ghost: #3A3D48; --ghost-dk: #4E5260; --paper: #A2A6B2; }
+  /* Your collection */
+  .tr-colh { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; margin: 22px var(--g) 0; }
+  .tr-colh .tr-sec { margin: 0; }
+  .tr-colh small { font: 500 var(--fs-label)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  #screen-achievements .tr-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 10px var(--g); padding: 4px; overflow: visible;
+    border-radius: 999px; background: var(--row); box-shadow: var(--sh); }
+  #screen-achievements .tr-tabs .cab-chip { min-height: 40px; padding: 0 6px; border: 0; border-radius: 999px; background: none; color: var(--grey); font: 700 var(--fs-small)/1 'Barlow', sans-serif; }
+  #screen-achievements .tr-tabs .cab-chip[aria-pressed="true"] { background: var(--act); color: var(--act-on); }
+  .tr-coll { padding: 0 14px; }
+  #screen-achievements .tr-coll .cab-sec { margin: 0; padding: 0; border-top: 1px solid var(--hair); }
+  #screen-achievements .tr-coll .cab-sec:first-child { border-top: 0; }
+  #screen-achievements .tr-coll .cab-fold { gap: 10px; width: 100%; min-height: 64px; margin: 0; padding: 12px 0; border: 0; border-radius: 0; background: none; }
+  #screen-achievements .tr-coll .cab-fold:active { background: none; }
+  .tr-gt { flex: 1; min-width: 0; display: grid; gap: 3px; }
+  #screen-achievements .tr-coll .cab-t { font: 700 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .tr-gt small { font: 400 var(--fs-label)/1.3 'Barlow', sans-serif; color: var(--grey); overflow-wrap: anywhere; }
+  .tr-stack { flex: none; display: flex; align-items: center; }
+  .tr-stack .tr-art + .tr-art { margin-inline-start: -8px; }
+  #screen-achievements .tr-coll .cab-fold[aria-expanded="true"] .tr-stack { display: none; }
+  #screen-achievements .tr-coll .cab-body { padding: 0 0 12px; }
+  #screen-achievements .tr-coll .cab-grid { margin: 0 -6px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  #screen-achievements .tr-coll .cab-em { width: 58px; height: 58px; }
+  #screen-achievements .tr-coll .cab-k { margin: 6px 0 2px; }
+  #screen-achievements .tr-coll .cab-latest { margin: 0 -14px; padding: 2px 14px 4px; }
+  #screen-achievements .tr-coll .cab-dot { left: calc(50% + 20px); }
+  /* the sheet: how far along and what is left, the XP as a tag, the ladder */
+  .cab-sh .tr-strip { width: 100%; max-width: 300px; display: grid; gap: 8px; padding: 11px 13px; border-radius: 15px; background: var(--k-pow-tint); }
+  .cab-sh .tr-strip .cab-bar { width: 100%; background: color-mix(in srgb, var(--k-pow-f) 26%, transparent); }
+  .cab-sh .tr-strip .cab-bar i { background: var(--k-pow-f); }
+  .cab-sh .tr-strip .cab-meta { text-align: start; }
+  .cab-sh .tr-left { font: 700 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--ink); text-align: end; }
+  .cab-sh .cab-meta.tr-xp { padding: 5px 11px; border-radius: 999px; background: var(--k-str-tint); color: var(--k-str-t); font-weight: 700; }
+  .cab-sh .tr-ladder { width: 100%; display: grid; gap: 8px; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--hair); }
+  .cab-sh .tr-lad { display: flex; justify-content: center; gap: 4px; }
+  .cab-sh .tr-rung { flex: 0 1 64px; min-width: 0; display: grid; justify-items: center; gap: 3px; padding: 6px 2px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+  .cab-sh .tr-rung.is-cur { background: var(--k-str-tint); box-shadow: inset 0 0 0 1.5px var(--k-str-f); }
+  .cab-sh .tr-rung:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .cab-sh .tr-rung small { max-width: 100%; font: 500 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); overflow-wrap: anywhere; text-wrap: balance; }
+  .cab-sh .tr-rung.is-cur small { color: var(--ink); }
+  @media (max-width: 359px) {
+    .tr-box { padding: 11px; }
+    .tr-reach { padding: 10px; }
+    .tr-feat { padding: 10px; }
+    .tr-big { font-size: var(--fs-title); }
+    .tr-coll { padding: 0 11px; }
+    .tr-be { height: 92px; }
+    .tr-shelf::before { top: 86px; }
+    .tr-bd.is-top .tr-be i { width: min(78px, 100%); height: 78px; }
+    .tr-be i { width: 56px; height: 56px; }
+  }
   /* ══ ONE "HOW HARD" CONTROL (UI-P2-1, Amir's pick B, 2026-12-10) ══ every effort key, on a set, in One set at a time, in the rest
      timer's log, on the finish card and in Log a max, is one shade of Strength's blue (--k-str-f) that darkens as the number climbs,
      so the row reads as a scale; 6 is the same shade everywhere. Ink on every shade (5:1 or more). The key you press is black (--act);
@@ -16976,7 +17113,7 @@ const APP_GUIDE = [
   { icon: 'moon', key: 'recovery', title: 'After a session: tonight and tomorrow',
     body: `<p>On the day you finish a session, under the green card, I write you two or three lines called <strong>Tonight and tomorrow</strong>: what to eat, when to sleep, what tomorrow may feel like, and when your next hard day fits. A big session gets different words from an easy one.</p><p>Under them there may be one session from the Library that fits where the work landed, and one article. Sore at the check-in? It's still The Morning After.</p><p>Sleep and food do the repairing. The sessions help you move and feel better.</p>` },
   { icon: 'steps', key: 'career', title: 'Career: your level', when: () => !window.IS_FREE,   // the free version has no level, no XP and no achievements (logic audit SYS-10)
-    body: `<p>Your level is on Achievements, the last of your tools on Progress. The weeks you have held in a row are on Home, under Next up. Your level counts everything you do with me: every session you finish, your daily habits and the weeks you hold. It never goes back to zero.</p><p>When a session is ready to finish, its card says what it earns. Logging every set and answering the check-in first add to it, and so does a week you hold. After <strong>Done</strong>, the green card shows what the session added and your level. It says <strong>adding it up</strong> until my side has it.</p><p>On Progress, <strong>Results</strong> shows this cycle, your weeks in a row, your personal records and your achievements. Reach a mark and it opens full screen.</p><p><strong>Achievements</strong> is the last tool on Results, with your level and your newest badges. Open it and they come first, as the card shows them, then your cabinet. Every achievement is an emblem. In colour, you have won it. In grey, you have not, and it says what is left. <strong>New</strong> sits on what you have not seen yet. A small dot on <strong>Progress</strong> says there is something new in there. The chips under <strong>All achievements</strong> show only what you have won, or what is left, or one kind: consistency, commitment, progress or resilience. Tap an emblem to see what it asks for and how far along you are. Every ten levels you win a new level medal. When a session leaves you one step short of an achievement, its card tells you.</p><p>When I set you a job for the month, it sits on the This cycle card, on Results on Progress. It is something to do, not a target for your training — I tick it off when you have done it.</p><p>The short notes I send you are on the <strong>Coach</strong> tab. A new one shows on Home until you open it.</p>` },
+    body: `<p>Your level is on Achievements, the last of your tools on Progress. The weeks you have held in a row are on Home, under Next up. Your level counts everything you do with me: every session you finish, your daily habits and the weeks you hold. It never goes back to zero.</p><p>When a session is ready to finish, its card says what it earns. Logging every set and answering the check-in first add to it, and so does a week you hold. After <strong>Done</strong>, the green card shows what the session added and your level. It says <strong>adding it up</strong> until my side has it.</p><p>On Progress, <strong>Results</strong> shows this cycle, your weeks in a row, your personal records and your achievements. Reach a mark and it opens full screen.</p><p><strong>Achievements</strong> is the last tool on Results, with your level and your newest badges. Open it and your level comes first, with the XP still to go to the next one, then your newest badges. Within reach is the one you are closest to, with what is left and the XP it pays, then two more. Your collection holds every achievement as an emblem. In colour, you have won it. In grey, you have not. <strong>New</strong> sits on what you have not seen yet. A small dot on <strong>Progress</strong> says there is something new in there. All, Earned and To win show everything, only what you have won, or only what is left. Each family is one row: tap it to open it. Tap an emblem to see what it asks for, how far along you are and the rest of its ladder. Every ten levels you win a new level medal. When a session leaves you one step short of an achievement, its card tells you.</p><p>When I set you a job for the month, it sits on the This cycle card, on Results on Progress. It is something to do, not a target for your training — I tick it off when you have done it.</p><p>The short notes I send you are on the <strong>Coach</strong> tab. A new one shows on Home until you open it.</p>` },
   { icon: 'check-circle', key: 'hold', title: 'Hold Serve: weeks in a row you trained',
     body: `<p>A week is <strong>held</strong> when you finish every session in it. Stopping a session early still counts. Workouts you pick yourself don't.</p><p>Hold weeks in a row and the weeks in a row on Home go up. The line beside it says how many sessions are left this week. Miss a week and it starts again from the next week you hold. The time between cycles never counts against you.</p><p>The weeks are your plan's own weeks, the same ones <strong>This Week</strong> counts. The number is worked out on my side, so after a week ends it can take until your next session to update.</p>` },
   { icon: 'court', key: 'weeks', title: 'Your weeks and your own activity',   // 2026-11-21: Five Weeks (#122) and Court Log (#123), told in the guide by the What's new rule
@@ -20165,7 +20302,7 @@ function pfHeroHTML() {
   let L = null;
   try { if (careerOnT() && CAREER_T && CAREER_T.p && CAREER_T.p.career && typeof CAREER_T.p.career.level === 'number') L = careerLevelOf(CAREER_T.p.career.xp, CAREER_T.p.rules); } catch (e) { L = null; }
   if (!cur && !L) return '';
-  const pic = cur ? `<span class="pf-pic"><img src="${cycleArtUrl(cur)}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()"></span>` : '';
+  const pic = cur ? `<span class="pf-pic"><img src="${cycleArtUrl(cur)}" alt=""" aria-hidden="true" decoding="async" onerror="this.remove()"></span>` : '';
   if (!L) return `<div class="pf-card is-pic">${pic}</div>`;
   const pct = L.level_cost > 0 ? Math.max(0, Math.min(100, Math.round(L.xp_in_level / L.level_cost * 100))) : 0;
   let md = null;
@@ -20436,10 +20573,10 @@ function achPct(it) { const n = Math.max(1, Number(it.need) || 1); return Math.m
 // server adds (done_on, xp_won, times, the 33 new ids) is optional: without it the page is what the server sends today.
 // The functions are functions and the state is `var`, never a top-level const: Home's first paint can reach the painters before the script has got this far.
 var _cabFilter = null, _cabNew = null, _cabOpen = false;
-// Which groups of "All achievements" the athlete opened or folded (P3-2 B, Amir 2026-12-10): in memory only, never stored. A group with no word here is
-// folded under the All chip and open under any other chip (the chip asked for what matches, so it shows).
+// Which groups of the collection the athlete opened or folded (P3-2 B, Amir 2026-12-10): in memory only, never stored. A group with no word here is
+// folded, except the first one the filter shows (the Trophy Room, 2026-12-15).
 var _cabOpenSec = {};
-function cabSecOpen(key) { return key in _cabOpenSec ? _cabOpenSec[key] : cabFilter() !== 'all'; }
+function cabSecOpen(key) { return key in _cabOpenSec ? _cabOpenSec[key] : key === _cabFirstSec; }   // the Trophy Room: the first row is open
 function cabToggle(key) {
   const open = !cabSecOpen(key);
   _cabOpenSec[key] = open;
@@ -20454,7 +20591,7 @@ function cabE() { return window.AAEmblem || null; }
 // The emblem script is `defer`: a repaint once it has arrived, for what was drawn before it (the career card's medal).
 function emblemsReady() { try { paintCareerCard(); } catch (e) { /* the next answer paints it */ } try { if (onCrew()) renderCrew(); } catch (e) { /* the moment cards wait for the emblems; the slim rows stand in */ } }
 var CAB_MEANING = { held_weeks: 'consistency', century: 'commitment', bests: 'progress', comebacks: 'resilience' };
-var CAB_FILTERS = ['all', 'won', 'todo', 'consistency', 'commitment', 'progress', 'resilience'];
+var CAB_FILTERS = ['all', 'won', 'todo'];   // the Trophy Room (2026-12-15): All · Earned · To win; a kind kept on a phone from before opens on All
 function cabFilter() {
   if (_cabFilter) return _cabFilter;
   let f = 'all';
@@ -20500,7 +20637,7 @@ function cabItems() {
     const id = String(it.id), info = E.info(id), won = !!it.day;
     out.push({ key: id, kind: 'ach', id, it, info, won, day: won ? String(it.done_on || it.day) : '', tier: info ? info.tier : 0, sec: info ? info.sec : 'trophies',
       order: info ? info.order : 1e6, v11: !!(info && info.v11), meaning: it.meaning || '', name: momName(it.name || id), short: cabShort(info, momName(it.name || id)),
-      have: Number(it.have) || 0, need: Number(it.need) || 0, times: Number(it.times) > 1 ? Number(it.times) : 0, xp: Number(it.xp) || 0,
+      have: Number(it.have) || 0, counted: it.have != null, need: Number(it.need) || 0, times: Number(it.times) > 1 ? Number(it.times) : 0, xp: Number(it.xp) || 0,
       xpWon: it.xp_won != null ? Number(it.xp_won) : null });
   });
   const marks = careerMarks(), shelf = (MOM_T && MOM_T.aw && Array.isArray(MOM_T.aw.badges)) ? MOM_T.aw.badges : null;
@@ -20516,7 +20653,7 @@ function cabItems() {
       const won = !!day || (!shelf && !!cell && have >= n);   // the shelf's day when it answered, else the number
       const name = n + ' ' + careerMarkWords(mk.key, n);
       out.push({ key: 'mark:' + id + ':' + i, kind: 'mark', id, markId: id, tierIdx: i, n, info: mi, won, day, tier: mi.tier, sec: mi.markWeeks ? 'weeks' : mi.sec, order: mi.order, v11: false,   // the 8, 12, 24, 52 week tiers wear their weeks (cabShort()), so they sit under Weeks in a row, not Months
-        meaning: CAB_MEANING[id] || '', name, short: cabShort(mi, name), have, need: n, times: 0, xp: 0, xpWon: null, unit: { held_weeks: 'weeks', century: 'sessions', bests: 'bests', comebacks: 'comebacks' }[id] });
+        meaning: CAB_MEANING[id] || '', name, short: cabShort(mi, name), have, counted: !!cell, need: n, times: 0, xp: 0, xpWon: null, unit: { held_weeks: 'weeks', century: 'sessions', bests: 'bests', comebacks: 'comebacks' }[id] });
     });
   });
   return out;
@@ -20602,10 +20739,11 @@ function renderAchievements() {
   // The manual's door is OUTSIDE the cabinet, which draws nothing at all until the first achievement answer lands: a page with no
   // cabinet yet is exactly when an athlete wants to be told how the cabinet works.
   body.innerHTML = h + sysDoorHtml('achievements');
-  tpOn('achievements', !!h);   // the cabinet opens as its card on Results (the tool pages, 2026-12-11); with no cabinet the plain title stays
+  tpOn('achievements', !!h);   // the Trophy Room draws its own head (2026-12-15), so the old cover hides; with no cabinet the plain title stays
   // Share your card (it sat on Your numbers' heading until 2026-12-10): the player card, with the level this page leads with.
-  const ash = document.getElementById('ach-share');
-  if (ash) { let sh = ''; try { sh = playerCardShareOk() ? shareIcBtn('sharePlayerCard()', 'Share your card') : ''; } catch (e) { sh = ''; } if (ash.innerHTML !== sh) ash.innerHTML = sh; }
+  // The Trophy Room (2026-12-15) carries it in its own head, beside N of M; with no cabinet it stays in the old cover.
+  const ash = document.getElementById('ach-share'), tsh = document.getElementById('tr-share');
+  if (ash) { let sh = ''; try { sh = playerCardShareOk() ? shareIcBtn('sharePlayerCard()', 'Share your card') : ''; } catch (e) { sh = ''; } if (tsh) { tsh.innerHTML = sh; sh = ''; } if (ash.innerHTML !== sh) ash.innerHTML = sh; }
   const line = document.getElementById('ach-line');
   if (line) {
     let t = '';
@@ -20704,7 +20842,167 @@ function cabHonShare(key) {
   if (sp) openShareSheet([sp], 0);
 }
 window.cabHonShare = cabHonShare;
-// (cabCard(), Latest's big card on its step's coloured ground, went with the tool pages on 2026-12-11: the newest badges are the cover's row now.)
+// ── THE TROPHY ROOM (Amir and Codex, 2026-12-15: the approved B + C design, "achievement-trophy-room") ─────────────────────────────────────────────
+// The page leads with what the athlete HAS and what is NEAREST: a head (Achievements, N of M to the collection, Share your card), the shelf on the dark ground
+// (the level's medal, Level N, the XP to the next level and its bar, then the newest badges with the newest in the middle), Within reach (the one closest to
+// done, large on Power's tint, with what is left, its bar and what it pays; then two more, each in a ring), and Your collection under All · Earned · To win,
+// one folding row per family (its next or its latest, three small emblems, a chevron), each opening the grid of cabCell()s. Every number is read: cabItems()
+// (the server's have and need, the catalogue's xp), cabProg(), careerLevelOf(). Nothing here counts, scores or pays anything the cabinet did not already know.
+// (cabCard(), Latest's big card on its step's coloured ground, went with the tool pages on 2026-12-11; the tool page's card went with this.)
+var _cabFirstSec = '';
+// What is left of one not won, in plain words ("3 more sessions"), or '' when the server gives nothing to count (`counted`: it sent a have).
+var CAB_LEFT_MARK = { century: ['session', 'sessions'], held_weeks: ['week in a row', 'weeks in a row'], bests: ['personal record', 'personal records'], comebacks: ['comeback', 'comebacks'] };
+function cabLeft(c) {
+  if (!c || c.won || !c.counted || !(c.need > 1)) return '';
+  const left = Math.max(0, Math.ceil(c.need - c.have));
+  if (!left) return '';
+  let u = null;
+  if (c.kind === 'mark') u = CAB_LEFT_MARK[c.markId] || null;
+  else if (c.kind === 'ach') {
+    const it = c.it || {}, t = it.test, r = [].concat(it.reads || []).map(String);
+    if (t === 'best_value' || t === 'month_held') return achLine(it);
+    if (t === 'goals') u = ['goal', 'goals'];
+    else if (t === 'runs_together') u = ['day with all four', 'days with all four'];
+    else if (t === 'best_run' && r.indexOf('week_held') >= 0) u = ['week in a row', 'weeks in a row'];
+    else if (r.indexOf('library_session') >= 0) u = ['Library session', 'Library sessions'];
+    else if (r.indexOf('checkin_done') >= 0) u = ['check-in', 'check-ins'];
+    else if (r.indexOf('month_with_amir') >= 0) u = ['month with Amir', 'months with Amir'];
+    else if (r.indexOf('personal_best') >= 0) u = ['personal record', 'personal records'];
+    else if (t === 'total' && (r.indexOf('session_finished') >= 0 || r.indexOf('session_finished_early') >= 0)) u = ['session', 'sessions'];
+  }
+  return u ? left.toLocaleString('en-US') + ' more ' + u[left === 1 ? 0 : 1] : left.toLocaleString('en-US') + ' to go';
+}
+// Which ladder one sits on: a habit's rungs, the sessions, weeks, months, bests or comebacks families (achievements and mark tiers together), else itself.
+function cabLadderKey(c) {
+  const i = (c && c.info) || {};
+  if (i.ladder) return 'L:' + i.ladder;
+  if (['sessions', 'weeks', 'months', 'bests', 'comebacks'].indexOf(i.fam) >= 0) return 'F:' + i.fam;
+  return 'K:' + (c ? c.key : '');
+}
+// Within reach: the ones started and not won, closest to done first (the share done, then the fewest left), one per ladder (the next rung is the nearest
+// on it). Nothing started: the server's own next (get_achievements().next), with its rule and no bar. At most three.
+function cabReach(items) {
+  const open = items.filter(c => !c.won && c.counted && c.need > 1 && c.have > 0 && c.have < c.need);
+  const pc = c => c.have / c.need;
+  open.sort((a, b) => pc(b) - pc(a) || (a.need - a.have) - (b.need - b.have) || a.order - b.order);
+  const seen = {}, out = [];
+  open.forEach(c => { const k = cabLadderKey(c); if (!seen[k]) { seen[k] = 1; out.push(c); } });
+  if (!out.length) {
+    const nx = MOM_T && MOM_T.ach && MOM_T.ach.next && !MOM_T.ach.next.day ? items.find(c => c.kind === 'ach' && c.id === String(MOM_T.ach.next.id) && !c.won) : null;
+    if (nx) out.push(nx);
+  }
+  return out.slice(0, 3);
+}
+var CAB_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+// One emblem at a size, a ghost with its lock when it is not won (o.noLock: the ladder's small ones).
+function cabArt(c, px, o) {
+  const lk = c.kind === 'level' ? !c.reached : !c.won;
+  return `<span class="tr-art${lk ? ' is-lk' : ''}" style="--w:${px}px" aria-hidden="true">${cabSvg(c)}${lk && !(o && o.noLock) ? `<span class="tr-lock">${CAB_LOCK}</span>` : ''}</span>`;
+}
+function cabXpTag(c) { return c.kind === 'ach' && c.xp > 0 ? `<span class="tr-tag">+${c.xp.toLocaleString('en-US')} XP</span>` : ''; }
+function cabShortOf(c) { return c.kind === 'level' ? 'Level ' + c.from : (c.short || c.name); }
+// The shelf on the dark ground: the level and its XP to the next, then the newest badges (the newest in the middle, larger, New on one not seen yet).
+function cabHeroHTML(latest, md) {
+  const E = cabE(), cur = md.find(m => m.cur);
+  let lv = '';
+  try {
+    if (careerOnT() && CAREER_T.p.career && typeof CAREER_T.p.career.level === 'number') {
+      const L = careerLevelOf(CAREER_T.p.career.xp, CAREER_T.p.rules), pct = L.level_cost > 0 ? Math.max(0, Math.min(100, Math.round(L.xp_in_level / L.level_cost * 100))) : 0;
+      const t = cur ? 'button' : 'span';
+      lv = `<${t}${t === 'button' ? ` type="button" onclick="openEmblem('${cur.key}')"` : ''} class="tr-lv">${cabMedal(L.level, 'tr-lm')}<span class="tr-lt"><span class="tr-row"><b>Level ${L.level}</b>`
+        + `<small>${Math.max(0, Math.round(L.to_next)).toLocaleString('en-US')} XP to level ${L.level + 1}</small></span><span class="tr-bar" aria-hidden="true"><i style="width:${pct}%"></i></span></span></${t}>`;
+    }
+  } catch (e) { lv = ''; }
+  const order = latest.length >= 2 ? [latest[1], latest[0]].concat(latest[2] ? [latest[2]] : []) : latest;
+  const badges = order.map(c => `<button type="button" class="tr-bd${c === latest[0] ? ' is-top' : ''}" data-k="${esc(c.key)}" onclick="openEmblem(this.dataset.k)">`
+    + `<span class="tr-be"><i aria-hidden="true">${achBadgeSvg(c, E)}</i>${_cabNew && _cabNew.has(c.key) ? '<em class="tr-new">New</em>' : ''}</span>`
+    + `<span class="tr-bn">${esc(c.short || c.name)}</span><small>${esc(cabDay(c.day))}</small></button>`).join('');
+  return `<section class="tr-hero${lv ? '' : ' no-lv'}">${lv}<small class="tr-lab">Your newest badges</small>`
+    + (badges ? `<div class="tr-shelf n${order.length}">${badges}</div>` : '<p class="tr-empty">Your first badge comes with your first session.</p>') + `</section>`;
+}
+// Within reach: the nearest, large; then the next two, each in a ring. Every badge won: says so, and the next level medal on its own row (Codex, 2026-12-15:
+// medals can remain when every badge is won, so the line never says "everything").
+function cabReachHTML(items, md) {
+  const list = cabReach(items), head = '<h2 class="tr-sec">Within reach</h2>';
+  if (!list.length) {
+    if (!items.every(c => c.won)) return '';
+    const nm = md.find(m => !m.reached);
+    return head + `<div class="tr-box tr-done"><b>You've earned every badge</b>${nm ? `<button type="button" class="tr-tile tr-nextmd" data-k="${esc(nm.key)}" onclick="openEmblem(this.dataset.k)">${cabArt(nm, 44)}`
+      + `<span class="tr-tt"><b>Next level medal</b><small>Your next medal comes at level ${nm.from}.</small></span></button>` : ''}</div>`;
+  }
+  const f = list[0], pf = cabProg(f), left = cabLeft(f) || cabRule(f), xp = cabXpTag(f), ptx = pf && pf.text !== left ? pf.text : '';
+  let h = `<button type="button" class="tr-feat" data-k="${esc(f.key)}" onclick="openEmblem(this.dataset.k)"><span class="tr-ft"><span class="tr-fn"><b class="tr-big">${esc(cabShortOf(f))}</b>`
+    + `${left ? `<span class="tr-fl">${esc(left)}</span>` : ''}</span>${cabArt(f, 72)}</span>`
+    + (pf ? `<span class="tr-bar" aria-hidden="true"><i style="width:${pf.pct}%"></i></span>` : '')
+    + (ptx || xp ? `<span class="tr-row"><small>${esc(ptx)}</small>${xp}</span>` : '') + `</button>`;
+  const more = list.slice(1).map(c => {
+    const p = cabProg(c), l = cabLeft(c) || cabRule(c);
+    return `<button type="button" class="tr-tile" data-k="${esc(c.key)}" onclick="openEmblem(this.dataset.k)"><span class="tr-ring" style="--done:${p ? p.pct : 0}%">${cabArt(c, 44)}</span>`
+      + `<span class="tr-tt"><span class="tr-row"><b>${esc(cabShortOf(c))}</b>${cabXpTag(c)}</span><span class="tr-row"><small>${esc(l)}</small>`
+      + `${c.need > 1 ? `<small class="tr-n">${cabNum(c.have)}/${cabNum(c.need)}</small>` : ''}</span></span></button>`;
+  }).join('');
+  return head + `<div class="tr-box tr-reach">${h}${more ? `<div class="tr-tiles">${more}</div>` : ''}</div>`;
+}
+// Your collection: All · Earned · To win, then one folding row per family (then the level medals, Honours and Goals), the first one open.
+function cabCollHTML(items, md, f, c0) {
+  const E = cabE(), isWon = c => (c.kind === 'level' ? c.reached : c.won), keep = c => f === 'all' || (f === 'won' ? isWon(c) : !isWon(c));
+  const isNewOf = c => !!(_cabNew && _cabNew.has(c.key));
+  const grid = list => `<div class="cab-grid">${list.map(c => cabCell(c, { fresh: isNewOf(c) })).join('')}</div>`;
+  const sort = l => l.slice().sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
+  const groups = [];
+  const secs = E.SECTIONS, done = {};
+  secs.forEach(s => {
+    if (done[s.k]) return;
+    const group = s.group ? secs.filter(x => x.group === s.group) : [s];
+    group.forEach(g => { done[g.k] = 1; });
+    const shown = sort(items.filter(c => group.some(g => g.k === c.sec)).filter(keep));
+    if (!shown.length) return;
+    let inner = '';
+    if (s.group) inner = group.map(g => { const l = shown.filter(c => c.sec === g.k); return l.length ? `<p class="cab-k">${esc(g.t)}</p>${grid(l)}` : ''; }).join('');
+    else if (s.k === 'habits') {
+      const lad = {}, ones = [];   // one ladder per row, then the habits' one-offs
+      shown.forEach(c => { const k = c.info && c.info.ladder; if (k) (lad[k] = lad[k] || []).push(c); else ones.push(c); });
+      inner = Object.keys(lad).map(k => grid(lad[k])).join('') + (ones.length ? grid(ones) : '');
+    } else inner = grid(shown);
+    groups.push({ key: s.group || s.k, title: s.group === 'streaks' ? 'Streaks' : s.t, list: shown, inner });
+  });
+  // the level medals after the families: the level itself leads the page on the shelf, so the collection opens on the training's own
+  const mds = md.filter(keep);
+  if (mds.length) groups.push({ key: 'level', title: 'Level medals', list: mds, inner: `<div class="cab-grid">${mds.map(m => cabCell(m)).join('')}</div>` });
+  if (f !== 'todo') {
+    const hon = cabHonours(), gl = cabGoals();
+    if (hon.length) groups.push({ key: 'honours', title: 'Honours', n: hon.length, inner: `<div class="cab-latest">${hon.map(cabHonCard).join('')}</div>` });
+    if (gl.length) groups.push({ key: 'goals', title: 'Goals', n: gl.length, inner: `<div class="cab-latest">${gl.map(cabGoalCard).join('')}</div>` });
+  }
+  _cabFirstSec = groups.length ? groups[0].key : '';
+  const row = g => {
+    let sub = '', mini = '';
+    if (g.list) {
+      const won = g.list.filter(isWon);
+      if (f === 'won') { const l = won.slice().sort((a, b) => String(b.day || '').localeCompare(String(a.day || '')) || b.order - a.order)[0]; sub = l ? 'Latest · ' + cabShortOf(l) : ''; }
+      else { const nx = g.list.find(c => !isWon(c)); sub = nx ? 'Next · ' + cabShortOf(nx) : 'All ' + g.list.length + ' earned'; }
+      mini = (won.length ? won.slice(-3) : g.list.slice(0, 3)).map(c => cabArt(c, 36, { noLock: true })).join('');
+    } else sub = g.n + ' earned';
+    const open = cabSecOpen(g.key);
+    return `<div class="cab-sec tr-grp" data-sec="${esc(g.key)}"><button type="button" class="cab-fold tr-sum" aria-expanded="${open}" onclick="cabToggle('${esc(g.key)}')">`
+      + `<span class="tr-gt"><b class="cab-t">${esc(g.title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${mini ? `<span class="tr-stack" aria-hidden="true">${mini}</span>` : ''}<i class="cab-chv" aria-hidden="true"></i></button>`
+      + `<div class="cab-body"${open ? '' : ' hidden'}>${g.inner}</div></div>`;
+  };
+  const tabs = [['all', 'All'], ['won', 'Earned'], ['todo', 'To win']];
+  return `<div class="tr-colh" id="tr-coll"><h2 class="tr-sec">Your collection</h2><small>${c0.won} earned · ${c0.all - c0.won} to win</small></div>`
+    + `<div class="tr-tabs cab-filter" role="group" aria-label="Show">${tabs.map(([k, t]) => `<button type="button" class="cab-chip" aria-pressed="${k === f}" onclick="cabSetFilter('${k}')">${t}</button>`).join('')}</div>`
+    + (groups.length ? `<div class="tr-box tr-coll">${groups.map(row).join('')}</div>`
+      : `<p class="cab-none">${f === 'won' ? 'Nothing won yet. Your first one is close.' : f === 'todo' ? 'Nothing left to win. Every one is yours.' : 'Nothing here.'}</p>`);
+}
+// "32 of 182 ›" in the head: down to the collection.
+function cabToCollection() {
+  const el = document.getElementById('tr-coll');
+  if (!el) return;
+  let calm = false;
+  try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { calm = false; }
+  el.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+}
+window.cabToCollection = cabToCollection;
 function cabHTML(items) {
   const E = cabE();
   if (!E || !items.length) return '';
@@ -20715,66 +21013,11 @@ function cabHTML(items) {
   const day = c => String(c.day || '');
   const wonList = items.filter(c => c.won).sort((a, b) => day(b).localeCompare(day(a)) || a.order - b.order);
   const fresh = wonList.filter(c => _cabNew.has(c.key));
-  const latest = fresh.length ? fresh.slice(0, 10) : wonList.slice(0, 3);
-  const f = cabFilter(), md = cabMedals();
-  const nx = MOM_T.ach.next && !MOM_T.ach.next.day ? achItems().find(i => i.id === MOM_T.ach.next.id) : null;
-  // THE COVER (the tool pages, Amir 2026-12-11: "start building with your own recommendation"): the card on Results, opened. The level's medal, the level,
-  // its bar and the next level (no XP figure), then Your newest badges: what was Latest, the same rule (the new ones first, up to ten, the row scrolling
-  // sideways past three; else the three newest) in the card's look. The coloured step grounds of Latest's big cards went with it.
-  const c0 = cabCounts(items), cur = md.find(m => m.cur);
-  const lvl = achLevelHTML('button', cur ? `openEmblem('${cur.key}')` : '');
-  const badges = latest.map(c => `<button type="button" class="tw-bd" data-k="${esc(c.key)}" onclick="openEmblem(this.dataset.k)"><span class="tw-be"><i aria-hidden="true">${achBadgeSvg(c, E)}</i>`
-    + `${_cabNew.has(c.key) ? '<em class="tw-new">New</em>' : ''}</span><span class="tw-bn">${esc(c.short || c.name)}</span><small>${esc(cabDay(c.day))}</small></button>`).join('');
-  let h = tpCardHTML({ kind: 'hk-pow', ic: 'ach', title: 'Achievements', sum: `${c0.won} of ${c0.all}${fresh.length ? ` · <span class="pg-new">${fresh.length} new</span>` : ''}`,
-    body: lvl.html + (badges ? `${lvl.html ? '<span class="tw-hr" aria-hidden="true"></span>' : ''}<small class="tw-lab">Your newest badges</small><span class="tw-bds${latest.length > 3 ? ' is-row' : ''}">${badges}</span>`
-      : '<span class="tw-empty">Your first badge comes with your first session.</span>') });
-  if (nx) {
-    h += `<button type="button" class="ac-next" data-k="${esc(nx.id)}" onclick="openEmblem(this.dataset.k)" aria-label="${esc('Next up: ' + momName(nx.name) + '. ' + achLine(nx)).replace(/"/g, '&quot;')}">
-      <span class="cs-l">Next up</span><span class="ac-nm">${esc(momName(nx.name))}</span><span class="ac-s">${esc(achLine(nx))}</span>`
-      + (Number(nx.need) > 1 ? `<span class="cs-bar sm" aria-hidden="true"><i style="width:${achPct(nx)}%"></i></span>` : '') + `</button>`;
-  }
-  const hon = (f === 'all' || f === 'won') ? cabHonours() : [];
-  if (hon.length) h += `<div class="cab-h"><h2 class="cab-t">Honours</h2><span class="cab-n">${hon.length}</span></div><div class="cab-latest">${hon.map(cabHonCard).join('')}</div>`;
-  const gl = (f === 'all' || f === 'won') ? cabGoals() : [];
-  if (gl.length) h += `<div class="cab-h"><h2 class="cab-t">Goals</h2><span class="cab-n">${gl.length}</span></div><div class="cab-latest">${gl.map(cabGoalCard).join('')}</div>`;
-  const chips = [['all', 'All'], ['won', 'Won'], ['todo', 'To win'], ['consistency', 'Consistency'], ['commitment', 'Commitment'], ['progress', 'Progress'], ['resilience', 'Resilience']];
-  h += `<div class="cab-h"><h2 class="cab-t">All achievements</h2></div><div class="cab-filter" role="group" aria-label="Show">`
-    + chips.map(([k, t]) => `<button type="button" class="cab-chip" aria-pressed="${k === f}" onclick="cabSetFilter('${k}')">${t}</button>`).join('') + `</div>`;
-  const keep = c => f === 'all' || (f === 'won' ? c.won : f === 'todo' ? !c.won : c.meaning === f);
-  const isNewOf = c => !!(_cabNew && _cabNew.has(c.key));
-  let any = false;
-  // the level medals lead: only where a kind is not the filter (a medal is no kind)
-  const isKind = ['consistency', 'commitment', 'progress', 'resilience'].indexOf(f) >= 0;
-  const mds = isKind ? [] : md.filter(m => f === 'all' || (f === 'won' ? m.reached : !m.reached));
-  if (mds.length) {
-    any = true;
-    h += `<div class="cab-sec" data-sec="level"><div class="cab-h"><h2 class="cab-t">Level ${cabLevel()}</h2><span class="cab-n">${md.filter(m => m.reached).length} of ${md.length} medals</span></div>`
-      + cabFoldRow(mds, 'level', 'Level ' + cabLevel()) + `<div class="cab-body"${cabSecOpen('level') ? '' : ' hidden'}><div class="cab-grid">${mds.map(m => cabCell(m)).join('')}</div></div></div>`;
-  }
-  const grid = list => `<div class="cab-grid">${list.map(c => cabCell(c, { fresh: isNewOf(c) })).join('')}</div>`;
-  const secs = E.SECTIONS, done = {};
-  secs.forEach(s => {
-    if (done[s.k]) return;
-    const group = s.group ? secs.filter(x => x.group === s.group) : [s];
-    group.forEach(g => { done[g.k] = 1; });
-    const all = items.filter(c => group.some(g => g.k === c.sec)), shown = all.filter(keep);
-    if (!shown.length) return;
-    any = true;
-    const sort = l => l.slice().sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
-    let inner = '';
-    if (s.group) inner = group.map(g => { const l = sort(shown.filter(c => c.sec === g.k)); return l.length ? `<p class="cab-k">${esc(g.t)}</p>${grid(l)}` : ''; }).join('');
-    else if (s.k === 'habits') {
-      // one ladder per row, then the habits' one-offs
-      const lad = {}, ones = [];
-      sort(shown).forEach(c => { const k = c.info && c.info.ladder; if (k) (lad[k] = lad[k] || []).push(c); else ones.push(c); });
-      inner = Object.keys(lad).map(k => grid(lad[k])).join('') + (ones.length ? grid(ones) : '');
-    } else inner = grid(sort(shown));
-    const title = s.group === 'streaks' ? 'Streaks' : s.t;
-    const sk = s.group || s.k;
-    h += `<div class="cab-sec" data-sec="${esc(sk)}"><div class="cab-h"><h2 class="cab-t">${esc(title)}</h2><span class="cab-n">${shown.filter(c => c.won).length} of ${shown.length}</span></div>${cabFoldRow(sort(shown), sk, title)}<div class="cab-body"${cabSecOpen(sk) ? '' : ' hidden'}>${inner}</div></div>`;
-  });
-  if (!any) h += `<p class="cab-none">${f === 'won' ? 'Nothing won yet. Your first one is close.' : 'Nothing here.'}</p>`;
-  return h;
+  // the shelf holds three: the new ones first (newest first), then the newest of the rest; the other new ones keep their dot in the collection
+  const latest = fresh.concat(wonList.filter(c => !_cabNew.has(c.key))).slice(0, 3);
+  const f = cabFilter(), md = cabMedals(), c0 = cabCounts(items);
+  return `<div class="tr-head"><h1 class="tr-h1">Achievements</h1><button type="button" class="tr-count" onclick="cabToCollection()" aria-label="${c0.won} of ${c0.all}: your collection">${c0.won} of ${c0.all}<i class="rd-chev" aria-hidden="true"></i></button><span class="tr-sh" id="tr-share"></span></div>`
+    + cabHeroHTML(latest, md) + cabReachHTML(items, md) + cabCollHTML(items, md, f, c0);
 }
 // The cabinet's own sheet for one emblem, in the shared sheet (so Back and ✕ close it as they close every sheet): the emblem large, what kind it is and
 // its step, its name, the rule as one sentence; not won: how far along and what it pays when you win it, and a way to the next session when that is
@@ -20805,7 +21048,7 @@ function openEmblem(key) {
   if (!ov || !E) return;
   const k = String(key || '');
   if (k.indexOf('level:') === 0) { openLevelMedal(Number(k.slice(6))); return; }
-  const c = cabItems().find(x => x.key === k);
+  const all = cabItems(), c = all.find(x => x.key === k);
   if (!c) return;
   // it has been looked at: its dot goes at once (the seen list took it when the page drew)
   document.querySelectorAll('#ach-body [data-k]').forEach(b => { if (b.dataset.k === k) { const d = b.querySelector('.cab-dot'); if (d) d.remove(); } });
@@ -20822,22 +21065,35 @@ function openEmblem(key) {
     const line = c.kind === 'mark' ? 'Just reached ' + c.name + '.' : 'Just won ' + c.name + '.' + (c.it && c.it.caption ? ' ' + String(c.it.caption).replace(/\.$/, '') + '.' : '');
     if (crewCanTell()) tail += `<button type="button" class="cab-tell" data-line="${esc(line)}" onclick="crewTellMoment(this)">Tell the crew</button>`;
   } else {
-    const pg = cabProg(c);
-    if (pg) tail += `<div class="cab-bar" aria-hidden="true"><i style="width:${pg.pct}%"></i></div><p class="cab-meta">${esc(pg.text)}</p>`;
-    if (c.kind === 'ach' && c.xp > 0) tail += `<p class="cab-meta">+${c.xp.toLocaleString('en-US')} XP when you win it</p>`;
+    // the Trophy Room (2026-12-15): how far along and what is left, on Power's tint, then what it pays as a tag
+    const pg = cabProg(c), left = cabLeft(c), lw = left && (!pg || left !== pg.text) ? left : '';
+    if (pg || lw) tail += `<div class="tr-strip">${pg ? `<div class="cab-bar" aria-hidden="true"><i style="width:${pg.pct}%"></i></div>` : ''}`
+      + `<div class="tr-row">${pg ? `<p class="cab-meta">${esc(pg.text)}</p>` : ''}${lw ? `<b class="tr-left">${esc(lw)}</b>` : ''}</div></div>`;
+    if (c.kind === 'ach' && c.xp > 0) tail += `<p class="cab-meta tr-xp">+${c.xp.toLocaleString('en-US')} XP when you win it</p>`;
     // "Open Next up: Day 3": only for sessions, weeks and months, and only while a plan day is next
     let sid = '';
     try { if (['sessions', 'weeks', 'months'].indexOf(c.sec) >= 0 && !cycleOver()) sid = suggestedDayId() || ''; } catch (e) { sid = ''; }
     if (sid) tail += `<button type="button" class="cab-go" onclick="cabGo('day', '${esc(sid)}')">Open Next up: Day ${esc(sid)}</button>`;
   }
   ov.querySelector('.readiness-modal').innerHTML = `<div class="cab-sh">
-    <div class="cab-sh-em" role="img" aria-label="${esc(c.name + (c.won ? '' : ', not won yet')).replace(/"/g, '&quot;')}">${c.kind === 'mark' ? E.mark(c.markId, c.tierIdx, { won: c.won }) : E.ach(c.id, { won: c.won })}</div>
+    <div class="cab-sh-em${c.won ? '' : ' is-lk'}" role="img" aria-label="${esc(c.name + (c.won ? '' : ', not won yet')).replace(/"/g, '&quot;')}">${c.kind === 'mark' ? E.mark(c.markId, c.tierIdx, { won: c.won }) : E.ach(c.id, { won: c.won })}</div>
     ${kind ? `<p class="cab-sh-kind">${esc(kind)}</p>` : ''}
     <h2 class="readiness-title${c.won ? '' : ' is-ghost'}">${esc(c.name)}</h2>
-    ${rule ? `<p class="cab-sh-p">${esc(rule)}</p>` : ''}${tail}</div>`;
+    ${rule ? `<p class="cab-sh-p">${esc(rule)}</p>` : ''}${tail}${cabLadderHTML(c, all)}</div>`;
   ov.classList.add('visible');
+  try { ov.scrollTop = 0; const m = ov.querySelector('.readiness-modal'); if (m) m.scrollTop = 0; } catch (e) { /* a rung tapped from lower down: the sheet starts at its top */ }
 }
 window.openEmblem = openEmblem;
+// The progression (the Trophy Room, 2026-12-15): the rungs of its ladder around this one, up to five, each a button to its own sheet; this one marked.
+function cabLadderHTML(c, all) {
+  const k = cabLadderKey(c);
+  if (k.indexOf('K:') === 0) return '';
+  const lad = all.filter(x => cabLadderKey(x) === k).sort((a, b) => a.order - b.order);
+  if (lad.length < 2) return '';
+  const i = lad.indexOf(c), s = Math.max(0, Math.min(i - 2, lad.length - 5));
+  return `<div class="tr-ladder"><p class="cab-sh-kind">On this ladder</p><div class="tr-lad">${lad.slice(s, s + 5).map(x => `<button type="button" class="tr-rung${x === c ? ' is-cur' : ''}" data-k="${esc(x.key)}"`
+    + ` onclick="openEmblem(this.dataset.k)"${x === c ? ' aria-current="true"' : ''}>${cabArt(x, 40, { noLock: true })}<small>${esc(x.short || x.name)}</small></button>`).join('')}</div></div>`;
+}
 // The sheet's two buttons: Share it (the emblem's own card, in the share sheet, ‹ Back to this one) and Open Next up (the day).
 function cabGo(what, arg) {
   if (what === 'day') { closeHistorySheet(); goTo('home'); openDayView(String(arg)); return; }
@@ -20860,7 +21116,7 @@ function openLevelMedal(from) {
     } catch (e) { bar = ''; }
   }
   ov.querySelector('.readiness-modal').innerHTML = `<div class="cab-sh">
-    <div class="cab-sh-em" role="img" aria-label="${esc('Level ' + shown + (m.reached ? '' : ', not reached yet')).replace(/"/g, '&quot;')}">${E.level(shown, { won: m.reached })}</div>
+    <div class="cab-sh-em${m.reached ? '' : ' is-lk'}" role="img" aria-label="${esc('Level ' + shown + (m.reached ? '' : ', not reached yet')).replace(/"/g, '&quot;')}">${E.level(shown, { won: m.reached })}</div>
     <p class="cab-sh-kind">Level medal · ${esc(m.from === 1 ? '1 to 9' : last ? '100 and up' : m.from + ' to ' + (m.from + 9))}</p>
     <h2 class="readiness-title${m.reached ? '' : ' is-ghost'}">Level ${shown}</h2>
     <p class="cab-sh-p">${esc(say)}</p>${bar}</div>`;
@@ -27532,8 +27788,8 @@ function fwMoveHtml(weeks, meta) {
     const paid = Number(mv.xp) > 0, reached = total >= line, pays = Number(meta.xp) || 0;
     const counts = isCur && pays > 0 && (!meta.from || String(sel.from) >= String(meta.from).slice(0, 10));
     let st = '';
-    if (reached || paid) st = `<span class="fw-mv-ok"><i aria-hidden="true"></i>Goal reached</span>${paid ? `<span class="fw-mv-xp">+${fwNum(mv.xp)} XP</span>` : ''}`;
-    else if (counts) st = `<span class="fw-mv-left">${fwNum(line - total)} more Move minutes to earn ${fwNum(pays)} XP</span>`;
+    if (reached || paid) st = `<span class="fw-mv-ok"><i aria-hidden="true"></i>Goal reached</span>${paid ? `<span class="fw-mv-xp">+${fwNum(mv.xp)}&nbsp;XP</span>` : ''}`;
+    else if (counts) st = `<span class="fw-mv-left">${fwNum(line - total)} more Move minutes to earn ${fwNum(pays)}&nbsp;XP</span>`;
     // #152 BEST WEEK YET (round 15 'Over the Line', 2026-11-24): this week's Move minutes beat every earlier week on the card, once there are three
     // of them to beat. Recognition only: no push, never an "almost". The numbers are the server's (get_five_weeks()), the phone only compares them.
     let best = '';
@@ -27580,7 +27836,7 @@ function openMoveSheet() {
   const weeks = FW.weeks.filter(w => w && /^\d{4}-\d{2}-\d{2}$/.test(String(w.from || '')));
   const rows = weeks.map((w, i) => {
     const fut = String(w.from) > today || !(w.move && typeof w.move.total === 'number');
-    const val = fut ? '<b aria-label="Not yet">–</b>' : `<b>${fwNum(w.move.total)}</b>${Number(w.move.xp) > 0 ? ` <span class="fw-mv-xp">+${fwNum(w.move.xp)} XP</span>` : ''}`;
+    const val = fut ? '<b aria-label="Not yet">–</b>' : `<b>${fwNum(w.move.total)}</b>${Number(w.move.xp) > 0 ? ` <span class="fw-mv-xp">+${fwNum(w.move.xp)}&nbsp;XP</span>` : ''}`;
     return `<div class="pl-row"><div><span class="t">Week ${Number(w.w) || i + 1}</span><span class="q">${esc(plDay(w.from))}</span></div><span class="fw-mv-wk">${val}</span></div>`;
   }).join('');
   ov.querySelector('.readiness-modal').innerHTML = `
@@ -27591,7 +27847,7 @@ function openMoveSheet() {
       <p><b>Plan sessions, Library workouts and activities</b> count by their minutes and how hard they were. Recovery, mobility and breathing still show on your weeks, but add nothing.</p>
       <p><b>Walking</b>: every ${fwNum(spm)} steps you record over ${fwNum(floor)} is a minute, up to ${fwNum(cap)} a day. An estimate of the steps your phone or watch counted in a run or an activity comes off first.</p>
       <p><b>Activity credits</b> count toward your daily step goal only. They are not walking minutes.</p>
-      <p>${xp ? `Reach ${fwNum(line)} in a week to earn ${fwNum(xp)} XP, once a week. ` : `Your weekly goal is ${fwNum(line)} Move minutes. `}${fwNum(mark)} is the health minimum.</p>
+      <p>${xp ? `Reach ${fwNum(line)} in a week to earn ${fwNum(xp)}&nbsp;XP, once a week. ` : `Your weekly goal is ${fwNum(line)} Move minutes. `}${fwNum(mark)} is the health minimum.</p>
     </div>
     ${rows ? `<div class="pl-list">${rows}</div>` : ''}`;
   ov.classList.add('visible');

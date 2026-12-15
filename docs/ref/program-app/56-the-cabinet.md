@@ -7,7 +7,24 @@ be given to them. only from now on, the achievements will give xp"* (D21, `caree
 build contract is kept with the board (Amir's seven decisions of 2026-10-25 and the 33 new achievements of rulebook 11); the drawings are `assets/js/emblems.js` (`window.AAEmblem`, never redrawn here: a drawing that looks wrong
 is reported, not fixed in place).
 
-- **The page** (`#screen-achievements`, `renderAchievements()` → `cabHTML()`): since the tool pages (2026-12-11) the cover is the card on Results opened (`tpCardHTML()`: *Achievements*, *N of M* and *N new*, Share your card beside
+- **The page since the Trophy Room** (Amir and Codex, 2026-12-15: the approved B + C design, `achievement-trophy-room`; `cabHTML()` → `cabHeroHTML()`,
+  `cabReachHTML()`, `cabCollHTML()`, the block THE TROPHY ROOM in the sheet; `scripts/headless/trophy-room.js` with an empty, a partial and a complete athlete):
+  **the head** (*Achievements* as the page's one h1, **N of M ›** a button down to the collection, `cabToCollection()`, and Share your card, which `renderAchievements()`
+  moves from the old cover into `#tr-share`); **the shelf** on `--hero` (the level's medal, *Level N*, ***N XP to level N+1*** from `careerLevelOf()` and its bar in
+  Power's orange — the design shows the XP, so the cover's old "no XP figure" no longer holds here; the medal a button to its decade — then **Your newest badges**:
+  three, the ones not seen first, the newest in the middle and larger, *New* on one not seen; the other new ones keep their dot in the collection);
+  **Within reach** (`cabReach()`: the ones started and not won — the server sent a `have` (`counted`), `need` over 1, `have` above 0 — closest to done first by the
+  share done, then the fewest left, one per ladder (`cabLadderKey()`); the first large on Power's tint with its short name, **what is left** (`cabLeft()`: *3 more
+  sessions*, *1 more personal record*, *2 more check-ins*, else *N to go*; a best lift or a month says `achLine()`), its bar, `cabProg()`'s count and its
+  catalogue XP as a tag (marks pay none, so they carry none); the next two in a ring of Strength's blue with *have/need*; nothing started: the server's own `next`
+  with its rule and no bar; every badge won: *You've earned every badge*, and the next level medal on its own row, a button to its sheet; locked emblems take a lighter ghost in dark, Codex 2026-12-15); **Your collection** (*N earned · M to win*, the
+  filter **All · Earned · To win** — the four kinds are no longer a filter; a kind kept in `aa_cab_filter` from before opens on All — then one folding row per
+  family in `AAEmblem.SECTIONS` order, then *Level medals*, *Honours* and *Goals*: its name, *Next · …* (or *Latest · …* under Earned, *All N earned* when done),
+  three small emblems and a chevron; the first row the filter shows is open, the rest folded, `_cabOpenSec` in memory only; open, the grid of `cabCell()`s at
+  58 px). **The sheet** adds, for one not won, its bar, count and what is left on Power's tint and *+N XP when you win it* as a tag, and for every emblem on a
+  ladder **On this ladder**: up to five rungs around it, this one marked, each opening its own sheet as a page (*‹ Back* returns, SHEET-01). Nothing scores,
+  pays or counts anything new: every number is the cabinet's own.
+- *Until 2026-12-15:* **The page** (`#screen-achievements`, `renderAchievements()` → `cabHTML()`): since the tool pages (2026-12-11) the cover is the card on Results opened (`tpCardHTML()`: *Achievements*, *N of M* and *N new*, Share your card beside
   it; the level's medal, *Level N*, its bar and *Next: level N+1*, no XP figure, the medal a button to its decade; then **Your newest badges**: the won ones not
   seen yet, newest first, ten at most, the row scrolling sideways past three; the three newest when nothing is new. This was **Latest**, big cards on the
   step's own ground, `cabCard()`, which went), then **Next up** (as before, a tap opens its emblem), **All achievements** with the chips *All · Won · To win · Consistency · Commitment · Progress · Resilience*, then

@@ -203,6 +203,18 @@ Your tools. Your plan is unchanged. No server change, no new score, XP or achiev
   reaches a card); First and Best and the row's mini bars are gone.
 - **Your goal** (`goalCardHTML()`): the month's goal only. Its sessions done of planned moved to Your weeks' calendar.
 
+- **Visual polish** (Amir, 2026-12-15; Codex reviews; CSS, markup and no-break spaces only, no calculation, score, XP or record touched):
+  - *Milestones* line up: each `.sb-c` spans four rows of `.sb-g` and lays its parts on the grid's rows (`subgrid`), so when a name wraps in one column
+    ("Sessions with Amir" at 320 px, longer still in Farsi) the number and the bar of its neighbour drop with it. A browser without subgrid keeps two lines'
+    room for the name (`@supports not`).
+  - *XP stays with its number*: "N more Move minutes to earn 150&nbsp;XP" and the pills' "+150&nbsp;XP" carry a no-break space and the pill is `nowrap`;
+    the Farsi sentence has one between each number and its word (`99-results-redesign.json`; `norm()` in i18n.js turns it back into a plain space, so
+    the patterns still match).
+  - *The athlete card's picture* is drawn whole at its file's 2:1 shape (`.pf-pic { aspect-ratio: 2 / 1 }`), as the other cycle cards do, instead of a
+    fixed 128 px strip (`object-position: 50% 30%`) that cut the top of a head off at 390 px. No crop is chosen, so no face is cut at any width from 320 to
+    the app's 520; the pictures themselves are unchanged and the medal still sits on the lower edge.
+  - Check: `results-redesign.js` (alignment, the no-break space, the picture whole at 2:1 at 320/390, both languages and themes).
+
 *Your weeks* is in [`62-your-weeks.md`](62-your-weeks.md).
 
 - **Farsi** (Codex approved, 2026-12-14): `scripts/i18n/fa/99-results-redesign.json`. Words that read differently only on these parts (First and
