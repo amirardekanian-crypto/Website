@@ -1,0 +1,38 @@
+{
+  "area": "2026-12-15: the Coach tab, Direction B · Conversation: the cycle flag, the week note's Training focus, Get in touch (four private WhatsApp drafts and their sheet), Your coaching notes, Crew Q&A (shared with the crew, so worded apart from the private doors), the App updates row and the Message Amir on WhatsApp button. Casual تو, written, not translated (COM-18). A draft for Codex and Amir to read.",
+  "exact": {
+    "Training focus": "تمرکز این هفته",
+    "Get in touch": "با امیر در تماس باش",
+    "Private": "خصوصی",
+    "Form feedback": "بررسی فرم حرکت",
+    "Send a video": "ویدیو بفرست",
+    "Change an exercise": "عوض کردن یه حرکت",
+    "Ask for a swap": "حرکت جایگزین بخواه",
+    "Ask about an exercise": "سؤال دربارهٔ یه حرکت",
+    "Technique or choice": "اجرا یا انتخاب حرکت",
+    "A private message": "یه پیام خصوصی",
+    "Send a form video": "ویدیوی اجرای حرکتت رو بفرست",
+    "Attach your clip in WhatsApp before you send.": "قبل از فرستادن، ویدیوت رو تو واتس‌اپ پیوست کن.",
+    "Say which exercise, and why.": "بگو کدوم حرکت و چرا.",
+    "Private · to Amir": "خصوصی · برای امیر",
+    "Private · not for the crew": "خصوصی · نه برای تیم",
+    "Edit it if you like. Nothing is sent until you send it in WhatsApp.": "اگه خواستی ویرایشش کن. تا خودت تو واتس‌اپ نفرستی، چیزی نمی‌ره.",
+    "Your message": "پیامت",
+    "Ask Amir about this note": "درباره این یادداشت از امیر بپرس",
+    "Ask Amir about this": "درباره‌ش از امیر بپرس",
+    "Ask Amir privately": "از امیر خصوصی بپرس",
+    "Ask privately instead": "به‌جاش خصوصی بپرس",
+    "Your coaching notes": "یادداشت‌های مربی‌ات",
+    "Crew Q&A": "پرسش و پاسخ تیم",
+    "Shared with the crew": "مشترک با تیم",
+    "Answers from Amir": "جواب‌های امیر",
+    "Questions the crew asked": "سؤال‌هایی که تیم پرسیده",
+    "Ask a question for the crew": "یه سؤال برای تیم بپرس",
+    "Amir answers one a week": "امیر هفته‌ای یکی رو جواب می‌ده",
+    "App updates": "تازه‌های اپ",
+    "Message Amir on WhatsApp": "تو واتس‌اپ به امیر پیام بده"
+  },
+  "patterns": [
+    ["Show all (\\d+) notes", "همهٔ {n1} یادداشت رو ببین"]
+  ]
+}
