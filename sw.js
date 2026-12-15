@@ -883,8 +883,9 @@
 // v490: app files changed (2026-12-15): the 32 Premium 3D Coach note icons (assets/img/coach-icons/, 52 px) in the Your coaching notes rows, chosen by the note's meaning, the object kept as the fallback.
 // v489: app files changed (2026-12-15): the Coach tab as Direction B, Conversation (Amir and Codex): the cycle flag, this week's training focus, Get in touch (four private WhatsApp drafts), Your coaching notes, Crew Q&A (shared), App updates under How the app works, Message Amir on WhatsApp. i18n-fa ?v=154.
 // v488: app files changed (2026-12-15): Progress → Results visual polish (Amir and Codex): Milestones' numbers and bars line up across both columns, XP kept with its number (no-break space), the athlete card's picture drawn whole at 2:1.
+// v493: program.html and the 14 activity pictures (assets/img/activity-icons/) changed (2026-12-15): the approved 3D activity icons in Add and Edit activity, Day details, and the Crew's activity posts; the line icon stays as the fallback.
 // v492: program.html and i18n-fa.js changed (2026-12-15): the Crew redesign (Amir and Codex): Today says how many are active, Race / Poll / Photo are tabs on one box, the race is a podium, Share sits in the Bell's heading, achievements show as medals. Codex's final corrections: the Farsi of Today, the points line, the poll line and the reaction line, the hello draft in Farsi. i18n-fa ?v=156.
-const CACHE = 'aap-v492';
+const CACHE = 'aap-v493';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

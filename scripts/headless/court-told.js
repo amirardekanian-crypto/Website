@@ -140,7 +140,7 @@ async function open(browser, fw, stub) {
     t.check('the grouped posts are not drawn again as posts; the padel alone, the post with words, the photo and the answered one stay posts', ['p-mina', 'p-reza', 'p-me', 'y-mina', 'y-sara'].every(id => feed.posts.indexOf(id) < 0)
       && ['p-sara-padel', 'p-mina-words', 'p-reza-photo', 'p-sara-reply'].every(id => feed.posts.indexOf(id) >= 0), JSON.stringify(feed.posts));
     t.check('a lone activity keeps its card, and its kind is said once (no line under the name)', feed.lone && feed.lone.card === 'Padel 60 min' && feed.lone.sub === false, JSON.stringify(feed.lone));
-    t.check('an activity with a photo says its kind and minutes in a plain line under the name, never the Like button\'s pill', feed.kind.length === 1 && feed.kind[0].t === 'Tennis · 90 min' && feed.kind[0].dot === '"·"' && feed.kind[0].pill.border === '0px' && feed.kind[0].pill.h < 24 && feed.badPill === 0, JSON.stringify([feed.kind, feed.badPill]));
+    t.check('an activity with a photo says its kind and minutes in a plain line under the name, never the Like button\'s pill', feed.kind.length === 1 && feed.kind[0].t === 'Tennis · 90 min' && feed.kind[0].dot === '"·"' && feed.kind[0].pill.border === '0px' && feed.kind[0].pill.h < 30 && feed.badPill === 0, JSON.stringify([feed.kind, feed.badPill]));
     t.check('nothing wider than the screen at 390 px', feed.wide);
     await p.screenshot({ path: path.join(out, 'court-group-light-390.png'), fullPage: true }).catch(() => {});
     await p.evaluate(() => { document.querySelector('#crew-body .cr-ag').scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(300);
