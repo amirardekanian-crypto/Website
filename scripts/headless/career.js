@@ -390,7 +390,7 @@ async function trainingBase(browser, C) {
       const v = document.querySelector('#home-today-wrap .today-v');
       return v ? v.textContent.trim() : null;
     });
-    C.check(`Today's card, switch ${name}: it says the state itself (the Day score since 2026-12-12)`, said === null || /^\d+\/100$/.test(said), said);
+    C.check(`Today's card, switch ${name}: it says the state itself (the Day score since 2026-12-12; the ring's number alone since 2026-12-15)`, said === null || /^\d+$/.test(said), said);
     await ctx.close();
   }
   // 6. what a session earns: Day 1 ticked through (no RPE, no check-in), not done this week, the week not complete with it
@@ -482,7 +482,7 @@ async function trainingBase(browser, C) {
     const { ctx, p } = await openP(browser, { w: 320, facts: HOLD_FACTS, hist: ONE_DONE });
     await waitRow(p);
     const fit = await p.evaluate(() => {
-      const head = document.querySelector('#home-overview .yd-head').getBoundingClientRect();
+      const head = document.querySelector('#home-overview .yd-sum').getBoundingClientRect();
       const bits = [...document.querySelectorAll('#home-overview .yd-lv, #home-overview .today-v, #home-overview .hm-tile')].map(e => Math.round(e.getBoundingClientRect().right));
       return { right: Math.round(head.right), bits, vw: innerWidth, sideways: document.documentElement.scrollWidth > innerWidth };
     });
@@ -564,7 +564,7 @@ async function trainingLight(browser, C) {
     const { ctx, p } = await openRW(browser, { w, opts: { dark }, facts: HOLD_FACTS, hist: ONE_DONE });
     await waitRow(p);
     const m = await p.evaluate(() => {
-      const head = document.querySelector('#home-overview .yd-head'), hr = head.getBoundingClientRect();
+      const head = document.querySelector('#home-overview .yd-sum'), hr = head.getBoundingClientRect();
       const bits = [...head.querySelectorAll('.yd-lv, .today-v, .today-s')].map(e => Math.round(e.getBoundingClientRect().right));
       const v = head.querySelector('.today-v'), lh = parseFloat(getComputedStyle(v).lineHeight) || 28;
       return { right: Math.round(hr.right), vw: innerWidth, side: document.documentElement.scrollWidth > innerWidth, bits,
@@ -1384,15 +1384,15 @@ async function habitXp(browser, C) {
     await H.until(p, () => !!document.querySelector('#screen-habits .hab-xp b') && [...document.querySelectorAll('#screen-habits .hrow')].some(x => /From your habits/.test(x.textContent)), 3000);
     const h = await p.evaluate(() => ({
       xp: (document.querySelector('#screen-habits .hab-xp b') || {}).textContent,
-      line: (document.querySelector('#screen-habits .hab-xp-t small') || {}).textContent,
+      line: (document.querySelector('#screen-habits .hab-chip') || {}).textContent,   // 2026-12-15: the share of the level went; the chip says today's
       label: (document.querySelector('#screen-habits .hab-xp-t span') || {}).textContent,
       prices: [...document.querySelectorAll('#screen-habits .hl-row.is-core')].map(r => (r.querySelector('.hl-pay') || {}).textContent),
       door: (() => { const b = [...document.querySelectorAll('#screen-habits .hrow')].find(x => /From your habits/.test(x.textContent));
         return b ? { v: b.querySelector('.hrow-vv').textContent, s: b.querySelector('.hrow-v small').textContent } : null; })(),
       sideways: document.documentElement.scrollWidth > innerWidth + 1,
     }));
-    C.check('the habits page says what the habits have paid: the server\'s own number and its share of the level', h.xp === '8,190' && h.label === 'XP from your habits'
-      && /^61% of your level/.test(h.line || ''), JSON.stringify(h));
+    C.check('the habits page says what the habits have paid: the server\'s own number (and today\'s on a chip)', h.xp === '8,190' && h.label === 'XP from habits'
+      && (h.line == null || /^\+\d+ today$/.test(h.line)), JSON.stringify(h));
     // steps 60, sleep 50, protein 40, water 30, each times the 1.2 completion bonus; the session is locked and the session pays it
     C.check('every habit says what it pays a day, and the session row says where its XP comes from instead',
       JSON.stringify(h.prices) === JSON.stringify(['Session pays it', '+72 XP a day', '+60 XP a day', '+48 XP a day', '+36 XP a day']), JSON.stringify(h.prices));

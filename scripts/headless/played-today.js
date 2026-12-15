@@ -35,7 +35,7 @@ const row = p => p.evaluate(() => {
   const prev = w.previousElementSibling;
   return { name: w.querySelector('.hb-name').textContent, sub: w.querySelector('.pt-sub').textContent.replace(/\s+/g, ' ').trim(),
     yes: w.querySelector('.pt-yes').textContent, more: [...w.querySelectorAll('.pt-more button')].map(b => b.textContent),
-    afterSteps: !!(w.closest('.yd-more') && w.closest('.yd-more').previousElementSibling.matches('.yd-grid')) };
+    afterSteps: !!(w.closest('.yd-more') && w.closest('.yd-more').previousElementSibling.matches('.yd-grid, .yd-add')) };   // 2026-12-15: + Add your own sits between the tiles and it
 });
 
 (async () => {
@@ -90,11 +90,11 @@ const row = p => p.evaluate(() => {
     await p.waitForTimeout(300);
     const sheet = await p.evaluate(() => ({
       open: document.getElementById('hist-overlay').classList.contains('visible'),
-      picked: [...document.querySelectorAll('#hist-overlay .pl-chip[aria-pressed="true"]')].map(b => b.textContent),
-      mins: (document.getElementById('act-mins') || {}).value,
-      from: (document.querySelector('#hist-overlay .act-from') || {}).textContent }));
+      // Phase 1 (2026-12-15): the kind is the folded row (.act-kind), the rest are .act-grp buttons; the "Filled in from your last one" line is gone
+      picked: [(document.querySelector('#hist-overlay .act-kind b') || {}).textContent].concat([...document.querySelectorAll('#hist-overlay .act-grp > button[aria-pressed="true"]')].map(b => b.textContent.trim())),
+      mins: (document.getElementById('act-mins') || {}).value }));
     t.check('Something else opens Add activity filled in from the last one', sheet.open && sheet.picked.includes('Padel') && sheet.picked.includes('Hard')
-      && sheet.mins === '75' && /Filled in from your last one/.test(sheet.from || ''), JSON.stringify(sheet));
+      && sheet.mins === '75', JSON.stringify(sheet));
     await ctx.close();
   }
 

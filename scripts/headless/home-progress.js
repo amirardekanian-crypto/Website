@@ -212,8 +212,10 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     const CFG_ON = { onboarded: true, toured: true, installAsked: true, boardSwept: true, updatedAt: Date.now() };
     // Redesign stage 2 (2026-12-08): Your day is a ring, a headline "N of M", a line, and the habits as tiles (.hm-tile.hb-wrap): the body of
     // a tile opens the habit's sheet (#hb-sheet, which holds the - / + row, the typed number and the meter), the corner button is a one-tap + or tick.
+    // 2026-12-15 (the Habit tracker redesign): the ring says the Day score (.today-v is the number alone), the headline is "N points to go" / "Day counted" /
+    // "Perfect day" (.today-s), the head line is "Today · Day score" or the day's date, and each tile's bar (.hm-pg i) says how far the habit got.
     const card = () => ({
-      head: (document.querySelector('.today-card .today-k') || {}).textContent || '',
+      head: (document.querySelector('.today-card .yd-k') || {}).textContent || '',
       verdict: (document.querySelector('.today-card .today-v') || {}).textContent,
       said: (document.querySelector('.today-card .today-s') || {}).textContent,
       vcolor: (() => { const e = document.querySelector('.today-card .today-v'); return e ? getComputedStyle(e).color : ''; })(),
@@ -222,8 +224,8 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       slip: (document.querySelector('.today-card .yd-slip') || {}).textContent || '',
       // THE RINGS (2026-12-12, Amir: the level ring went; each tile has its own ring, in proportion, whole when the habit is done)
       segs: document.querySelectorAll('.today-card .hm-tile.hb-wrap').length,
-      on: document.querySelectorAll('.today-card .hm-arc path:not([stroke-dasharray])').length,
-      part: document.querySelectorAll('.today-card .hm-arc path[stroke-dasharray]').length,
+      on: [...document.querySelectorAll('.today-card .hm-pg i')].filter(i => i.style.width === '100%').length,
+      part: [...document.querySelectorAll('.today-card .hm-pg i')].filter(i => parseInt(i.style.width) > 0 && parseInt(i.style.width) < 100).length,
       gone: !document.getElementById('home-habits-wrap') && !document.getElementById('home-proof-strip'),   // the row and the iframe both went with AA Proof
     });
 
@@ -243,8 +245,8 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     await H.until(fresh.p, () => document.querySelectorAll('.today-card .hm-tile.hb-wrap').length === 5);
     const after = await fresh.p.evaluate(card);
     t.check('Start tracking: the card is the five habits as tiles, and the state',
-      after.head === '' && after.tiles.length === 5 && after.verdict === '0/100' && after.gone, JSON.stringify(after));
-    t.check('Start tracking: a tile per habit and no ring on any of them yet',
+      after.head === 'Today · Day score' && after.tiles.length === 5 && after.verdict === '0' && after.said === '80 points to go' && after.gone, JSON.stringify(after));
+    t.check('Start tracking: a tile per habit and no bar full or part way on any of them yet',
       after.segs === 5 && after.on === 0 && after.part === 0, JSON.stringify([after.segs, after.on, after.part]));
     t.check('the config it wrote is AA Proof\'s own key, so no history moves',
       await fresh.p.evaluate(() => !!JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_cfg') || '{}').onboarded));
@@ -306,12 +308,12 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
       log: JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_log') || '{}'),
       marks: [...document.querySelectorAll('.today-card .hm-tile.hb-wrap')].map(m => m.classList.contains('is-done')).join(),
       verdict: (document.querySelector('.today-card .today-v') || {}).textContent,
-      on: document.querySelectorAll('.today-card .hm-arc path:not([stroke-dasharray])').length,
+      on: [...document.querySelectorAll('.today-card .hm-pg i')].filter(i => i.style.width === '100%').length,
     }));
     const today = Object.keys(state.log)[0];
     t.check('+ and the number row both land in <id>_hab_log, on today, and the card follows',
       state.log[today] && state.log[today].water === 1 && state.log[today].sleep === 7.5
-      && state.marks === 'false,false,true,false,false' && /^\d+\/100$/.test(state.verdict) && parseInt(state.verdict) > 0 && parseInt(state.verdict) < 80 && state.on === 1, JSON.stringify(state));
+      && state.marks === 'false,false,true,false,false' && /^\d+$/.test(state.verdict) && parseInt(state.verdict) > 0 && parseInt(state.verdict) < 80 && state.on === 1, JSON.stringify(state));
 
     // The line's three words: what is left asks for something; the other two are the good news.
     // Four of five leaves WATER short, not the session: from 2026-12-08 a perfect day is every habit but the session (stage151,
@@ -324,9 +326,9 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     await p.evaluate(() => habSetVal('water', 8));
     const perfect = await p.evaluate(card);
     // ⚠️ THE HEADLINE AND THE RING COUNT THE SAME THING (2026-10-20): the headline is the habits done of the habits on the roster.
-    t.check('the state: four of five reads "Today counts", all five reads "Perfect day"',
-      on.said === 'Today counts' && parseInt(on.verdict) >= 80 && parseInt(on.verdict) < 100 && perfect.said === 'Perfect day' && perfect.verdict === '100/100', JSON.stringify([on.said, on.verdict, perfect.said, perfect.verdict]));
-    t.check('the rings say what was done: four whole while water is left, five when it is perfect',
+    t.check('the state: four of five reads "Day counted", all five reads "Perfect day"',
+      on.said === 'Day counted' && parseInt(on.verdict) >= 80 && parseInt(on.verdict) < 100 && perfect.said === 'Perfect day' && perfect.verdict === '100', JSON.stringify([on.said, on.verdict, perfect.said, perfect.verdict]));
+    t.check('the bars say what was done: four full while water is left, five when it is perfect',
       on.on === 4 && on.segs === 5 && perfect.on === 5, JSON.stringify([on.on, perfect.on]));
     t.check('a finished session ticks the session habit here, not through another app', perfect.marks === 'true,true,true,true,true', perfect.marks);
 
@@ -336,15 +338,15 @@ const lit = p => p.evaluate(() => [...document.querySelectorAll('#global-tabs .n
     t.check('the card carries the 7-day strip: yesterday started and not counted, today ticked, and no "A day slipped?" line',
       strip.length === 7 && strip[5] === 'b:is-part' && strip[6] === 'b:is-hit' && !/A day slipped/.test(perfect.slip), JSON.stringify([strip, perfect.slip]));
     await p.evaluate(() => document.querySelectorAll('.today-card .yd-week .ws-d')[5].click());
-    await H.until(p, () => /^Filling in /.test((document.querySelector('.today-card .today-k') || {}).textContent || ''), 1000);
+    await H.until(p, () => /^[A-Z][a-z]{2} \d+ [A-Z][a-z]{2} · Day score$/.test((document.querySelector('.today-card .yd-k') || {}).textContent || ''), 1000);
     const past = await p.evaluate(() => ({
-      head: (document.querySelector('.today-card .today-k') || {}).textContent,
+      head: (document.querySelector('.today-card .yd-k') || {}).textContent,
       verdict: (document.querySelector('.today-card .today-v') || {}).textContent,
       marks: [...document.querySelectorAll('.today-card .hm-tile.hb-wrap')].map(m => m.classList.contains('is-done')).join(),
       back: /Back to today/.test((document.querySelector('.today-card .yd-slip') || {}).textContent || ''),
     }));
     t.check('filling in an earlier day says so, shows THAT day empty, and offers the way back',
-      /^Filling in /.test(past.head) && past.marks === 'false,false,false,false,false' && past.back, JSON.stringify(past));
+      /^[A-Z][a-z]{2} \d+ [A-Z][a-z]{2} · Day score$/.test(past.head) && past.marks === 'false,false,false,false,false' && past.back, JSON.stringify(past));
     await p.evaluate(() => { habSetVal('water', 8); });
     const back = await p.evaluate(() => { const log = JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_log') || '{}'); const ks = Object.keys(log).sort(); return { days: ks.length, oldest: log[ks[0]] }; });
     t.check('…and it lands on that day, not on today', back.days === 2 && back.oldest.water === 8, JSON.stringify(back));

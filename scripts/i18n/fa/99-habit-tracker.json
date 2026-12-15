@@ -1,0 +1,196 @@
+{
+  "area": "2026-12-15: the Habit tracker redesign (Home's card with the ring, a habit's sheet with its well, chart and the XP words, Daily habits' matrix). Informal تو, written fresh (COM-18). Numbers that come through habN() carry the Persian thousands mark, so those patterns read [\\d,.٬]; the XP sums sit in isolates so +N XP keeps its order.",
+  "exact": {
+    "View week": "هفته‌ت رو ببین",
+    "Today · Day score": "امروز · امتیاز روز",
+    "1 point to go": "۱ امتیاز مونده",
+    "1 day counted": "۱ روز حساب شد",
+    "Day didn't count": "این روز حساب نشد",
+    "From plan": "از برنامه‌ت",
+    "From your plan": "از برنامه‌ت",
+    "Not logged": "ثبت نشده",
+    "Goal met": "به هدف رسیدی",
+    "steps": "قدم",
+    "glasses": "لیوان",
+    "glass": "لیوان",
+    "hours": "ساعت",
+    "hour": "ساعت",
+    "meals": "وعده",
+    "meal": "وعده",
+    "each glass": "هر لیوان",
+    "each meal": "هر وعده",
+    "each session": "هر بار",
+    "each dose": "هر دوز",
+    "each hour": "هر ساعت",
+    "How you earn XP": "چطور امتیاز می‌گیری",
+    "Your session earns its own XP, so this tick adds none.": "جلسه‌ت خودش امتیاز خودش رو داره، برای همین این تیک چیزی اضافه نمی‌کنه.",
+    "Mark done": "تیکش رو بزن",
+    "Waiting for your session": "منتظر جلسه‌ت",
+    "This updates when you finish training.": "وقتی تمرینت تموم شد، خودش به‌روز می‌شه.",
+    "No current streak": "فعلاً زنجیره‌ت قطع شده",
+    "See all habits": "همهٔ عادت‌ها",
+    "day in a row": "روز پشت‌سرهم",
+    "days in a row": "روز پشت‌سرهم",
+    "XP from habits": "امتیاز از عادت‌ها",
+    "Score": "امتیاز",
+    "How a day counts": "روز چطوری حساب می‌شه",
+    "To do": "هنوز نه",
+    "Add your own": "عادت جدید اضافه کن",
+    "What counts?": "چی حساب می‌شه؟",
+    "Drink 8 glasses": "۸ لیوان آب بخور",
+    "Walk 10,000 steps": "۱۰٬۰۰۰ قدم راه برو",
+    "Take your supplements": "مکمل‌هات رو بخور",
+    "Finish your session": "جلسه‌ت رو تموم کن",
+    "Habit tracker": "عادت‌هات"
+  },
+  "patterns": [
+    [
+      "Mark (.+) done",
+      "{t1} رو تیک بزن"
+    ],
+    [
+      "(\\w+ \\d+ \\w+) · Day score",
+      "{d1} · امتیاز روز"
+    ],
+    [
+      "(\\d+) points to go",
+      "{n1} امتیاز مونده"
+    ],
+    [
+      "of ([\\d,.٬]+) steps",
+      "از {n1} قدم"
+    ],
+    [
+      "of ([\\d,.٬]+) hours",
+      "از {n1} ساعت"
+    ],
+    [
+      "of ([\\d,.٬]+) meals",
+      "از {n1} وعده"
+    ],
+    [
+      "of ([\\d,.٬]+) glass(?:es)?",
+      "از {n1} لیوان"
+    ],
+    [
+      "\\+(\\d+) XP today",
+      "⁦+{n1} XP⁩ امروز"
+    ],
+    [
+      "Day score (\\d+) of 100\\. (\\d+) points to go",
+      "امتیاز روز {n1} از ۱۰۰. {n2} امتیاز مونده"
+    ],
+    [
+      "Day score (\\d+) of 100\\. 1 point to go",
+      "امتیاز روز {n1} از ۱۰۰. ۱ امتیاز مونده"
+    ],
+    [
+      "Day score (\\d+) of 100\\. Day counted",
+      "امتیاز روز {n1} از ۱۰۰. روز حساب شد"
+    ],
+    [
+      "Day score (\\d+) of 100\\. Day didn't count",
+      "امتیاز روز {n1} از ۱۰۰. این روز حساب نشد"
+    ],
+    [
+      "(.+): ([\\d,.]+) of ([\\d,.]+) steps\\. Open",
+      "{t1}: {n2} از {n3} قدم. بازش کن"
+    ],
+    [
+      "(.+): ([\\d,.]+) of ([\\d,.]+) hours\\. Open",
+      "{t1}: {n2} از {n3} ساعت. بازش کن"
+    ],
+    [
+      "(.+): ([\\d,.]+) of ([\\d,.]+) meals\\. Open",
+      "{t1}: {n2} از {n3} وعده. بازش کن"
+    ],
+    [
+      "(.+): ([\\d,.]+) of ([\\d,.]+) glass(?:es)?\\. Open",
+      "{t1}: {n2} از {n3} لیوان. بازش کن"
+    ],
+    [
+      "(.+): done\\. Open",
+      "{t1}: انجام شده. بازش کن"
+    ],
+    [
+      "(.+): not done yet\\. Open",
+      "{t1}: هنوز انجام نشده. بازش کن"
+    ],
+    [
+      "Today · (\\w+ \\d+ \\w+)",
+      "امروز · {d1}"
+    ],
+    [
+      "Goal ([\\d,.٬]+)",
+      "هدف: {n1}"
+    ],
+    [
+      "Goal ([\\d,.٬]+) steps",
+      "هدف: {n1} قدم"
+    ],
+    [
+      "Goal ([\\d,.٬]+) hours",
+      "هدف: {n1} ساعت"
+    ],
+    [
+      "Goal ([\\d,.٬]+) meals",
+      "هدف: {n1} وعده"
+    ],
+    [
+      "Goal ([\\d,.٬]+) glass(?:es)?",
+      "هدف: {n1} لیوان"
+    ],
+    [
+      "(\\d+) of 7 days",
+      "{n1} از ۷ روز"
+    ],
+    [
+      "([\\d,.٬]+) ml today",
+      "{n1} میلی‌لیتر امروز"
+    ],
+    [
+      "Reaching your goal earns (\\d+) XP: (\\d+) XP for the habit plus a (\\d+) XP bonus for finishing it\\.",
+      "اگه به هدفت برسی ⁦{n1} XP⁩ می‌گیری: ⁦{n2} XP⁩ برای خود عادت، به‌علاوهٔ ⁦{n3} XP⁩ جایزه برای تموم کردنش."
+    ],
+    [
+      "Part way earns part: (each .+) earns its share of the (\\d+) XP\\.",
+      "نصفه‌کاره هم امتیاز داره: {t1} سهمش رو از ⁦{n2} XP⁩ می‌گیره."
+    ],
+    [
+      "each ([\\d,.٬]+) steps",
+      "هر {n1} قدم"
+    ],
+    [
+      "each ([\\d,.٬]+) hours",
+      "هر {n1} ساعت"
+    ],
+    [
+      "Done earns (\\d+) XP \\((\\d+) XP plus a (\\d+) XP bonus\\)\\.",
+      "اگه انجامش بدی ⁦{n1} XP⁩ می‌گیری (⁦{n2} XP⁩ به‌علاوهٔ ⁦{n3} XP⁩ جایزه)."
+    ],
+    [
+      "You can fill in the last (\\d+) days too\\.",
+      "{n1} روز آخر رو هم می‌تونی پر کنی."
+    ],
+    [
+      "(\\d+) days counted",
+      "{n1} روز حساب شد"
+    ],
+    [
+      "(.+): (\\d+) of 7 days\\. Open",
+      "{t1}: {n2} از ۷ روز. بازش کن"
+    ],
+    [
+      "Reach (\\d+) of 100 points\\. A habit part way earns part of its points\\. A day also counts when only one habit is left\\. The session only joins the score once you finish it\\.",
+      "اگه به {n1} امتیاز از ۱۰۰ برسی، روز حساب می‌شه. عادتی که نصفه مونده، بخشی از امتیازش رو می‌گیره. اگه فقط یه عادت مونده باشه هم روز حساب می‌شه. جلسه فقط وقتی تمومش کنی وارد امتیاز می‌شه."
+    ],
+    [
+      "A day counts at (\\d+)",
+      "با {n1} امتیاز، روزت حساب می‌شه"
+    ],
+    [
+      "Sleep ([\\d.]+)\\+ hours",
+      "حداقل {n1} ساعت بخواب"
+    ]
+  ]
+}

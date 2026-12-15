@@ -187,5 +187,17 @@ and are not covered. Check: habits-list 3d.
 
 **Small phones and the perfect day** (2026-12-13, Amir: *"yes do the rest one by one"*). At 320, 360 and 375 px the card fits with nothing cut or sideways, but *Counts* ran into *Perfect day* under the bar (English) and wrapped to two lines (Farsi): the end is a star now (`.ydb-p`), the labels one line. A day that becomes perfect has its moment (`habPerfectPop()` from `habSetVal()`, today on the way up): the bar shines, 18 pieces in the kinds' colours burst over it and *Perfect day!* rises, gone in about two seconds. Seen, not fixed: Farsi's whole steps number (۷٬۴۲۷/۱۰٬۰۰۰) is cut on its tile at 320 px, as before. Check: habits-list 3c.
 
+**The Habit Tracker** (2026-12-15, the approved combined design, Amir and Codex; Phase 2 of the progress queue). Replaces A's striped bar,
+the tile rings and the Add your own tile. Home (`todayCardHtml()`): the Day score is a ring (`.yd-ring`) with the points still to go to
+`XP_RULES.streakQualifyPct`, *Day counted* / *Perfect day* by the gate's verdict and the level chip beside it; the week strip is date circles;
+each tile (`habTileHtml()`, `habFacts()`) has its icon, a round quick-log button (+, a tick circle, a drawn › when it cannot log, ✓ when done),
+its number against the day's own target and a 6 px bar in its colour; *+ Add your own* is a text button under the grid (`.yd-add`); the run and
+*X of Y done* under it, and *From your habits +N XP today* under the card. The sheet (`habSheetHtml()`): head, the logging well (the old row's
+− / + and typing, *Hit N*, the steps line *walked + from Tennis*, water's ml), the last 7 days with real numbers (compact from 1,000, Persian
+digits in Farsi) and a dashed goal line, the habit's run and best, *What counts?* and *How you earn XP* as closed `<details>`, *See all habits*.
+A closed day's tile opens the sheet read-only (`habSheetDay()`). Daily habits (`habWeekTableHtml()`, `habFigsHtml()`): the matrix (each cell
+fills to the day's share, ✓ when met, the compact number otherwise, each row opens its sheet), the Score row, *N days counted*, then the run,
+this month, *XP from habits* and *How a day counts*. Farsi in `99-habit-tracker.json` (Codex). Check: `habit-tracker.js`.
+
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

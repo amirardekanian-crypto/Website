@@ -48,7 +48,7 @@ const row = p => p.evaluate(() => {
     await p.waitForTimeout(200);
     const r2 = await row(p);
     const saved = await p.evaluate(k => JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_log'))[k].steps, T);
-    t.check('7,000 typed ticks Steps, scored as a full 10,000; the typed 7,000 is what is saved', r2.done && r2.val === 10000 && r2.sub === 'Done' && saved === 7000, JSON.stringify([r2, saved]));
+    t.check('7,000 typed ticks Steps, scored as a full 10,000; the typed 7,000 is what is saved', r2.done && r2.val === 10000 && r2.sub === 'Goal reached' && saved === 7000, JSON.stringify([r2, saved]));
     t.check('no page errors', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }

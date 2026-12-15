@@ -151,9 +151,9 @@ const DRAWN = {
  "demo@320": ".demo-banner-exit 35.5x15.5, .demo-banner-cta 58.5x25.5",
  "demo@360": ".demo-banner-exit 35.5x15.5, .demo-banner-cta 58.5x25.5",
  "demo@390": ".demo-banner-exit 35.5x15.5, .demo-banner-cta 58.5x25.5",
- "home@320": "#home-overview .hm-tb 80x99, #home-overview .hm-tb 80x99, #home-overview .hm-tb 80x99, #home-overview .hm-tb 80x99, #home-overview .hm-tb 80x99, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .yd-link 89.5x26",
- "home@360": "#home-overview .hm-tb 90.5x99, #home-overview .hm-tb 90.5x99, #home-overview .hm-tb 90.5x99, #home-overview .hm-tb 90.5x99, #home-overview .hm-tb 90.5x99, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .yd-link 89.5x26",
- "home@390": "#home-overview .hm-tb 100.5x99, #home-overview .hm-tb 100.5x99, #home-overview .hm-tb 100.5x99, #home-overview .hm-tb 100.5x99, #home-overview .hm-tb 100.5x99, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .hm-plus 32x32, #home-overview .yd-link 89.5x26",
+ "home@320": "#home-overview .hm-tb 80x145, #home-overview .hm-tb 80x145, #home-overview .hm-tb 80x145, #home-overview .hm-tb 80x140, #home-overview .hm-tb 80x140, #home-overview .hm-plus 36x36, #home-overview .hm-plus 36x36, #home-overview .hm-plus 36x36, #home-overview .hm-plus 36x36",
+ "home@360": "#home-overview .hm-tb 90.5x148.5, #home-overview .hm-tb 90.5x148.5, #home-overview .hm-tb 90.5x148.5, #home-overview .hm-tb 90.5x140, #home-overview .hm-tb 90.5x140, #home-overview .hm-plus 36x36, #home-overview .hm-plus 36x36, #home-overview .hm-plus 36x36, #home-overview .hm-plus 36x36",
+ "home@390": "#home-overview .hm-tb 100.5x140, #home-overview .hm-tb 100.5x140, #home-overview .hm-tb 100.5x140, #home-overview .hm-tb 100.5x140, #home-overview .hm-tb 100.5x140, #home-overview .hm-plus 36x36, #home-overview .hm-plus 36x36, #home-overview .hm-plus 36x36, #home-overview .hm-plus 36x36",
  "guided@320": "#timerLog .tl-rpe-btn 46.5x48, #timerLog .tl-rpe-btn 46.5x48, #timerLog .tl-rpe-btn 46.5x48, #timerLog .tl-rpe-btn 46.5x48, #timerLog .tl-rpe-btn 46.5x48, #timerLog .tl-unit 36x44",
  "guided@360": "#timerLog .tl-rpe-btn 51x48, #timerLog .tl-rpe-btn 51x48, #timerLog .tl-rpe-btn 51x48, #timerLog .tl-rpe-btn 51x48, #timerLog .tl-rpe-btn 51x48, #timerLog .tl-unit 36x44",
  "guided@390": "#timerLog .tl-rpe-btn 57x48, #timerLog .tl-rpe-btn 57x48, #timerLog .tl-rpe-btn 57x48, #timerLog .tl-rpe-btn 57x48, #timerLog .tl-rpe-btn 57x48, #timerLog .tl-unit 36x44",
@@ -406,7 +406,7 @@ async function l6(browser) {
   must('the Library counts', 'Library', el(/lib-tab-n/));
   must('"Got it" on the first-session hint', 'a first-session hint', r => r.text === 'Got it');
   must('"Got it" on the notice', 'a notice (Got it)', r => r.text === 'Got it');
-  must('the ring\'s word and the › on Home\'s habit card', 'Home', r => /today-mid > span|today-go/.test(r.el));
+  must('the ring\'s word and the lines of Home\'s habit card', 'Home', r => /yd-ri > small|hm-ts|yd-sub|yd-k/.test(r.el));
   must('Apply in the demo banner', 'the demo banner', r => r.text === 'Apply');
   must('"What stopped you?" and Optional on the early finish', 'the early finish', r => /ew-q/.test(r.el));
   must('the notes box\'s placeholder', 'Guided', el(/textarea::placeholder/));

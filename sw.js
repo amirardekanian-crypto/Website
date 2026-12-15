@@ -876,7 +876,8 @@
 // v482: app files changed (2026-12-14): Results' comparison bars and Best set card replace the strength percentages; Baseline, Best set and Personal record mean one thing everywhere, Personal records lists the server's confirmed records (stage166, applied), share cards and the Most improved honour carry no percentage (Amir, 2026-12-14). i18n-fa ?v=147, sharecard.js changed.
 // v483: app files changed (2026-12-14): Body weight on Results and its page: the 7-day average only with two weigh-ins or more, worked out on the whole history; outdated after 14 days (the last weigh-in, how long ago and the last active period with its dates, no trend); ranges that never fall back to older readings; the line broken at gaps; a neutral change between two dated averages; Logged today with Edit; a calendar; the weigh-in each strength-for-size ratio uses (Amir, 2026-12-14). i18n-fa ?v=148.
 // v484: app files changed (2026-12-15): Activities and Move minutes, Phase 1: compact Add activity, the day's sheet with each item's Move minutes, walking explained, Manage with Edit (stage168), a shorter How it works (Amir and Codex, 2026-12-15). i18n-fa ?v=149, habits-core ?v=7.
-const CACHE = 'aap-v484';
+// v485: app files changed (2026-12-15): the Habit tracker redesign (Home's card with the Day score ring, the seven-day circles and the new tiles; a habit's sheet with logging first, the goal line and the XP words; Daily habits' matrix), its Farsi, i18n-fa ?v=150.
+const CACHE = 'aap-v485';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -926,7 +927,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=23',
-  '/assets/js/i18n-fa.js?v=149',
+  '/assets/js/i18n-fa.js?v=150',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

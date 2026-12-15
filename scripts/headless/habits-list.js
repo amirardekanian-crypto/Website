@@ -36,14 +36,14 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     await H.until(p, () => document.querySelectorAll('#screen-habits .hab-grid .hw-c').length);
     const g = await p.evaluate(() => ({
       figs: [...document.querySelectorAll('#screen-habits .hab-fig')].map(f => f.textContent.replace(/\s+/g, ' ').trim()),
-      rows: [...document.querySelectorAll('#screen-habits .hab-grid .hw-n:not(.hw-tot)')].map(n => n.textContent),
+      rows: [...document.querySelectorAll('#screen-habits .hab-grid button.hw-row .hw-n')].map(n => n.textContent),   // the rows are buttons since 2026-12-15 (a row opens its habit's sheet)
       cells: document.querySelectorAll('#screen-habits .hab-grid .hw-c').length,
       part: document.querySelectorAll('#screen-habits .hw-c.is-part').length,
       title: (document.querySelector('#screen-habits .ceil-title') || {}).textContent,
     }));
     t.check('the habits page: its title, two figures, the table of five habits over seven days', g.title === 'Daily habits' && g.figs.length === 2 && g.rows.length === 5 && g.cells === 35, JSON.stringify(g));
     t.check('the figures are the day streak and the days this month, both by the same gate',
-      /^4Days? in a row$/.test(g.figs[0]) && /^\d+Days this month$/.test(g.figs[1]), JSON.stringify(g.figs));
+      /^4days? in a row$/.test(g.figs[0]) && /^\d+this month$/.test(g.figs[1]), JSON.stringify(g.figs));
     t.check('a counter left part way draws as part of the job, not as a miss', g.part >= 1, g.part);
     t.check('no page errors (Progress)', p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
@@ -58,7 +58,7 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     await p.evaluate(() => { habToggleOn('mobility'); habToggleOn('mobility'); goTo('habits'); });
     await H.until(p, () => [...document.querySelectorAll('#screen-habits .hab-grid .hw-n')].some(n => n.textContent === 'Stretch'));
     const r = await p.evaluate(() => {
-      const names = [...document.querySelectorAll('#screen-habits .hab-grid .hw-n')].map(n => n.textContent);
+      const names = [...document.querySelectorAll('#screen-habits .hab-grid button.hw-row .hw-n')].map(n => n.textContent);
       const i = names.indexOf('Stretch');
       const all = [...document.querySelectorAll('#screen-habits .hab-grid .hw-c')];
       const row = all.slice(i * 7, i * 7 + 7);
@@ -202,24 +202,26 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
       st.length === 7 && /before you started\. Closed$/.test(st[0]) && st.slice(1, 3).every(x => /Tap to look$/.test(x)) && st.slice(3).every(x => /Tap to fill it in$/.test(x)) && /^Today: /.test(st[6]) && /: counted\./.test(st[2]), JSON.stringify(st));
     await p.evaluate(() => document.querySelectorAll('.today-card .yd-week .ws-d')[1].click());
     await H.until(p, () => document.querySelector('.today-card.is-peek'));
-    const pk = await p.evaluate(() => ({ head: (document.querySelector('.today-card .today-k') || {}).textContent, said: (document.querySelector('.today-card .today-s') || {}).textContent,
-      verdict: (document.querySelector('.today-card .today-v') || {}).textContent, buttons: document.querySelectorAll('.today-card .yd-grid button').length, sel: document.querySelectorAll('.today-card .ws-d.is-sel').length,
+    const pk = await p.evaluate(() => ({ head: (document.querySelector('.today-card .yd-k') || {}).textContent, said: (document.querySelector('.today-card .yd-sub') || {}).textContent,
+      verdict: (document.querySelector('.today-card .today-v') || {}).textContent, buttons: document.querySelectorAll('.today-card .yd-grid .hm-plus').length, sel: document.querySelectorAll('.today-card .ws-d.is-sel').length,
       day: AAHabits.AKEY(), today: AAHabits.TKEY() }));
-    t.check('an old day opens to look at: "<day>, closed", what can still change, its own numbers (5 of 5), not one button in its tiles, and nothing writes to it',
-      /, closed$/.test(pk.head || '') && /today and the 3 days before it/.test(pk.said || '') && pk.verdict === '100/100' && pk.buttons === 0 && pk.sel === 1 && pk.day === pk.today, JSON.stringify(pk));
+    // 2026-12-15 (the Habit tracker redesign): the head is the day's date over "Day score", a closed day's tiles open its sheet to look at (a › on each) but carry no + or tick to press
+    t.check('an old day opens to look at: its date, what can still change, its own score (100), no + in its tiles (they only open a read-only sheet), and nothing writes to it',
+      /^\w{3} \d+ \w{3} · Day score$/.test(pk.head || '') && /today and the 3 days before it/.test(pk.said || '') && pk.verdict === '100' && pk.buttons === 0 && pk.sel === 1 && pk.day === pk.today, JSON.stringify(pk));
     await p.evaluate(() => document.querySelector('.today-card .yd-slip .yd-link').click());
-    const bk = await p.evaluate(() => ({ peek: !!document.querySelector('.today-card.is-peek'), head: (document.querySelector('.today-card .today-k') || {}).textContent || '' }));
-    t.check('Back to today leaves the closed day', !bk.peek && bk.head === '', JSON.stringify(bk));
+    const bk = await p.evaluate(() => ({ peek: !!document.querySelector('.today-card.is-peek'), head: (document.querySelector('.today-card .yd-k') || {}).textContent || '' }));
+    t.check('Back to today leaves the closed day', !bk.peek && bk.head === 'Today · Day score', JSON.stringify(bk));
     await p.evaluate(() => { goTo('home'); openHabSheet('water'); });
-    await H.until(p, () => document.querySelector('#hb-sheet .hbs-howf'));
-    const s1 = await p.evaluate(() => ({ dots: document.querySelectorAll('#hb-sheet .hbc-d').length, hit: document.querySelectorAll('#hb-sheet .hbc-bar.is-hit').length, part: (() => { const b = document.querySelectorAll('#hb-sheet .hbc-d')[5].querySelector('.hbc-bar'); return b && b.className + ' ' + b.textContent; })(), tip: (document.querySelector('#hb-sheet .hbc-tip') || {}).textContent,
-      n: (document.querySelector('#hb-sheet .hbs-week .hbs-h span') || {}).textContent, steps: document.querySelectorAll('#hb-sheet .hbs-steps li').length, oldLink: !!document.querySelector('#hb-sheet .hbs-how') }));
-    t.check('a habit\'s sheet shows its last 7 days as bars (4 full, yesterday a part bar saying 5, today\'s number in its bubble) and How it works shut, and the old link to the guide is gone', s1.dots === 7 && s1.hit === 4 && /is-part 5$/.test(s1.part || '') && s1.tip === '0' && s1.n === '4 of 7' && s1.steps === 0 && !s1.oldLink, JSON.stringify(s1));
-    await p.click('#hb-sheet .hbs-howf');
-    await H.until(p, () => document.querySelectorAll('#hb-sheet .hbs-steps li').length);
-    const s2 = await p.evaluate(() => ({ lines: [...document.querySelectorAll('#hb-sheet .hbs-steps li')].map(l => l.textContent), help: !!document.querySelector('#hist-overlay .help-list'), all: !!document.querySelector('#hb-sheet .hbs-all') }));
-    t.check('How it works opens in the sheet: short lines about THIS habit (tap + for a counter), what it pays, the day and the days back; not the app guide',
-      s2.lines.length >= 3 && /Tap \+/.test(s2.lines[0]) && /3 days/.test(s2.lines.join(' ')) && !s2.help && s2.all, JSON.stringify(s2));
+    await H.until(p, () => document.querySelector('#hb-sheet .hbs-det'));
+    // 2026-12-15 (the Habit tracker redesign): the bars carry the day's number over them (yesterday's 5 glasses a part bar, today's none a dash), both folds are <details> and shut
+    const s1 = await p.evaluate(() => ({ dots: document.querySelectorAll('#hb-sheet .hbc-d').length, hit: document.querySelectorAll('#hb-sheet .hbc-bar.is-hit').length, part: (() => { const d = document.querySelectorAll('#hb-sheet .hbc-d')[5]; const b = d.querySelector('.hbc-bar'); return b && b.className + ' ' + d.querySelector('.hbc-v').textContent; })(), tip: (document.querySelector('#hb-sheet .hbc-d.is-today .hbc-v') || {}).textContent,
+      n: (document.querySelector('#hb-sheet .hbs-week .hbs-h span') || {}).textContent, open: document.querySelectorAll('#hb-sheet details[open]').length, folds: document.querySelectorAll('#hb-sheet details.hbs-det').length, oldLink: !!document.querySelector('#hb-sheet .hbs-how') }));
+    t.check('a habit\'s sheet shows its last 7 days as bars (4 full, yesterday a part bar saying 5, today\'s dash) and both folds shut, and the old link to the guide is gone', s1.dots === 7 && s1.hit === 4 && /is-part 5$/.test(s1.part || '') && s1.tip === '–' && s1.n === '4 of 7 days' && s1.open === 0 && s1.folds === 2 && !s1.oldLink, JSON.stringify(s1));
+    await p.click('#hb-sheet details.hbs-det:last-of-type summary');
+    await H.until(p, () => document.querySelector('#hb-sheet details.hbs-det[open]'));
+    const s2 = await p.evaluate(() => ({ lines: [...document.querySelectorAll('#hb-sheet details.hbs-det:last-of-type .hbs-line')].map(l => l.textContent), help: !!document.querySelector('#hist-overlay .help-list'), all: !!document.querySelector('#hb-sheet .hbs-all') }));
+    t.check('How it works opens in the sheet: short lines about THIS habit (tap + for a counter), the days back; not the app guide',
+      s2.lines.length >= 2 && /Tap \+/.test(s2.lines[0]) && /3 days/.test(s2.lines.join(' ')) && !s2.help && s2.all, JSON.stringify(s2));
     await p.click('#hb-sheet .hbs-all');
     await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-system', 3000);
     const s3 = await p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, sheet: document.getElementById('hist-overlay').classList.contains('visible') }));
@@ -229,11 +231,11 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     t.check('What everything is worth closes the sheet and opens the XP page, and its back comes home', s3.screen === 'screen-system' && !s3.sheet && back === 'screen-home', JSON.stringify([s3, back]));
 
     // a habit of their own: its sheet says what to do (it said "Custom"), and leads to the list to stop or delete it
-    await p.evaluate(() => { habAddOwn('Cold shower'); openHabSheet(HAB_CFG.custom[0].id); habHowShow(HAB_CFG.custom[0].id); });
-    await H.until(p, () => document.querySelectorAll('#hb-sheet .hbs-steps li').length);
-    const s4 = await p.evaluate(() => ({ text: document.getElementById('hb-sheet').innerText, first: (document.querySelector('#hb-sheet .hbs-steps li') || {}).textContent }));
-    t.check('one of their own: no "Custom", the row says tap it when done, How it works says tap the circle, and a way to stop or delete it',
-      !/Custom/.test(s4.text) && /Tap here when it is done/.test(s4.text) && /Tap the circle/.test(s4.first || '') && /Stop or delete it on Daily habits/.test(s4.text), JSON.stringify(s4).slice(0, 300));
+    await p.evaluate(() => { habAddOwn('Cold shower'); openHabSheet(HAB_CFG.custom[0].id); document.querySelector('#hb-sheet details.hbs-det:last-of-type').open = true; });
+    await H.until(p, () => document.querySelector('#hb-sheet details.hbs-det[open] .hbs-line'));
+    const s4 = await p.evaluate(() => ({ text: document.getElementById('hb-sheet').innerText, first: (document.querySelector('#hb-sheet details.hbs-det[open] .hbs-line') || {}).textContent }));
+    t.check('one of their own: no "Custom", the row has a Mark done pill, How it works says tap the circle, and a way to stop or delete it',
+      !/Custom/.test(s4.text) && /Mark done/.test(s4.text) && /Tap the circle/.test(s4.first || '') && /Stop or delete it on Daily habits/.test(s4.text), JSON.stringify(s4).slice(0, 300));
     await p.click('#hb-sheet .hbs-list');
     await H.until(p, () => (document.querySelector('.screen.active') || {}).id === 'screen-habits', 3000);
     const s5 = await p.evaluate(() => ({ screen: document.querySelector('.screen.active').id, sheet: document.getElementById('hist-overlay').classList.contains('visible') }));
@@ -259,13 +261,15 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
       pill: (document.querySelector('#home-today-wrap .yd-run') || {}).textContent, sub: (document.querySelector('#home-today-wrap .today-s') || {}).textContent }));
     // Amir, 2026-12-12: no flame on the tiles ("not needed") and no "Keep it going: today makes it 7." ("everyone knows that"); the day's pill stays
     t.check('Home: the day\'s run as a pill, no flame on the tiles and no "today makes it" line',
-      a.runs === '' && a.pill === '6 days in a row' && a.sub === 'Tick them off as the day goes.', JSON.stringify(a));
+      a.runs === '' && a.pill === '6 days in a row' && /^\d+ points to go$/.test(a.sub), JSON.stringify(a));
     // The Day score (direction A, Amir 2026-12-12): the score where "2 of 5" was, the striped bar filled to it, A's arc round each tile's corner
-    const ds = await p.evaluate(() => { const fill = document.querySelector('#home-today-wrap .ydb-f'); const arc = id => { const w = document.querySelector('#home-today-wrap .hb-wrap[data-h="' + id + '"] .hm-arc path'); return w ? (w.getAttribute('stroke-dasharray') || 'whole') : 'none'; };
-      return { v: (document.querySelector('#home-today-wrap .today-v') || {}).textContent, fill: fill && fill.style.width, counts: !!document.querySelector('#home-today-wrap .yd-bar.is-on'),
-        sleep: arc('sleep'), water: arc('water'), steps: arc('steps'), session: arc('strength') }; });
-    t.check('the Day score in place of "N of 5", the bar filled to it, and a ring round each tile: whole when done, part when started, none when not',
-      /^\d+\/100$/.test(ds.v) && ds.fill === parseInt(ds.v) + '%' && !ds.counts && ds.sleep === 'whole' && ds.water === 'none' && ds.steps === 'none' && ds.session === 'none', JSON.stringify(ds));
+    // 2026-12-15 (the Habit tracker redesign): the score is the ring's number and its sweep (--p), and each tile's slim bar says how far the habit got
+    const ds = await p.evaluate(() => { const bar = id => { const w = document.querySelector('#home-today-wrap .hb-wrap[data-h="' + id + '"] .hm-pg i'); return w ? w.style.width : 'none'; };
+      const ring = document.querySelector('#home-today-wrap .yd-ring');
+      return { v: (document.querySelector('#home-today-wrap .today-v') || {}).textContent, p: ring && ring.style.getPropertyValue('--p'), counts: !!document.querySelector('#home-today-wrap .yd-ring.is-on'),
+        sleep: bar('sleep'), water: bar('water'), steps: bar('steps'), session: bar('strength') }; });
+    t.check('the Day score is the ring\'s number and its sweep, and each tile has a bar: full when done, none when not started',
+      /^\d+$/.test(ds.v) && ds.p === ds.v && !ds.counts && ds.sleep === '100%' && ds.water === '0%' && ds.steps === '0%' && ds.session === '0%', JSON.stringify(ds));
     await p.evaluate(() => habSetVal('water', 8));
     const pop1 = await H.until(p, () => { const e = document.querySelector('.hb-runpop'); return e && e.closest('.hb-wrap').dataset.h + ':' + e.textContent + ':' + e.classList.contains('is-big'); }, 3000);
     t.check('a tick that makes a run longer says so, rising off that habit, with nothing to dismiss', pop1 === 'water:5 days in a row:false' && !(await p.evaluate(() => !document.getElementById('aaToast').hidden && /in a row/.test(document.getElementById('aaToast').textContent))), pop1);
@@ -276,12 +280,12 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     t.check('7 days is a milestone: "A week in a row!", bigger, and the tile glows once', pop2 === 'A week in a row!:true', pop2);
     // the day just became perfect (2026-12-13): a burst and Perfect day! over the bar, then gone; the bar's end is a star, never words that collide at 320 px
     const perf = await H.until(p, () => { const b = document.querySelector('#home-today-wrap .yd-perf b'); return b && b.textContent + ':' + document.querySelectorAll('#home-today-wrap .yd-perf i').length; }, 3000);
-    t.check('a day that becomes perfect has its moment: Perfect day! and a burst over the bar, nothing to dismiss', perf === 'Perfect day!:18' && await p.evaluate(() => !!document.querySelector('#home-today-wrap .ydb-p svg')), perf);
+    t.check('a day that becomes perfect has its moment: Perfect day! and a burst over the bar, nothing to dismiss', perf === 'Perfect day!:18' && await p.evaluate(() => !!document.querySelector('#home-today-wrap .yd-ring.is-shine')), perf);
     await H.until(p, () => !document.querySelector('.yd-perf'), 4000);
     t.check('once today counts the run stays on Home (it used to go): Perfect day and 7 days in a row', b.sub === 'Perfect day' && b.pill === '7 days in a row', JSON.stringify(b));
     await p.evaluate(() => { habSetVal('water', 7); });
-    const part = await p.evaluate(() => (document.querySelector('#home-today-wrap .hb-wrap[data-h="water"] .hm-arc path') || { getAttribute: () => 'none' }).getAttribute('stroke-dasharray'));
-    t.check('a habit part way has its ring part way round the corner (7 of 8 glasses: 88)', part === '88 100', part);
+    const part = await p.evaluate(() => (document.querySelector('#home-today-wrap .hb-wrap[data-h="water"] .hm-pg i') || { style: {} }).style.width);
+    t.check('a habit part way has its bar part way (7 of 8 glasses: 88%)', part === '88%', part);
     await H.until(p, () => !document.querySelector('.hb-runpop'), 4000);
     await p.evaluate(() => { habSetVal('water', 8); });
     const again = await H.until(p, () => (document.querySelector('.hb-runpop') || {}).textContent, 2000);
