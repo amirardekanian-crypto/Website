@@ -78,7 +78,7 @@ const page = p => p.evaluate(() => {
     shelf: [...B.querySelectorAll('.tr-bd')].map(b => ({ k: b.dataset.k, top: b.classList.contains('is-top'), nw: !!b.querySelector('.tr-new') })), empty: T(q('.tr-empty')),
     reach: T(q('.tr-sec')), feat: q('.tr-feat') ? { k: q('.tr-feat').dataset.k, big: T(q('.tr-big')), left: T(q('.tr-fl')), bar: q('.tr-feat .tr-bar i') ? q('.tr-feat .tr-bar i').style.width : '',
       small: T(q('.tr-feat .tr-row small')), tag: T(q('.tr-feat .tr-tag')), lock: !!q('.tr-feat .tr-lock') } : null,
-    tiles: [...B.querySelectorAll('.tr-tile')].map(t => ({ k: t.dataset.k, done: t.querySelector('.tr-ring').style.getPropertyValue('--done'), n: T(t.querySelector('.tr-n')), tag: T(t.querySelector('.tr-tag')) })),
+    tiles: [...B.querySelectorAll('.tr-reach .tr-tile')].map(t => ({ k: t.dataset.k, done: t.querySelector('.tr-ring').style.getPropertyValue('--done'), n: T(t.querySelector('.tr-n')), tag: T(t.querySelector('.tr-tag')) })),
     done: T(q('.tr-done')),
     colh: T(q('.tr-colh small')), tabs: [...B.querySelectorAll('.tr-tabs button')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|'),
     groups: [...B.querySelectorAll('.tr-grp')].map(g => ({ k: g.dataset.sec, t: T(g.querySelector('.cab-t')), sub: T(g.querySelector('.tr-gt small')), open: g.querySelector('.cab-fold').getAttribute('aria-expanded'),
@@ -183,7 +183,11 @@ async function checks(browser, C) {
     const { ctx, p } = await open(browser, 'complete', { w: 320 });
     await toCab(p);
     const g = await page(p);
-    C.check('complete: Within reach says every achievement is yours and when the next medal comes (level 70)', !g.feat && g.done === 'Every achievement is yours.Your next medal comes at level 70.', JSON.stringify([g.done, g.lv]));
+    const nmd = await p.evaluate(() => { const b = document.querySelector('#ach-body .tr-done .tr-nextmd'); return b ? { k: b.dataset.k, t: b.querySelector('b').textContent, s: b.querySelector('small').textContent, head: document.querySelector('#ach-body .tr-done > b').textContent } : null; });
+    C.check('complete: "You\'ve earned every badge", and the next level medal on its own row (level 70, a button to its sheet)', !g.feat && !!nmd && nmd.head === "You've earned every badge" && nmd.k === 'level:70'
+      && nmd.t === 'Next level medal' && nmd.s === 'Your next medal comes at level 70.', JSON.stringify(nmd));
+    const dk = await p.evaluate(() => { document.body.setAttribute('data-dark', ''); const e = document.querySelector('#ach-body .tr-nextmd .tr-art.is-lk'); const v = getComputedStyle(e).getPropertyValue('--ghost').trim(); document.body.removeAttribute('data-dark'); return v; });
+    C.check('dark: a locked emblem takes the lighter ghost', dk.toUpperCase() === '#3A3D48', dk);
     C.check('complete: every row says All N earned', g.groups.filter(x => x.k !== 'level' && x.k !== 'honours' && x.k !== 'goals').every(x => /^All \d+ earned$/.test(x.sub)), JSON.stringify(g.groups.map(x => x.sub)));
     await p.click('#ach-body .tr-tabs button:nth-child(3)'); await H.settle(p);
     const nl = await p.evaluate(() => [...document.querySelectorAll('#ach-body .tr-grp')].map(g => g.dataset.sec));

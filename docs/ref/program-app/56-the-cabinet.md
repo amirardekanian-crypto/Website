@@ -17,7 +17,7 @@ is reported, not fixed in place).
   share done, then the fewest left, one per ladder (`cabLadderKey()`); the first large on Power's tint with its short name, **what is left** (`cabLeft()`: *3 more
   sessions*, *1 more personal record*, *2 more check-ins*, else *N to go*; a best lift or a month says `achLine()`), its bar, `cabProg()`'s count and its
   catalogue XP as a tag (marks pay none, so they carry none); the next two in a ring of Strength's blue with *have/need*; nothing started: the server's own `next`
-  with its rule and no bar; everything won: *Every achievement is yours.* and when the next level medal comes); **Your collection** (*N earned · M to win*, the
+  with its rule and no bar; every badge won: *You've earned every badge*, and the next level medal on its own row, a button to its sheet; locked emblems take a lighter ghost in dark, Codex 2026-12-15); **Your collection** (*N earned · M to win*, the
   filter **All · Earned · To win** — the four kinds are no longer a filter; a kind kept in `aa_cab_filter` from before opens on All — then one folding row per
   family in `AAEmblem.SECTIONS` order, then *Level medals*, *Honours* and *Goals*: its name, *Next · …* (or *Latest · …* under Earned, *All N earned* when done),
   three small emblems and a chevron; the first row the filter shows is open, the rest folded, `_cabOpenSec` in memory only; open, the grid of `cabCell()`s at
