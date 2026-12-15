@@ -9,6 +9,7 @@ was decided and why.
 | Record | Covers |
 |---|---|
 | [`FRESH-EYES.md`](FRESH-EYES.md) | the app audit (2026-09-24): what has shipped, what is next and in what order, the open calls, and how to continue it. Read it before picking up an audit item (`REL-01`, `CARD-01` …). |
+| [`2026-12-15-coach-conversation.md`](2026-12-15-coach-conversation.md) | the Coach tab as Direction B, Conversation (2026-12-15): what each part is, which function draws it, the private drafts and the shared Crew Q&A. |
 | [`COACH-AUDIT.md`](COACH-AUDIT.md) | the coach dashboard audit (2026-10-10); its §12 is the list to continue from. |
 | [`CLIENT-APP-MAP.md`](CLIENT-APP-MAP.md) | the athlete app as a first-time client sees it, screen by screen, with findings for Amir. |
 | [`SET-LOGGING-DESIGN.md`](SET-LOGGING-DESIGN.md) | how set logging was designed. |

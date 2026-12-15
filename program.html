@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=154"></script>
+<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=156"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -2495,7 +2495,7 @@
   .ck-b { align-self: flex-start; max-width: 88%; margin: 0; padding: 12px 16px; border: 0; border-radius: 20px; border-end-start-radius: 6px; background: var(--voice); color: var(--voice-ink);
     font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; text-align: start; text-wrap: pretty; overflow-wrap: anywhere; }
   button.ck-b { cursor: pointer; }
-  .ck-b:focus-visible, .ck-news:focus-visible, .ck-pb:focus-visible, .ck-row:focus-visible, .ck-pic-b:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .ck-b:focus-visible, .ck-tile:focus-visible, .ck-flag:focus-visible, .ck-more:focus-visible, .ck-pb:focus-visible, .ck-row:focus-visible, .ck-pic-b:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .ck-b small { display: block; margin-bottom: 4px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; opacity: .72; }
   .ck-b.is-new { box-shadow: 0 0 0 3px color-mix(in srgb, var(--look) 55%, transparent); }
   .ck-me { align-self: flex-end; border-radius: 20px; border-end-start-radius: 20px; border-end-end-radius: 6px; background: var(--row); color: var(--ink); box-shadow: var(--sh); }
@@ -2508,14 +2508,6 @@
   .ck-cyt { display: grid; gap: 2px; padding: 12px 16px 16px; }
   .ck-cyt b { font: 700 var(--fs-lead)/1.2 'Barlow', sans-serif; color: var(--ink); }
   .ck-cyt small { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
-  .ck-news { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin-top: 8px; padding: 8px 16px 8px 8px; border: 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh);
-    color: var(--ink); text-align: start; cursor: pointer; font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; }
-  html[dir="rtl"] .ck-news, html.is-fa .ck-news { padding: 8px 8px 8px 16px; }
-  .ck-news .io { flex: none; width: 40px; height: 40px; }
-  .ck-news span { flex: 1; min-width: 0; }
-  .ck-news .ck-nt { display: grid; gap: 2px; }
-  .ck-news .ck-nt b { font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; color: var(--ink); }
-  .ck-news .ck-nt small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   .ck-go { flex: none; font: 500 var(--fs-title)/1 'Barlow', sans-serif; color: var(--grey); }
   html[dir="rtl"] .ck-go, html.is-fa .ck-go { transform: scaleX(-1); }
   /* Amir's playbook */
@@ -2524,9 +2516,14 @@
   .ck-pb { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 16px 12px 12px; border: 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh);
     color: var(--ink); text-align: start; cursor: pointer; font: inherit; }
   html[dir="rtl"] .ck-pb, html.is-fa .ck-pb { padding: 12px 12px 12px 16px; }
-  .ck-pb:active, .ck-row:active, .ck-news:active { transform: scale(.99); }
+  .ck-pb:active, .ck-row:active, .ck-tile:active { transform: scale(.99); }
   .ck-ob { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--kb); }
   .ck-ob .io { width: 32px; height: 32px; }
+  .ck-ob-img { width: 52px; height: 52px; border-radius: 0; background: none; }
+  .ck-ob-img img { display: block; width: 52px; height: 52px; }
+  .ck-ob-img:not(.is-fb) .io { display: none; }
+  .ck-ob-img.is-fb { border-radius: 16px; background: var(--kb); }
+  body[data-dark] .ck-ob-img img { filter: drop-shadow(0 0 1px rgba(255,255,255,.5)); }
   .ck-pt { flex: 1; min-width: 0; display: grid; gap: 2px; padding-inline-end: 16px; }   /* room for the new dot (.ck-dot) in both directions */
   .ck-pt b { font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; color: var(--ink); text-wrap: balance; }
   .ck-pt span { font: 400 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
@@ -2547,6 +2544,41 @@
   .ck-reply svg { flex: none; width: 20px; height: 20px; }
   .ck-reply:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .ck-reply:active { transform: scale(.98); }
+  /* Direction B (2026-12-15): the cycle flag under the header, the training-focus bubble, Get in touch (private, black tiles), Crew Q&A (shared, tinted), the grouped help rows.
+     The icon tiles are all .ck-ic at 40 px, so the finished artwork replaces them tile for tile. */
+  .coach-head { flex-wrap: wrap; row-gap: 8px; }
+  .coach-flag-w { flex: 1 1 100%; min-width: 0; }
+  .coach-flag-w:empty { display: none; }
+  .ck-flag { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; min-height: 44px; padding: 0 8px 0 16px; border: 0; border-radius: 22px; background: var(--row); box-shadow: var(--sh); color: var(--ink); cursor: pointer; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; }
+  html[dir="rtl"] .ck-flag, html.is-fa .ck-flag { padding: 0 16px 0 8px; }
+  .ck-flag b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+  .ck-flag span { white-space: nowrap; }
+  .ck-fs { white-space: pre; }
+  .ck-thread .week-note-b { max-width: 100%; width: 100%; padding: 16px; font-size: var(--fs-lead); line-height: 1.4; }
+  .ck-thread .week-note-b small { margin-bottom: 8px; font-weight: 700; opacity: .8; }
+  .ck-tag-p, .ck-tag-c { display: inline-block; margin-inline-start: 8px; padding: 4px 8px; border-radius: 12px; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; vertical-align: middle; }
+  .ck-tag-p { background: var(--voice); color: var(--voice-ink); }
+  .ck-tag-c { background: color-mix(in srgb, var(--look) 22%, var(--row)); color: var(--ink); }
+  .ck-touch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 var(--g); }
+  .ck-tile { display: grid; align-content: start; gap: 2px; min-width: 0; min-height: 112px; padding: 12px; border: 0; border-radius: 20px; background: var(--row); box-shadow: var(--sh); color: var(--ink); text-align: start; cursor: pointer; font: inherit; overflow-wrap: anywhere; }
+  .ck-tile .ck-ic { margin-bottom: 8px; }
+  .ck-tile b { font: 600 var(--fs-body)/1.25 'Barlow', sans-serif; text-wrap: balance; }
+  .ck-tile > span:last-child { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .ck-ic { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 14px; background: var(--voice); color: var(--voice-ink); }
+  .ck-ic svg { width: 22px; height: 22px; }
+  .ck-grp { margin-top: 0; }
+  .ck-grp .ck-row .ck-ic { width: 40px; height: 40px; background: var(--sand); color: var(--ink); }
+  .ck-grp .ck-row .ck-ic svg { width: 22px; height: 22px; }
+  .ck-grp.is-shared .ck-row .ck-ic { background: color-mix(in srgb, var(--look) 22%, var(--row)); }
+  .ck-help { margin-top: 24px; }
+  .ck-row .ck-rt span { overflow-wrap: anywhere; }
+  .ck-more { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border: 0; border-radius: 24px; background: transparent; color: var(--ink); cursor: pointer; font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; }
+  .ck-more .ck-dot { position: static; }
+  #hist-overlay .ck-ask, #hist-overlay .ck-back, #hist-overlay .ck-priv { display: block; width: 100%; min-height: 44px; margin-top: 12px; border: 0; border-radius: 22px; background: var(--paper); color: var(--ink); cursor: pointer; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; }
+  #hist-overlay .ck-ask { margin-top: 24px; }
+  #hist-overlay .ck-draft { width: 100%; min-height: 120px; margin-top: 12px; }
+  #hist-overlay .ck-draft-go { margin-top: 12px; }
+  #hist-overlay .ck-hint { margin-top: 8px; }
   /* a note's body is the coach's own HTML (paragraphs, lists, bold); the global reset strips the spacing, so it is restored here */
   .cn-body { padding: 0; font: 400 var(--fs-body)/1.65 'Barlow', sans-serif; color: var(--ink); }
   .cn-body p { margin: 0 0 10px; }
@@ -10008,6 +10040,7 @@
       <span class="coach-hn"><small>Your coach</small><b>Amir</b></span>
       <span class="coach-pull" aria-hidden="true"></span>
     </button>
+    <span class="coach-flag-w" id="coach-flag-w"></span>
   </div>
   <div id="notes-container" style="padding: 0 0 100px;"></div>
 </div>
@@ -16961,7 +16994,7 @@ function ckThreadHTML() {
     if (x.k === 'cy') h += ckCycleHTML(x);
     else if (x.k === 'wn') {
       const n = x.n, name = n.title || (x.last ? 'Back-off week' : 'Week ' + (n.n != null ? n.n : n.wk));
-      h += `<div class="ck-b week-note-b" data-label="${esc(String(name)).replace(/"/g, '&quot;')}"><small>${esc(String(name))}</small><span dir="auto">${esc(effortWord(n.text).trim())}</span></div>`;
+      h += `<div class="ck-b week-note-b" data-label="${esc(String(name)).replace(/"/g, '&quot;')}"><small><span>${esc(String(name))}</span><span class="ck-fs"> · </span><span>Training focus</span></small><span dir="auto">${esc(effortWord(n.text).trim())}</span></div>`;
     } else if (x.k === 'ln') h += `<div class="ck-b cn-line" data-note="${esc(x.day)}" dir="auto">${esc(x.line)}</div>`;
     else if (x.k === 'pl') h += `<button type="button" class="ck-b" onclick="inboxShowPlan()"><span>I updated your plan.</span><span class="ck-tag">See what changed and why</span></button>`;
     else if (x.k === 'an') {
@@ -16970,11 +17003,95 @@ function ckThreadHTML() {
         + `<button type="button" class="ck-b" onclick="openAnswerBook(${esc(JSON.stringify(x.q)).replace(/"/g, '&quot;')})">${a ? `<span dir="auto">${esc(a)}</span>` : '<span>I answered this one. Tap to read it.</span>'}<span class="ck-tag">Answered for the crew</span></button>`;
     }
   });
-  // The one news line reads like the rows under it: a bold "What's new" and the newest entry's title, never a count (finish sweep, 2026-12-09: "34 things").
-  const nl = newsLive(), news = nl.length;
-  if (news) h += `<button type="button" class="ck-news" onclick="openNews()">${ckObjSvg('sparkle', 40)}<span class="ck-nt"><b>What's new</b><small dir="auto">${esc(newsText(nl[0]).title || '')}</small></span><i class="ck-go" aria-hidden="true">›</i></button>`;
-  return { html: h, any: !!items.length || news > 0 };
+  // The app's news is no longer a line in the thread: it is the App updates row under How the app works (2026-12-15).
+  return { html: h, any: !!items.length };
 }
+// The Coach tab, Direction B · Conversation (Amir and Codex, 2026-12-15). Top to bottom: the header (his photo, "Your coach", "Amir", and a flag with the cycle and week that opens the plan; a tap on
+// the photo or a pull-down still shows the WhatsApp card) · his thread in black bubbles, this week's note as the training focus · Get in touch (four private doors, each a WhatsApp draft the athlete
+// edits; nothing is sent from the app) · Your coaching notes (his notes that keep, one row each) · Crew Q&A (SHARED: the Answer Book and Ask for the crew) · How the app works and App updates · one
+// black Message Amir on WhatsApp. Every sentence is the programme's own; only the frames are written here. The icons are the app's own line icons, each in one 40 px tile (.ck-ic), so the artwork can
+// replace them tile for tile.
+function ckFlagHTML() {
+  const cyc = typeof currentCycle === 'function' ? currentCycle() : null;
+  if (!cyc || !cyc.name) return '';
+  const w = cycleWeekInfo(cyc), wk = w && !w.before && !w.after && w.n ? `<span class="ck-fs"> · </span><span>Week ${w.n}</span>` : '';
+  return `<button type="button" class="ck-flag" id="coach-flag" onclick="inboxShowPlan()"><b translate="no">${esc(String(cyc.name))}</b>${wk}<i class="ck-go" aria-hidden="true">›</i></button>`;
+}
+// The four private doors: [key, icon, title, one line]. The draft each opens is coachDraftText().
+const CK_TOUCH = [
+  ['video', 'technique', 'Form feedback', 'Send a video'],
+  ['swap', 'rotation', 'Change an exercise', 'Ask for a swap'],
+  ['exercise', 'help', 'Ask about an exercise', 'Technique or choice'],
+  ['other', 'edit', 'Something else', 'A private message'],
+];
+const CK_DRAFT = {
+  video: { t: 'Send a form video', hint: 'Attach your clip in WhatsApp before you send.', en: 'Could you check my form in this video? ', fa: 'می‌شه فرم حرکتم رو تو این ویدیو ببینی؟ ' },
+  swap: { t: 'Change an exercise', hint: 'Say which exercise, and why.', en: 'Could we swap an exercise? The one I would like to change is ', fa: 'می‌شه یه حرکت رو عوض کنیم؟ حرکتی که می‌خوام عوض بشه ' },
+  exercise: { t: 'Ask about an exercise', hint: '', en: 'I have a question about an exercise: ', fa: 'یه سؤال دربارهٔ یه حرکت دارم: ' },
+  other: { t: 'Message Amir', hint: '', en: '', fa: '' },
+};
+// The draft text: the same opening as the main button (name, cycle, week), then what this door is about. In Farsi it is written in Farsi, so Amir reads the athlete's own language.
+function coachDraftText(kind, note) {
+  const d = CK_DRAFT[kind] || CK_DRAFT.other, fa = document.documentElement.classList.contains('is-fa') && !window.IS_DEMO;
+  if (!fa) return coachWaText(note ? 'I have a question about your note "' + note + '". ' : d.en);
+  const first = (DATA && DATA.athlete && DATA.athlete.firstName) || '', cyc = currentCycle(), wk = cycleWeekInfo(cyc);
+  const where = !cyc || !cyc.name ? '' : wk && wk.after ? ' (' + cyc.name + ' تموم شده)' : ' (' + cyc.name + (wk ? '، هفتهٔ ' + String(wk.n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]) : '') + ')';
+  return 'سلام امیر، من ' + first + ' هستم' + where + '. ' + (note ? 'یه سؤال دربارهٔ یادداشتت «' + note + '» دارم. ' : d.fa);
+}
+var _ckBack = null;   // what the draft sheet's Back returns to: a note (its index) or the crew question
+// A private WhatsApp draft in the one sheet: editable, never sent from here. `from`: { note: i } or { crew: true } when Back should return there.
+function openCoachDraft(kind, from) {
+  const ov = document.getElementById('hist-overlay');
+  if (!ov) return;
+  const d = CK_DRAFT[kind] || CK_DRAFT.other, c = from && from.note != null ? ((DATA && DATA.notes && DATA.notes.cards) || [])[from.note] : null;
+  _ckBack = from || null;
+  const m = ov.querySelector('.readiness-modal');
+  m.removeAttribute('aria-label');
+  m.innerHTML = `<div class="readiness-eyebrow">${from && from.crew ? 'Private · not for the crew' : 'Private · to Amir'}</div>
+    <h2 class="readiness-title">${esc(c ? 'Ask Amir about this note' : from && from.crew ? 'Ask Amir privately' : d.t)}</h2>
+    <p class="cr-note">Edit it if you like. Nothing is sent until you send it in WhatsApp.</p>
+    <textarea class="cr-txt ck-draft" dir="auto" rows="5" aria-label="Your message"></textarea>
+    ${d.hint ? `<p class="cr-note ck-hint">${esc(d.hint)}</p>` : ''}
+    <a class="ck-reply ck-draft-go" href="#" target="_blank" rel="noopener">${WA_ICON}Open WhatsApp</a>
+    ${from ? '<button type="button" class="ck-back">‹ Back</button>' : ''}`;
+  const ta = m.querySelector('.ck-draft'), go = m.querySelector('.ck-draft-go');
+  ta.value = coachDraftText(kind, c ? String(c.title || '') : '');
+  const sync = () => go.setAttribute('href', 'https://wa.me/' + COACH_WHATSAPP + '?text=' + encodeURIComponent(ta.value));
+  ta.addEventListener('input', sync); sync();
+  const bk = m.querySelector('.ck-back');
+  if (bk) bk.addEventListener('click', () => { if (from.crew) openCrewAsk(); else openCoachCard(from.note); });
+  ov.classList.add('visible');
+  const sc = ov.querySelector('.readiness-modal'); if (sc) sc.scrollTop = 0;
+}
+window.openCoachDraft = openCoachDraft;
+function ckRowHTML(onclick, icon, title, sub, o) {
+  o = o || {};
+  return `<button type="button" class="ck-row${o.shared ? ' is-shared' : ''}"${o.id ? ` id="${o.id}"` : ''} onclick="${onclick}"><span class="ck-ic" aria-hidden="true">${window.ICON(icon)}</span>`
+    + `<span class="ck-rt"><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</span><i class="ck-go" aria-hidden="true">›</i></button>`;
+}
+// The 32 approved Coach note icons (assets/img/coach-icons/, 104 px PNGs shown at 52): chosen by what the note is about, the title first (English or Farsi words), then the note's own icon key;
+// nothing matched, or the file will not load: the object the row had before. Same icon in both languages. Sensitive topics (the menstrual cycle) match only when the note says so itself.
+const CK_PNG = [
+  [/low[- ]?back|lower back|کمر/i, 'low-back'], [/knee|زانو/i, 'knee'], [/elbow|آرنج/i, 'elbow'], [/\b(pain|hurt|hurts|sore)\b|درد/i, 'pain-signals'], [/injur|rehab|آسیب/i, 'injury'],
+  [/sleep|bedtime|خواب/i, 'sleep'], [/hydrat|\bwater\b|fluid|آب‌?رسانی|نوشیدن/i, 'hydration'], [/protein|پروتئین/i, 'protein'], [/calori|kcal|surplus|deficit|کالری/i, 'calories'],
+  [/supplement|creatine|caffeine|مکمل/i, 'supplements'], [/weigh[- ]?in\b|weighing|weigh yourself|\bscale\b|وزن‌?کشی/i, 'weigh-in'], [/measure|waist|body comp|اندازه/i, 'measurements'],
+  [/menstrua|period (cycle|tracking|pain)|پریود|قاعدگی/i, 'menstrual-cycle'], [/low energy|tired|fatigue|low day|rough day|خسته|کم‌?انرژی/i, 'low-energy'], [/deload|back[- ]?off/i, 'deload'],
+  [/\brest\b|recover|day off|استراحت|ریکاوری/i, 'rest'], [/training load|workload|\bvolume\b|بار تمرین/i, 'training-load'], [/effort|\brpe\b|intensity|فشار|شدت/i, 'effort'], [/tempo|تمپو/i, 'tempo'],
+  [/speed|sprint|accelerat|سرعت/i, 'speed'], [/\brun(ning)?\b|jog|دویدن|دو\b/i, 'running'], [/mobility|stretch|flexib|warm[- ]?up|تحرک|کشش|گرم‌?کردن/i, 'mobility'],
+  [/meal|\beat(ing)?\b|food|nutrition|fuel|غذا|تغذیه|خوراک/i, 'meals'], [/padel|پدل/i, 'padel'], [/tennis|تنیس/i, 'tennis'], [/court|match|tournament|زمین|مسابقه|تورنمنت/i, 'court-time'],
+  [/film|video|camera|ویدیو|فیلم/i, 'filming'], [/home|خانه/i, 'home-training'], [/lift|strength|weights|squat|deadlift|وزنه|قدرت/i, 'lifting-weight'],
+  [/achievement|milestone|record|personal best|رکورد|دستاورد/i, 'achievements'], [/\blog(ging)?\b|journal|diary|tracking|ثبت/i, 'training-log'], [/\bplan\b|schedule|roadmap|برنامه/i, 'weekly-plan'],
+];
+const CK_PNG_KEY = { sleep: 'sleep', nutrition: 'meals', bodycomp: 'measurements', water: 'hydration', supps: 'supplements', rpe: 'effort', progress: 'achievements', deload: 'deload', injury: 'injury', strength: 'lifting-weight',
+  lowerbody: 'lifting-weight', cardio: 'running', running: 'running', steps: 'running', tennis: 'tennis', court: 'court-time', tracking: 'training-log', mobility: 'mobility', tempo: 'tempo', schedule: 'weekly-plan', period: 'menstrual-cycle', caution: 'pain-signals' };
+function ckPngFor(card) {
+  const t = String((card && card.title) || '');
+  for (const [re, f] of CK_PNG) if (re.test(t)) return f;
+  return CK_PNG_KEY[window.resolveIconKey(card && card.icon)] || '';
+}
+var _ckAllNotes = false;
+function ckAllNotes() { _ckAllNotes = true; renderNotes(); }
+window.ckAllNotes = ckAllNotes;
 function renderNotes() {
   const el = document.getElementById('notes-container');
   if (!el || !DATA) return;
@@ -16987,6 +17104,8 @@ function renderNotes() {
   const open = _ckWaOpen === null ? !th.any : _ckWaOpen;
   const who = document.getElementById('coach-who');
   if (who) who.setAttribute('aria-expanded', String(open));
+  const fw = document.getElementById('coach-flag-w');
+  if (fw) fw.innerHTML = ckFlagHTML();
 
   // The WhatsApp card, once, with Copy number (the number is not printed under the button).
   const wa = `<section class="ck-wa" id="coach-wa" aria-label="Message Amir"${open ? '' : ' hidden'}>
@@ -16996,31 +17115,52 @@ function renderNotes() {
       <button type="button" class="ck-wa-cp" onclick="copyCoachNumber(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A1.5 1.5 0 0 1 6.5 5H15"/></svg>Copy number</button>
     </section>`;
 
-  // Amir's playbook: the notes that keep. Tapping one opens it in the sheet (openCoachCard()).
-  const rows = (notes.cards || []).map((card, i) => {
-    const look = CK_LOOK[window.resolveIconKey(card.icon)] || ['sparkle', 'hab'], when = ckWhen(card.when), sum = ckSummary(card), fresh = opened.indexOf(ckCardKey(card)) < 0 && !!rec;
-    const newIs = !rec ? !window.IS_PREVIEW : fresh;
-    return `<button type="button" class="ck-pb" id="cn-h-${i}" onclick="openCoachCard(${i})"${newIs ? ' data-new="1"' : ''}>`
-      + `<span class="ck-ob hk-${look[1]}">${ckObjSvg(look[0], 32)}</span>`
-      + `<span class="ck-pt"><b dir="auto">${esc(effortWord(card.title))}</b>${sum ? `<span dir="auto">${esc(sum)}</span>` : ''}${when ? `<em>${esc(when)}</em>` : ''}</span>`
-      + `${newIs ? '<i class="ck-dot" aria-hidden="true"></i>' : ''}</button>`;
-  }).join('');
+  // Get in touch: four private doors, each a draft in the sheet.
+  const touch = `<h2 class="ck-h">Get in touch <span class="ck-tag-p"><span>Private</span></span></h2><div class="ck-touch">`
+    + CK_TOUCH.map(t => `<button type="button" class="ck-tile" data-door="${t[0]}" onclick="openCoachDraft('${t[0]}')"><span class="ck-ic" aria-hidden="true">${window.ICON(t[1])}</span><b>${esc(t[2])}</b><span>${esc(t[3])}</span></button>`).join('')
+    + `</div>`;
 
-  const rowsB = `<div class="ck-rows"><button type="button" class="ck-row" onclick="openHelp()"><span class="ck-ic" aria-hidden="true">${window.ICON('help')}</span>`
-    + `<span class="ck-rt"><b>How the app works</b><span>Start here if anything is unclear.</span></span><i class="ck-go" aria-hidden="true">›</i></button>${crewAskRowHTML()}</div>`;
+  // Your coaching notes: the notes that keep. Tapping one opens the whole note in the sheet (openCoachCard()). Six at most until "Show all".
+  const cards = notes.cards || [], LIM = 5, cut = !_ckAllNotes && cards.length > LIM + 1;
+  let hiddenNew = false;
+  const rowOf = (card, i) => {
+    const look = CK_LOOK[window.resolveIconKey(card.icon)] || ['sparkle', 'hab'], when = ckWhen(card.when), sum = ckSummary(card), fresh = opened.indexOf(ckCardKey(card)) < 0 && !!rec;
+    const newIs = !rec ? !window.IS_PREVIEW : fresh, png = ckPngFor(card);
+    if (cut && i >= LIM && newIs) hiddenNew = true;
+    return `<button type="button" class="ck-pb" id="cn-h-${i}" onclick="openCoachCard(${i})"${newIs ? ' data-new="1"' : ''}>`
+      + (png ? `<span class="ck-ob ck-ob-img hk-${look[1]}"><img src="assets/img/coach-icons/${png}.png" width="52" height="52" alt="" loading="lazy" onerror="this.parentNode.classList.add('is-fb');this.remove()">${ckObjSvg(look[0], 32)}</span>`
+        : `<span class="ck-ob hk-${look[1]}">${ckObjSvg(look[0], 32)}</span>`)
+      + `<span class="ck-pt"><b dir="auto">${esc(effortWord(card.title))}</b>${sum ? `<span dir="auto">${esc(sum)}</span>` : ''}${when ? `<em>${esc(when)}</em>` : ''}</span>`
+      + `${newIs ? '<i class="ck-dot" aria-hidden="true"></i>' : ''}<i class="ck-go" aria-hidden="true">›</i></button>`;
+  };
+  const rows = cards.map(rowOf).filter((x, i) => !cut || i < LIM).join('');
+  const more = cut ? `<button type="button" class="ck-more" id="coach-more" onclick="ckAllNotes()">Show all ${cards.length} notes${hiddenNew ? '<i class="ck-dot" aria-hidden="true"></i>' : ''}</button>` : '';
+
+  // Crew Q&A: SHARED with the crew, so it looks different from the private doors above.
+  const crew = crewAllowed()
+    ? `<h2 class="ck-h">Crew Q&amp;A <span class="ck-tag-c"><span>Shared with the crew</span></span></h2><div class="ck-grp is-shared">`
+      + ckRowHTML('openAnswerBook()', 'book', 'Answers from Amir', 'Questions the crew asked', { id: 'coach-answers', shared: true })
+      + ckRowHTML('openCrewAsk()', 'edit', 'Ask a question for the crew', 'Amir answers one a week', { id: 'coach-ask', shared: true })
+      + `</div>` : '';
+  const nl = newsLive();
+  const help = `<div class="ck-grp ck-help">` + ckRowHTML('openHelp()', 'help', 'How the app works', 'Start here if anything is unclear.')
+    + (nl.length ? `<button type="button" class="ck-row ck-upd" id="coach-news" onclick="openNews()"><span class="ck-ic" aria-hidden="true">${window.ICON('newinfo')}</span><span class="ck-rt"><b>App updates</b><span dir="auto">${esc(newsText(nl[0]).title || '')}</span></span><i class="ck-go" aria-hidden="true">›</i></button>` : '')
+    + `</div>`;
 
   el.innerHTML = wa
     + (th.any ? `<div class="ck-thread" id="coach-thread">${th.html}</div>` : '')
+    + touch
     + courseHandbookHTML()   // the course's start page, tests and results (step 5b): nothing for a programme with no course
-    + (rows ? `<h2 class="ck-h">Amir's playbook</h2><div class="ck-list">${rows}</div>` : '')
-    + rowsB
-    + `<div class="ck-reply-w"><a class="ck-reply" href="${esc(coachWhatsAppUrl())}" target="_blank" rel="noopener">${WA_ICON}Reply on WhatsApp</a></div>`;
+    + (rows ? `<h2 class="ck-h" id="coach-notes-h">Your coaching notes</h2><div class="ck-list">${rows}${more}</div>` : '')
+    + crew
+    + help
+    + `<div class="ck-reply-w"><a class="ck-reply" href="${esc(coachWhatsAppUrl())}" target="_blank" rel="noopener">${WA_ICON}Message Amir on WhatsApp</a></div>`;
   ckWirePull();
   // A question answered on the server is only a question until the Answer Book has the words: fetch them once, then draw again.
   if (!BOOK && !_ckBookAsked && ckAnswerRows().length && crewAllowed()) { _ckBookAsked = true; bookLoadCache(); if (BOOK) return renderNotes(); loadAnswerBook().then(() => { if (onCoach()) renderNotes(); }); }
   paintCoachDot();
 }
-// A playbook card in the one sheet: Amir's own words, as the pain card is shown. Opened, its dot goes.
+// A coaching note in the one sheet: Amir's own words, as the pain card is shown. Opened, its dot goes. "Ask Amir about this" opens a private draft that names the note.
 function openCoachCard(i) {
   const c = ((DATA && DATA.notes && DATA.notes.cards) || [])[i], ov = document.getElementById('hist-overlay');
   if (!c || !ov) return;
@@ -17028,7 +17168,8 @@ function openCoachCard(i) {
   m.setAttribute('aria-label', String(c.title || 'A note from Amir'));
   m.innerHTML = `<div class="readiness-eyebrow">From Amir${c.date ? ' · ' + esc(c.date) : ''}</div>
     <h2 class="readiness-title" dir="auto">${esc(effortWord(c.title || ''))}</h2>
-    <div class="cn-body pc-body">${effortWord(c.body || '')}</div>`;
+    <div class="cn-body pc-body">${effortWord(c.body || '')}</div>
+    <button type="button" class="ck-ask" onclick="openCoachDraft('other',{note:${i}})">Ask Amir about this</button>`;
   ov.classList.add('visible');
   const rec = ckRec() || { seen: ckKeys(), open: [] }, k = ckCardKey(c);
   if (!Array.isArray(rec.open)) rec.open = [];
@@ -17214,7 +17355,7 @@ function buildAppGuideCards(openKey) {
 // whatsapp me quicker"), so every place an athlete might ask something has a door:
 // the Coach tab and the end of a session. The About sheet's went on 2026-10-12 (Amir:
 // "remove the whatsapp button ... not on the card i sent you, not in library").
-function coachWhatsAppUrl(about) {
+function coachWaText(about) {
   let text;
   if (window.IS_DEMO) {
     text = "Hi Amir, I'm trying the AA app demo. ";
@@ -17229,8 +17370,9 @@ function coachWhatsAppUrl(about) {
     text = 'Hi Amir, it\'s ' + first + where + '. ';
   }
   if (about) text += about;
-  return 'https://wa.me/' + COACH_WHATSAPP + '?text=' + encodeURIComponent(text);
+  return text;
 }
+function coachWhatsAppUrl(about) { return 'https://wa.me/' + COACH_WHATSAPP + '?text=' + encodeURIComponent(coachWaText(about)); }
 // The small door used inside a session and a sheet. `onclickJs` recomputes the
 // link at tap time when the message should carry something typed on screen.
 const WA_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.6-.8L3 21l1.8-5.9A8.5 8.5 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z"/></svg>';
@@ -41328,14 +41470,6 @@ function crewPostOne() {
 window.crewPostOne = crewPostOne;
 
 // ── The Mailbag (88 A): a row on the Coach tab (under Amir's playbook) opens one sheet with one box ──
-function crewAskRowHTML() {
-  if (!crewAllowed()) return '';
-  return `<button type="button" class="ck-row" id="coach-ask" onclick="openCrewAsk()">
-      <span class="ck-ic" aria-hidden="true">${window.ICON('note')}</span>
-      <span class="ck-rt"><b>Ask for the crew</b><span>Amir answers one question a week</span></span>
-      <i class="ck-go" aria-hidden="true">›</i>
-    </button>`;
-}
 function crewAskErr(msg, offline) {
   if (offline) return 'No signal. Your question is still here. Tap Send again when you have signal.';
   const m = (/crew:[a-z_]+/.exec(String(msg || '')) || [''])[0];
@@ -41353,7 +41487,8 @@ function openCrewAsk() {
     ${kid ? '' : '<label class="ca-ok"><input type="checkbox" class="ca-name"><span>You can use my first name</span></label>'}
     <p class="cr-note">Amir answers one question a week for the crew. He reads every one.</p>
     <button type="button" class="cr-go" disabled>Send</button>
-    <p class="cr-err" role="status"></p>`;
+    <p class="cr-err" role="status"></p>
+    <button type="button" class="ck-priv" onclick="openCoachDraft('other',{crew:true})">Ask privately instead</button>`;
   const m = ov.querySelector('.readiness-modal'), ta = m.querySelector('.cr-rtxt'), cnt = m.querySelector('.cr-cnt'), go = m.querySelector('.cr-go'), err = m.querySelector('.cr-err'), ck = m.querySelector('.ca-name');
   const sync = () => { cnt.textContent = ta.value.length + ' / 200'; go.disabled = !ta.value.trim(); };
   ta.addEventListener('input', sync);

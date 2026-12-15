@@ -419,8 +419,8 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
   {
     const { ctx, p } = await open(browser);
     await ready(p); await p.evaluate(() => goTo('notes')); await H.until(p, () => !!document.getElementById('coach-ask'));
-    const row = await p.evaluate(() => { const r = document.getElementById('coach-ask'), how = document.querySelector('#notes-container .ck-rows .ck-row'); return r ? { l: r.querySelector('.ck-rt b').textContent, q: r.querySelector('.ck-rt span').textContent, below: how.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING, h: r.getBoundingClientRect().height } : null; });
-    C.check('the Coach tab has "Ask for the crew" under "How the app works", below the playbook: "Amir answers one question a week"', row && row.l === 'Ask for the crew' && row.q === 'Amir answers one question a week' && row.below && row.h >= 44, JSON.stringify(row));
+    const row = await p.evaluate(() => { const r = document.getElementById('coach-ask'), how = document.querySelector('#notes-container .ck-help .ck-row'); return r ? { l: r.querySelector('.ck-rt b').textContent, q: r.querySelector('.ck-rt span').textContent, below: how.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_PRECEDING, h: r.getBoundingClientRect().height } : null; });
+    C.check('the Coach tab has "Ask a question for the crew" in the shared Crew Q&A group, above "How the app works": "Amir answers one a week"', row && row.l === 'Ask a question for the crew' && row.q === 'Amir answers one a week' && row.below && row.h >= 44, JSON.stringify(row));
     await p.evaluate(() => document.getElementById('coach-ask').click()); await sheetUp(p);
     const sh = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { k: m.querySelector('.readiness-eyebrow').textContent, t: m.querySelector('.readiness-title').textContent, ph: m.querySelector('textarea').placeholder, cnt: m.querySelector('.cr-cnt').textContent, ok: (m.querySelector('.ca-ok') || {}).textContent, note: m.querySelector('.cr-note').textContent, go: m.querySelector('.cr-go').textContent, dis: m.querySelector('.cr-go').disabled, max: m.querySelector('textarea').maxLength }; });
     C.check('the sheet: Mailbag, Ask Amir, the placeholder, 0 / 200, the checkbox, the note and a disabled Send', sh.k === 'Mailbag' && sh.t === 'Ask Amir' && sh.ph === 'What do you want to know about your training?' && sh.cnt === '0 / 200' && sh.ok === 'You can use my first name'
@@ -708,10 +708,10 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     const FA1 = { title: 'چیزای جدید این هفته', items: ['اپ فارسی حرف می‌زنه.', 'هفته‌های تو همهٔ روزها را نشون می‌ده.'], sign: 'امیر' };
     // the page's own fetch of the file answers this list, so the real assets/news.json never decides a check
     const withNews = list => `(function () { var f = window.fetch.bind(window); window.fetch = function (u, o) { if (/\\/assets\\/news\\.json/.test(String(u && u.url || u))) return Promise.resolve(new Response(JSON.stringify({ items: ${JSON.stringify(list)} }), { status: 200, headers: { 'Content-Type': 'application/json' } })); return f(u, o); }; })();`;
-    const toCoach = async p => { await p.evaluate(() => goTo('notes')); await H.until(p, () => !!document.querySelector('#screen-notes.active #coach-thread .ck-news'), 3000); };   // every check below expects the line
+    const toCoach = async p => { await p.evaluate(() => goTo('notes')); await H.until(p, () => !!document.querySelector('#screen-notes.active #coach-news'), 3000); };   // every check below expects the line
     // the line is "What's new" in bold and the newest entry's title under it (finish sweep, 2026-12-09: no count); read here as "What's new · <title>"
-    const newsLine = p => p.evaluate(() => { const b = document.querySelector('#coach-thread .ck-news'); return b ? (b.querySelector('.ck-nt b') || {}).textContent + ' · ' + (b.querySelector('.ck-nt small') || {}).textContent : null; });
-    const openLine = async p => { await p.evaluate(() => document.querySelector('#coach-thread .ck-news').click()); await sheetUp(p); };
+    const newsLine = p => p.evaluate(() => { const b = document.getElementById('coach-news'); return b ? (b.querySelector('.ck-rt b') || {}).textContent + ' · ' + (b.querySelector('.ck-rt span') || {}).textContent : null; });
+    const openLine = async p => { await p.evaluate(() => document.getElementById('coach-news').click()); await sheetUp(p); };
     {
       const { ctx, p } = await open(browser, { inbox: [], opts: { init: withNews([nw('n-new', 0.05, EN1, FA1), nw('n-old', 15, { title: 'Old news', items: ['x'], sign: 'Amir' }, null), nw('n-ten', 10, { title: 'Ten days ago', items: ['y'], sign: 'Amir' }, null)]) } });
       await ready(p);
@@ -719,7 +719,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
       await openInboxFrom(p, 'home');
       C.check('…and it is not in the Inbox at all (stage 5)', !(await p.$('#inbox-body .ib-row[data-k="news"]')));
       await toCoach(p);
-      C.check('…the Coach thread has ONE line, "What\'s new" with the newest entry\'s title (no count)', (await newsLine(p)) === 'What\'s new · What\'s new this week', await newsLine(p));
+      C.check('…the Coach tab has ONE row, "App updates" with the newest entry\'s title (no count)', (await newsLine(p)) === 'App updates · What\'s new this week', await newsLine(p));
       await openLine(p);
       const sh = await p.evaluate(() => ({ on: document.getElementById('hist-overlay').classList.contains('visible'), eyebrow: (document.querySelector('#hist-overlay .readiness-eyebrow') || {}).textContent || '', title: (document.querySelector('#hist-overlay .readiness-title') || {}).textContent || '',
         hs: [...document.querySelectorAll('#hist-overlay .news-h')].map(x => x.textContent), li: [...document.querySelectorAll('#hist-overlay ul.news-list li')].map(x => x.textContent), sign: [...document.querySelectorAll('#hist-overlay .news-sign')].map(x => { const g = x.querySelector('svg.wn-sig'); return g ? 'sig:' + g.getAttribute('aria-label') : x.textContent; }) }));
@@ -733,7 +733,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     {
       const { ctx, p } = await open(browser, { inbox: [], opts: { init: withNews([nw('n-a', 0.01, EN1, FA1)]) } });
       await waitTab(p); await toCoach(p);
-      C.check('one entry reads "What\'s new" and its title', (await newsLine(p)) === 'What\'s new · What\'s new this week', await newsLine(p));
+      C.check('one entry reads "App updates" and its title', (await newsLine(p)) === 'App updates · What\'s new this week', await newsLine(p));
       await ctx.close();
     }
     {
@@ -753,7 +753,7 @@ const lit = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
       // no signal: the file does not answer, the copy kept on the phone stands
       const { ctx, p } = await open(browser, { inbox: [], opts: { init: `localStorage.setItem('aa_news_cache', ${JSON.stringify(JSON.stringify([nw('n-cache', 2, EN1, FA1)]))}); (function () { window.fetch = function (u, o) { return /news\.json/.test(String(u && u.url || u)) ? Promise.reject(new TypeError('offline')) : Promise.resolve(new Response('{}', { status: 404 })); }; })();` } });
       await ready(p); await toCoach(p);
-      C.check('What\'s new with no signal: the copy kept on the phone still gives its line', (await newsLine(p)) === 'What\'s new · What\'s new this week', await newsLine(p));
+      C.check('What\'s new with no signal: the copy kept on the phone still gives its row', (await newsLine(p)) === 'App updates · What\'s new this week', await newsLine(p));
       await ctx.close();
     }
   }
