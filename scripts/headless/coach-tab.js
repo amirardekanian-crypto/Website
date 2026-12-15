@@ -315,7 +315,7 @@ const SEEN = (keys) => `try { localStorage.setItem('aa.coach.seen', ${JSON.strin
       const d = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'), ta = ov.querySelector('.ck-draft'), a = ov.querySelector('.ck-draft-go'); return { v: ta.value, eb: ov.querySelector('.readiness-eyebrow').textContent, href: a.getAttribute('href'), target: a.target, hint: (ov.querySelector('.ck-hint') || {}).textContent || '', back: !!ov.querySelector('.ck-back'), screen: document.querySelector('.screen.active').id }; });
       t.check(`door ${door}: a draft with the name, cycle and week, a private sheet, a link to WhatsApp with exactly that text`, re.test(d.v) && d.eb === 'Private · to Amir' && d.href === 'https://wa.me/' + (await p.evaluate(() => COACH_WHATSAPP)) + '?text=' + encodeURIComponent(d.v) && d.target === '_blank' && (hint ? hint.test(d.hint) : true) && !d.back && d.screen === 'screen-notes', JSON.stringify(d));
       if (door === 'video') {
-        await p.fill('#hist-overlay .ck-draft', 'Hello, my own words'); 
+        await p.fill('#hist-overlay .ck-draft', 'Hello, my own words');
         t.check('editing the draft changes the link, and nothing is sent', await p.evaluate(() => decodeURIComponent(document.querySelector('#hist-overlay .ck-draft-go').getAttribute('href').split('?text=')[1]) === 'Hello, my own words'));
       }
       await p.evaluate(() => closeHistorySheet()); await H.settle(p);
