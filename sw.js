@@ -879,7 +879,8 @@
 // v485: app files changed (2026-12-15): the Habit tracker redesign (Home's card with the Day score ring, the seven-day circles and the new tiles; a habit's sheet with logging first, the goal line and the XP words; Daily habits' matrix), its Farsi, i18n-fa ?v=150.
 // v486: app files changed (2026-12-15): Your plan's past cycle page, Bedrock (Amir and Codex): Logged this cycle (the road's own sessions and jump, only for a cycle the entry names itself) apart from Original plan, each day folding on its own, its prescription words in Farsi; Alternatives' headings over full-width rows and "Not in the app yet" in Farsi; the note sheet's signature in ink; the road's date chips at the foot of the picture; Progress and the sheet come back where they were. i18n-fa ?v=151.
 // v487: app files changed (2026-12-15): Achievements as the Trophy Room (Amir and Codex, the approved B + C design): the shelf with the XP to the next level and the newest badges, Within reach, Your collection under All · Earned · To win, a medal's ladder in its sheet. i18n-fa ?v=152.
-const CACHE = 'aap-v487';
+// v488: app files changed (2026-12-15): Progress → Results visual polish (Amir and Codex): Milestones' numbers and bars line up across both columns, XP kept with its number (no-break space), the athlete card's picture drawn whole at 2:1.
+const CACHE = 'aap-v488';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -929,7 +930,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=23',
-  '/assets/js/i18n-fa.js?v=152',
+  '/assets/js/i18n-fa.js?v=153',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

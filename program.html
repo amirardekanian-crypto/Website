@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=152"></script>
+<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=153"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -8868,7 +8868,7 @@
   #screen-plan #fw-wrap .fw-mv-st { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px; }
   #screen-plan #fw-wrap .fw-mv-ok { display: inline-flex; align-items: center; gap: 6px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--fw-plan); }
   #screen-plan #fw-wrap .fw-mv-ok i { display: inline-block; width: 5px; height: 10px; margin-inline: 3px 2px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
-  #screen-plan #fw-wrap .fw-mv-xp { padding: 4px 10px; border-radius: 999px; background: var(--k-acc-tint); color: var(--fw-plan); font: 700 var(--fs-small)/1.3 'Barlow', sans-serif; }
+  #screen-plan #fw-wrap .fw-mv-xp { white-space: nowrap; padding: 4px 10px; border-radius: 999px; background: var(--k-acc-tint); color: var(--fw-plan); font: 700 var(--fs-small)/1.3 'Barlow', sans-serif; }
   #screen-plan #fw-wrap .fw-mv-left { font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--k-str-t); }
   #screen-plan #fw-wrap .fw-mv-best { margin-inline-start: auto; }
   #screen-plan #fw-wrap .fw-wch { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 16px; padding-inline-end: 36px; }
@@ -8908,7 +8908,11 @@
   .sb-card { margin: 16px var(--g) 0; padding: 16px 16px 4px; border-radius: 24px; background: var(--row); box-shadow: var(--sh); }
   .sb-t, .im-t { margin: 0; font: 700 var(--fs-title)/1.2 'Barlow', sans-serif; color: var(--ink); }
   .sb-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 4px; }
-  .sb-c { position: relative; display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; }
+  /* ALIGNED ROWS (2026-12-15): each cell takes four rows of the grid (name, number, bar, the "every mark reached" line) and lays its parts on the GRID's rows
+     (subgrid), so a name that wraps in one column ("Sessions with Amir" at 320 px) pushes the number and the bar down in its neighbour too: the numbers
+     and bars of a pair always line up. Without subgrid the name keeps two lines' room. */
+  .sb-c { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start; min-width: 0; padding: 12px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; }
+  @supports not (grid-template-rows: subgrid) { .sb-c { grid-row: auto; row-gap: 4px; grid-template-rows: none; } .sb-l { min-height: 2.5em; } .sb-v, .sb-x { margin-top: 0; } .sb-bar { margin-top: 4px; } }
   button.sb-c { cursor: pointer; }
   button.sb-c:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 12px; }
   .sb-c:nth-child(odd) { padding-inline-end: 12px; border-inline-end: 1px solid var(--hair); }
@@ -8916,21 +8920,22 @@
   .sb-c:nth-child(n+3) { border-top: 1px solid var(--hair); }
   .sb-c:last-child:nth-child(odd) { grid-column: 1 / -1; border-inline-end: 0; }
   .sb-l { font: 500 var(--fs-body)/1.25 'Barlow', sans-serif; color: var(--grey); }
-  .sb-v { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .sb-v { display: flex; align-items: baseline; gap: 6px; min-width: 0; margin-top: 4px; }
   .sb-n { font: 800 var(--fs-display)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
   .sb-of { font: 500 var(--fs-body)/1 'Barlow', sans-serif; color: var(--grey); white-space: nowrap; }
-  .sb-bar { display: block; height: 8px; margin-top: 4px; border-radius: 4px; background: var(--sand); overflow: hidden; }
+  .sb-bar { display: block; height: 8px; margin-top: 8px; border-radius: 4px; background: var(--sand); overflow: hidden; }
   .sb-bar i { display: block; height: 100%; border-radius: inherit; background: var(--kf); }
-  .sb-x { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .sb-x { margin-top: 4px; font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   /* THE ATHLETE CARD (2026-12-14, "results-board"): the cycle's picture, the level's medal in a white disc on its lower edge, Level N and the next level,
      the bar in the power colour. pfHeroHTML(). Logical properties: in Farsi the medal sits on the right. */
   .pf-card { display: block; width: calc(100% - 2 * var(--g)); margin: 16px var(--g) 0; padding: 0; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh);
     color: var(--ink); font: inherit; text-align: start; overflow: hidden; }
   button.pf-card { cursor: pointer; }
   button.pf-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .pf-pic { display: block; height: 128px; background: var(--sand); }
-  .pf-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-  .pf-card.is-pic .pf-pic { height: 112px; }
+  /* THE PICTURE (2026-12-15): the cycle's picture is a 2:1 file, and the card now draws it whole at that shape, as the other cycle cards do (a fixed
+     128 px strip cut the top of a head off on a phone), so no crop is chosen and no face can be cut at any width. */
+  .pf-pic { display: block; aspect-ratio: 2 / 1; background: var(--sand); }
+  .pf-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .pf-row { display: flex; align-items: flex-end; gap: 12px; padding: 0 16px 16px; }
   .pf-md { flex: none; display: grid; place-items: center; width: 88px; height: 88px; margin-top: -40px; padding: 8px; box-sizing: border-box; border-radius: 50%; background: var(--row); box-shadow: var(--sh); }
   .pf-md svg { display: block; width: 100%; height: 100%; }
@@ -20223,7 +20228,7 @@ function pfHeroHTML() {
   let L = null;
   try { if (careerOnT() && CAREER_T && CAREER_T.p && CAREER_T.p.career && typeof CAREER_T.p.career.level === 'number') L = careerLevelOf(CAREER_T.p.career.xp, CAREER_T.p.rules); } catch (e) { L = null; }
   if (!cur && !L) return '';
-  const pic = cur ? `<span class="pf-pic"><img src="${cycleArtUrl(cur)}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()"></span>` : '';
+  const pic = cur ? `<span class="pf-pic"><img src="${cycleArtUrl(cur)}" alt=""" aria-hidden="true" decoding="async" onerror="this.remove()"></span>` : '';
   if (!L) return `<div class="pf-card is-pic">${pic}</div>`;
   const pct = L.level_cost > 0 ? Math.max(0, Math.min(100, Math.round(L.xp_in_level / L.level_cost * 100))) : 0;
   let md = null;
@@ -27622,8 +27627,8 @@ function fwMoveHtml(weeks, meta) {
     const paid = Number(mv.xp) > 0, reached = total >= line, pays = Number(meta.xp) || 0;
     const counts = isCur && pays > 0 && (!meta.from || String(sel.from) >= String(meta.from).slice(0, 10));
     let st = '';
-    if (reached || paid) st = `<span class="fw-mv-ok"><i aria-hidden="true"></i>Goal reached</span>${paid ? `<span class="fw-mv-xp">+${fwNum(mv.xp)} XP</span>` : ''}`;
-    else if (counts) st = `<span class="fw-mv-left">${fwNum(line - total)} more Move minutes to earn ${fwNum(pays)} XP</span>`;
+    if (reached || paid) st = `<span class="fw-mv-ok"><i aria-hidden="true"></i>Goal reached</span>${paid ? `<span class="fw-mv-xp">+${fwNum(mv.xp)}&nbsp;XP</span>` : ''}`;
+    else if (counts) st = `<span class="fw-mv-left">${fwNum(line - total)} more Move minutes to earn ${fwNum(pays)}&nbsp;XP</span>`;
     // #152 BEST WEEK YET (round 15 'Over the Line', 2026-11-24): this week's Move minutes beat every earlier week on the card, once there are three
     // of them to beat. Recognition only: no push, never an "almost". The numbers are the server's (get_five_weeks()), the phone only compares them.
     let best = '';
@@ -27670,7 +27675,7 @@ function openMoveSheet() {
   const weeks = FW.weeks.filter(w => w && /^\d{4}-\d{2}-\d{2}$/.test(String(w.from || '')));
   const rows = weeks.map((w, i) => {
     const fut = String(w.from) > today || !(w.move && typeof w.move.total === 'number');
-    const val = fut ? '<b aria-label="Not yet">–</b>' : `<b>${fwNum(w.move.total)}</b>${Number(w.move.xp) > 0 ? ` <span class="fw-mv-xp">+${fwNum(w.move.xp)} XP</span>` : ''}`;
+    const val = fut ? '<b aria-label="Not yet">–</b>' : `<b>${fwNum(w.move.total)}</b>${Number(w.move.xp) > 0 ? ` <span class="fw-mv-xp">+${fwNum(w.move.xp)}&nbsp;XP</span>` : ''}`;
     return `<div class="pl-row"><div><span class="t">Week ${Number(w.w) || i + 1}</span><span class="q">${esc(plDay(w.from))}</span></div><span class="fw-mv-wk">${val}</span></div>`;
   }).join('');
   ov.querySelector('.readiness-modal').innerHTML = `
@@ -27681,7 +27686,7 @@ function openMoveSheet() {
       <p><b>Plan sessions, Library workouts and activities</b> count by their minutes and how hard they were. Recovery, mobility and breathing still show on your weeks, but add nothing.</p>
       <p><b>Walking</b>: every ${fwNum(spm)} steps you record over ${fwNum(floor)} is a minute, up to ${fwNum(cap)} a day. An estimate of the steps your phone or watch counted in a run or an activity comes off first.</p>
       <p><b>Activity credits</b> count toward your daily step goal only. They are not walking minutes.</p>
-      <p>${xp ? `Reach ${fwNum(line)} in a week to earn ${fwNum(xp)} XP, once a week. ` : `Your weekly goal is ${fwNum(line)} Move minutes. `}${fwNum(mark)} is the health minimum.</p>
+      <p>${xp ? `Reach ${fwNum(line)} in a week to earn ${fwNum(xp)}&nbsp;XP, once a week. ` : `Your weekly goal is ${fwNum(line)} Move minutes. `}${fwNum(mark)} is the health minimum.</p>
     </div>
     ${rows ? `<div class="pl-list">${rows}</div>` : ''}`;
   ov.classList.add('visible');
