@@ -69,6 +69,7 @@ async function shot(p, name) { if (SHOTS) await p.screenshot({ path: path.join(S
 async function cardShot(p, name) { if (!SHOTS) return; await p.evaluate(() => { const e = document.querySelector('#fw-wrap .mvw-ex'); if (e) e.scrollIntoView({ block: 'center' }); }); await settle(p); await shot(p, name); }
 async function sheetShot(p, name) {   // the sheet is taller than the screen: scroll it and take it whole
   if (!SHOTS) return;
+  await p.waitForTimeout(450);   // the sheet slides in: a picture taken mid-slide is see-through
   await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); if (m) { m.scrollTop = 0; } });
   await p.screenshot({ path: path.join(SHOTS, name + '-top.png') });
   await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); if (m) m.scrollTop = 600; });
