@@ -40,17 +40,22 @@ function build(sc) {
     if (sc.key === 'missed') run('on_your_feet', 0, 6, two);
     if (sc.key === 'newmonth') run('on_your_feet', 3, 6, yest);
     if (sc.key === 'old') run('on_your_feet', 0, 6);
+    if (sc.key === 'donetoday') run('on_your_feet', 6, 6, at(0));
+    if (sc.key === 'twodays') run('on_your_feet', 6, 6, at(-2));
+    if (sc.key === 'zeromonth') run('on_your_feet', 0, 0);
   }
   const g2 = by('ground_covered_2'); g2.have = 6; if (sc.stage170 !== false) { g2.now = sc.key === 'missed' ? 0 : sc.key === 'newmonth' ? 3 : 6; g2.best = 6; if (sc.key !== 'old') g2.now_d = sc.key === 'missed' ? two : yest; }
   const m3 = by('steps_month_300k');
-  const mNow = sc.key === 'newmonth' ? 8200 : 268400, mBest = sc.key === 'newmonth' ? 294000 : 279600;
+  const mNow = sc.key === 'zeromonth' ? 0 : sc.key === 'newmonth' ? 8200 : 268400, mBest = sc.key === 'newmonth' ? 294000 : 279600;
   m3.have = Math.min(mBest, m3.need);
   if (sc.stage170 !== false) { m3.now = mNow; m3.best = Math.min(mBest, m3.need); m3.shape = 'month'; }
   by('sessions_75').have = sc.key === 'newmonth' ? 67 : 64; by('sessions_75').need = 75;
   by('all_court').have = 0;
+  // weeks checked in and cycles in a row: runs too (stage170 shape), both broken here: best 2, now 0
+  if (sc.stage170 !== false) for (const id of ['checked_in_4', 'best_cycles_3']) { const i = by(id); i.have = 2; i.now = 0; i.best = 2; i.shape = 'run'; } else for (const id of ['checked_in_4', 'best_cycles_3']) by(id).have = 2;
   return { athlete_id: H.ID, ready: true, items, next: by('sessions_75'), month: { weeks: 4, held: 1, spoilt: false } };
 }
-const SCS = { today: { key: 'today' }, missed: { key: 'missed' }, newmonth: { key: 'newmonth' }, old: { key: 'old', stage170: false }, earned: { key: 'today', earnedStreak: true } };
+const SCS = { donetoday: { key: 'donetoday' }, twodays: { key: 'twodays' }, zeromonth: { key: 'zeromonth' }, today: { key: 'today' }, missed: { key: 'missed' }, newmonth: { key: 'newmonth' }, old: { key: 'old', stage170: false }, earned: { key: 'today', earnedStreak: true } };
 
 async function open(browser, name, o = {}) {
   const sc = SCS[name], ach = build(sc);
@@ -139,6 +144,34 @@ async function checks(browser, C) {
     C.check('newmonth: the sheet counts 8,200 and keeps the best month (294,000) apart', m.left === MON + ' · 8,200 of 300,000 steps' && m.bests.includes('Best month · 294,000 steps'), JSON.stringify(m));
     await ctx.close();
   }
+  // ── YESTERDAY ONLY ──
+  for (const [nm, want] of [['today', true], ['donetoday', false], ['twodays', false]]) {
+    const { ctx, p } = await open(browser, nm, { w: 390 });
+    await toCab(p);
+    const g = await reach(p);
+    const fin = g.feat && g.feat.k === 'on_your_feet' && g.feat.left === 'Hit your Steps goal today';
+    C.check('finishable today needs yesterday: ' + nm + (want ? ' says do it today' : ' does NOT say it (counted ' + (nm === 'donetoday' ? 'today: tomorrow finishes it' : 'two days ago: the run is not claimed') + ')'), fin === want, JSON.stringify(g.feat));
+    await ctx.close();
+  }
+  // ── A MONTH AT ZERO, A BROKEN RUN, A RUN NEVER STARTED, UNKNOWN: four different things ──
+  {
+    const { ctx, p } = await open(browser, 'zeromonth', { w: 390 });
+    await toCab(p);
+    const m = await sheetOf(p, 'steps_month_300k');
+    C.check('zero month: the month begins at its own 0 of 300,000 (no "Start again today"), the best month apart, the count begins again', m.left === MON + ' · 0 of 300,000 steps' && !/Start again/.test(m.strip) && m.bests.includes('Best month · 279,600 steps') && m.bests.includes('New count begins ' + NEXT), JSON.stringify(m));
+    await closeSheet(p);
+    const s = await sheetOf(p, 'on_your_feet');
+    C.check('never started run (now 0, best 0): no strip, no "Start again today"', !s.strip, JSON.stringify(s));
+    await closeSheet(p);
+    const w = await sheetOf(p, 'checked_in_4');
+    C.check('a weeks-checked-in run that broke (now 0, best 2): Start again today and Best · 2 weeks; never 2 of 4 as current', /Start again today/.test(w.strip) && w.best === 'Best · 2 weeks' && !/2 of 4/.test(w.strip), JSON.stringify(w));
+    await closeSheet(p);
+    const c = await sheetOf(p, 'best_cycles_3');
+    C.check('a cycles-in-a-row run that broke: Best · 2 cycles', /Start again today/.test(c.strip) && c.best === 'Best · 2 cycles', JSON.stringify(c));
+    const g = await reach(p);
+    C.check('none of the broken runs is in Within reach', !g.keys.includes('checked_in_4') && !g.keys.includes('best_cycles_3'), JSON.stringify(g.keys));
+    await ctx.close();
+  }
   // ── OLD SERVER ──
   {
     const { ctx, p } = await open(browser, 'old', { w: 320 });
@@ -162,8 +195,14 @@ async function checks(browser, C) {
   for (const name of ['today', 'missed']) {
     const { ctx, p } = await open(browser, name, { fa: true, w: 320 });
     await toCab(p);
-    await sheetOf(p, 'on_your_feet'); await closeSheet(p);
-    await sheetOf(p, 'steps_month_300k');
+    await sheetOf(p, 'on_your_feet'); await p.waitForTimeout(400); const lad = await p.evaluate(() => [...document.querySelectorAll('#hist-overlay .tr-rung small')].map(e => e.textContent.trim()));
+    C.check('farsi ' + name + ': the ladder\'s rung names are all Farsi', lad.length >= 4 && lad.every(t => /[؀-ۿ]/.test(t)), JSON.stringify(lad));
+    C.check('farsi ' + name + ': the streak rule is the approved line', await p.evaluate(() => /۷ روز پشت‌سرهم به هدف قدم‌هات برس\./.test(document.querySelector('#hist-overlay .cab-sh-p').textContent)), '');
+    await closeSheet(p);
+    await sheetOf(p, 'steps_month_300k'); await p.waitForTimeout(400);
+    C.check('farsi ' + name + ': the monthly line is the approved one', await p.evaluate(() => /فقط قدم‌هایی که ثبت کردی حساب می‌شن\. سهم ورزش اینجا حساب نمی‌شه\./.test(document.querySelector('#hist-overlay .tr-detail').textContent)), '');
+    const mf = await p.evaluate(() => [...document.querySelectorAll('#hist-overlay .tr-scope, #hist-overlay .tr-best')].map(e => e.textContent.trim()));
+    C.check('farsi ' + name + ': the month line and the new-count line are Farsi, the month Gregorian', mf.length >= 2 && mf.every(t => /[؀-ۿ]/.test(t)) && /(ژانویه|فوریه|مارس|آوریل|مه|ژوئن|ژوئیه|اوت|سپتامبر|اکتبر|نوامبر|دسامبر)/.test(mf.join(' ')), JSON.stringify(mf));
     const latin = await p.evaluate(() => { const out = []; for (const root of [document.querySelector('#ach-body .tr-reach'), document.querySelector('#hist-overlay .cab-sh')]) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const t = n.textContent.replace(/\s+/g, ' ').trim(); if (/[A-Za-z]{2,}/.test(t) && !(n.parentElement && n.parentElement.closest('[translate=no],.tr-big'))) out.push(t); } } return out; });
     C.check('farsi ' + name + ': Within reach and the sheets have no English left (an emblem\'s own name stays)', !latin.filter(t => !/^[A-Z0-9 ]+$/.test(t)).length, JSON.stringify(latin.filter(t => !/^[A-Z0-9 ]+$/.test(t)).slice(0, 12)));
     const digits = await p.evaluate(() => { const out = []; for (const root of [document.querySelector('#ach-body .tr-reach'), document.querySelector('#hist-overlay .cab-sh')]) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/[0-9]/.test(n.textContent) && !(n.parentElement && n.parentElement.closest('[translate=no],svg'))) out.push(n.textContent.trim()); } return out; });

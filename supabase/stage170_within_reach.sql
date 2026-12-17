@@ -6,7 +6,7 @@
 -- that was over still read as this month's. This stage gives the app what it needs to tell them apart. It changes NO award, XP, record,
 -- threshold or scoring rule, and no existing field: the items only gain fields.
 --
---   shape   'run' (days or weeks in a row) · 'month' (inside one calendar month) · 'total' (everything else)
+--   shape   'run' (days, weeks or cycles in a row) · 'month' (inside one calendar month) · 'cycle' (inside one cycle: kinds_in_cycle) · 'total' (everything else)
 --   now     where a run or a month stands now, capped at `need`; left out when the measure has no current figure
 --   best    the best ever of the same, capped at `need` (what `have` already was for these)
 --   now_d   a DAY run only: the day the run was last counted (today or yesterday), so the app can say "finishable today" only when today is open
@@ -35,6 +35,25 @@ begin
     execute d;
   end if;
 
+  -- 1b. cycles in a row (crun) and the kinds inside one cycle (kcyc): where they stand NOW (their `have` is the best ever)
+  d := pg_get_functiondef('public.career_measure_more(text,jsonb,text)'::regprocedure);
+  if position('stage170 now' in d) = 0 then
+    a := 'select jsonb_build_object(''have'', coalesce((select max(rl.run) from rl), 0), ''now'', null,';
+    b := 'select jsonb_build_object(''have'', coalesce((select max(run.n) from run), 0), ''now'', null,';
+    n := (length(d) - length(replace(d, a, ''))) / length(a) * 10 + (length(d) - length(replace(d, b, ''))) / length(b);
+    if n <> 11 then raise exception 'stage170: career_measure_more() cycles are not the text this stage expects (% anchors). Nothing was changed.', n; end if;
+    -- crun: the run that holds the latest cycle that has begun; while that cycle is still going and has no fact yet, the run that ends the cycle before it
+    d := replace(d, a, 'select jsonb_build_object(''have'', coalesce((select max(rl.run) from rl), 0),' || chr(10)
+      || '             ''now'', (select case when exists (select 1 from rl where rl.ci = lc.ci) then (select rl.run from rl where rl.ci = lc.ci)' || chr(10)
+      || '                                   when lc.ce >= current_date then coalesce((select rl.run from rl where rl.ci = (select max(c2.ci) from cyc c2 where c2.ci < lc.ci)), 0)' || chr(10)
+      || '                                   else 0 end' || chr(10)
+      || '                          from (select cyc.ci, cyc.ce from cyc where cyc.cs <= current_date order by cyc.ci desc limit 1) lc),   /* stage170 now */');
+    -- kcyc: the different kinds inside the cycle that is going now (0 between cycles)
+    d := replace(d, b, 'select jsonb_build_object(''have'', coalesce((select max(run.n) from run), 0),' || chr(10)
+      || '             ''now'', coalesce((select max(run.n) from run where run.cs = (select cc.cs from cyc cc where cc.cs <= current_date and cc.ce >= current_date order by cc.cs desc limit 1)), 0),   /* stage170 now */');
+    execute d;
+  end if;
+
   -- 2. a habit's days in a row (run:<habit>), custom habits (run:custom) and the day streak, career_measures()
   d := pg_get_functiondef('public.career_measures(text,jsonb,text[])'::regprocedure);
   if position('now_d' in d) = 0 then
@@ -59,7 +78,7 @@ begin
     if n <> 1 then raise exception 'stage170: get_achievements() is not the function this stage expects (% anchors). Nothing was changed.', n; end if;
     d := replace(d, a, '      v_have := least(greatest(v_have, 0), v_need);' || chr(10)
       || '      -- stage170: a run or a month, its figure now apart from its best' || chr(10)
-      || '      v_shape := case when v_test in (''best_run'', ''weeks_running'', ''days_running'') then ''run'' when v_test in (''month_sum'', ''month_days'', ''month_count'', ''month_all'', ''month_held'') then ''month''' || chr(10)
+      || '      v_shape := case when v_test in (''best_run'', ''weeks_running'', ''days_running'', ''weeks_checked_in'', ''cycles_running'') then ''run'' when v_test in (''month_sum'', ''month_days'', ''month_count'', ''month_held'') then ''month'' when v_test = ''kinds_in_cycle'' then ''cycle''' || chr(10)
       || '                      when v_test = ''proof'' and (c.body ->> ''proof_measure'' is null or c.body ->> ''proof_measure'' in (''dayStreak'', ''comebackRun'') or c.body ->> ''proof_measure'' like ''streak:%'') then ''run'' else ''total'' end;' || chr(10)
       || '      if v_shape <> ''total'' then' || chr(10)
       || '        if v_test in (''best_run'', ''month_held'') then v_now := v_have; v_best := null;' || chr(10)

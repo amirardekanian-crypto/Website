@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=158"></script>
+<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=159"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -21178,12 +21178,13 @@ var CAB_LEFT_MARK = { century: ['session', 'sessions'], held_weeks: ['week in a 
 function cabLeft(c) {
   if (!c || c.won || !c.counted || !(c.need > 1)) return '';
   const sh = cabShape(c);
-  if (sh === '' || sh === 'run' || sh === 'month') {   // current against best: the figure still going, or nothing said
+  if (sh === '' || sh === 'run' || sh === 'month' || sh === 'cycle') {   // current against best: the figure still going, or nothing said
     const cur = cabNow(c);
     if (cur == null || !(cur > 0)) return '';
     const lf = Math.max(0, Math.ceil(c.need - cur)), un = cabUnitOf(c), n = lf.toLocaleString('en-US');
     if (!lf) return '';
-    if (sh === 'run') return cabToday(c) ? cabTodayLine(c) : n + ' more ' + (un === 'weeks' ? (lf === 1 ? 'week' : 'weeks') : (lf === 1 ? 'day' : 'days')) + ' in a row';
+    if (sh === 'run') return cabToday(c) ? cabTodayLine(c) : n + ' more ' + (un === 'weeks' ? (lf === 1 ? 'week' : 'weeks') : un === 'cycles' ? (lf === 1 ? 'cycle' : 'cycles') : (lf === 1 ? 'day' : 'days')) + ' in a row';
+    if (sh === 'cycle') return n + ' to go this cycle';
     return un === 'steps' ? n + ' more steps this month' : un === 'days' ? n + ' more ' + (lf === 1 ? 'day' : 'days') + ' this month' : n + ' to go this month';
   }
   const left = Math.max(0, Math.ceil(c.need - c.have));
@@ -21230,14 +21231,15 @@ function cabReach(items) {
 // ── Within reach, current against best (2026-12-17). The server's `have` on a run or a month is its BEST ever (career_measures() keeps both: `have` the
 // best, `now` the one still going), so before stage170 a streak broken last week still read "6 of 7". Now: shape (run · month · total), now, best and now_d
 // (the day the run was last counted) come from get_achievements(); with no `now` a run or a month is UNKNOWN, never its best dressed as the present.
-var CAB_RUN_T = ['best_run', 'weeks_running', 'days_running'], CAB_MONTH_T = ['month_sum', 'month_days', 'month_count', 'month_all', 'month_held'];
+var CAB_RUN_T = ['best_run', 'weeks_running', 'days_running', 'weeks_checked_in', 'cycles_running'], CAB_MONTH_T = ['month_sum', 'month_days', 'month_count', 'month_held'], CAB_CYCLE_T = ['kinds_in_cycle'];
 function cabShape(c) {
   if (!c) return 'total';
   if (c.kind === 'mark') return c.markId === 'held_weeks' ? 'run' : 'total';
   const it = c.it || {}, sh = String(it.shape || ''), t = String(it.test || '');
-  if (sh === 'run' || sh === 'month' || sh === 'total') return sh;
+  if (sh === 'run' || sh === 'month' || sh === 'cycle' || sh === 'total') return sh;
   if (CAB_RUN_T.indexOf(t) >= 0) return 'run';
   if (CAB_MONTH_T.indexOf(t) >= 0) return 'month';
+  if (CAB_CYCLE_T.indexOf(t) >= 0) return 'cycle';
   return t === 'proof' ? '' : 'total';   // a Proof goal may be a streak or a total: only the server says which
 }
 // What it stands at now: a total's count, a run's or a month's current figure; null when the server has not said (never the best).
@@ -21257,16 +21259,16 @@ function cabBest(c) {
 // The word the count is in: days, weeks or steps; '' when the cabinet has no word for it.
 function cabUnitOf(c) {
   const sh = cabShape(c), it = c.it || {}, t = String(it.test || '');
-  if (sh === 'run') return c.kind === 'mark' || t === 'weeks_running' || t === 'best_run' ? 'weeks' : 'days';
+  if (sh === 'run') return t === 'cycles_running' ? 'cycles' : c.kind === 'mark' || t === 'weeks_running' || t === 'best_run' || t === 'weeks_checked_in' ? 'weeks' : 'days';
   if (sh === 'month') return String(c.id).indexOf('steps_month_') === 0 ? 'steps' : t === 'month_days' ? 'days' : t === 'month_held' ? 'weeks' : '';
   return '';
 }
-function cabTodayYmd() { try { return ymdLocal(new Date()); } catch (e) { return ''; } }
+function cabYesterdayYmd() { try { return ymdLocal(new Date(Date.now() - 864e5)); } catch (e) { return ''; } }
 // A day streak one day short, with today still open: finishing today wins it. Needs the day the run was last counted (now_d): without it nothing is claimed.
 function cabToday(c) {
   if (cabShape(c) !== 'run' || cabUnitOf(c) !== 'days' || c.won) return false;
   const cur = cabNow(c), nd = String((c.it && c.it.now_d) || '').slice(0, 10);
-  return cur != null && c.need > 1 && cur === c.need - 1 && !!nd && nd < cabTodayYmd();
+  return cur != null && c.need > 1 && cur === c.need - 1 && !!nd && nd === cabYesterdayYmd();   // the run was counted YESTERDAY, so today is still the one that finishes it
 }
 var CAB_HABIT_WORD = { steps: 'Steps', sleep: 'Sleep', water: 'Water' };
 function cabTodayLine(c) {
@@ -21282,17 +21284,31 @@ function cabDetail(c) {
   if (sh === 'total' && c.info && c.info.fam === 'sessions') return 'Your total carries over between training cycles.';
   return '';
 }
-// The calendar month's name for this card: the Gregorian one, in the app's language (the date engine would turn "December" into a Shamsi month, which is not this month).
-var CAB_MON_FA = ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'];
-function cabMonthAt(off) {
-  try {
-    const d = new Date(), m = new Date(d.getFullYear(), d.getMonth() + (off || 0), 1);
-    return window.AAI18N && AAI18N.fa ? CAB_MON_FA[m.getMonth()] : m.toLocaleString('en-US', { month: 'long' });
-  } catch (e) { return ''; }
+// The sheet's strip for a run, a month or a cycle. Three different states, never mixed up: UNKNOWN (the server sent no `now`: no strip at all), BROKEN (a run that was going and
+// is at 0 now: "Start again today", its best apart) and ZERO (a month or a cycle that has only just begun: its own 0 of N). A run that never started has nothing to say.
+function cabStripHTML(c, sh, cur, pg, lw) {
+  if (cur == null) return '';
+  const best = cabBest(c), un = cabUnitOf(c), num = x => cabNum(x);
+  const uw = un === 'steps' ? ' steps' : un === 'days' ? ' days' : un === 'weeks' ? ' weeks' : un === 'cycles' ? ' cycles' : '';
+  const text = pg ? pg.text : num(0) + ' of ' + num(c.need) + uw;
+  let h = '';
+  if (sh === 'month') h += `<p class="cab-meta tr-scope">${esc(cabMonthName() + ' · ' + text)}</p>`;
+  else if (sh === 'cycle') h += `<p class="cab-meta tr-scope">${esc('This cycle · ' + text)}</p>`;
+  if (cur > 0) {
+    const days = sh === 'run' && un === 'days' && c.need <= 10 ? `<div class="tr-days" aria-hidden="true">${Array.from({ length: c.need }, (_, i) => `<i${i < cur ? ' class="on"' : ''}></i>`).join('')}</div>` : '';
+    h += (lw ? `<b class="tr-left">${esc(lw)}</b>` : '') + (days || (pg ? `<div class="cab-bar" aria-hidden="true"><i style="width:${pg.pct}%"></i></div>` : ''));
+  } else if (sh === 'run' && best != null && best > 0) h += '<b class="tr-left">Start again today</b>';
+  const bt = best != null && best > 0 ? (sh === 'month' ? 'Best month · ' + num(best) + uw : sh === 'cycle' ? 'Best cycle · ' + num(best) : 'Best · ' + num(best) + uw) : '';
+  const cnt = sh === 'run' && cur > 0 && pg ? `<p class="cab-meta">${esc(pg.text)}</p>` : '';
+  if (cnt || bt) h += `<div class="tr-row">${cnt}${bt ? `<small class="tr-best">${esc(bt)}</small>` : ''}</div>`;
+  if (sh === 'month') h += `<small class="tr-best">${esc(cabNextMonthDay())}</small>`;
+  return h ? `<div class="tr-strip">${h}</div>` : '';
 }
+// The calendar month's English name (the Gregorian month the target counts in). Farsi: every line that carries it is ONE text node matched by a pattern per month
+// (scripts/i18n/fa/99-within-reach.json), so the date engine never reads it as a Shamsi month.
+function cabMonthAt(off) { try { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + (off || 0), 1).toLocaleString('en-US', { month: 'long' }); } catch (e) { return ''; } }
 function cabMonthName() { return cabMonthAt(0); }
-// "New count begins 1 January", whole, in the app's language (written in Farsi here, as the month is).
-function cabNextMonthDay() { return window.AAI18N && AAI18N.fa ? 'شمارش دوباره از 1 ' + cabMonthAt(1) : 'New count begins 1 ' + cabMonthAt(1); }
+function cabNextMonthDay() { return 'New count begins 1 ' + cabMonthAt(1); }
 var CAB_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 // One emblem at a size, a ghost with its lock when it is not won (o.noLock: the ladder's small ones).
 function cabArt(c, px, o) {
@@ -21469,16 +21485,8 @@ function openEmblem(key) {
     // the Trophy Room (2026-12-15): how far along and what is left, on Power's tint, then what it pays as a tag.
     // Within reach (2026-12-17): a run or a month shows what is going NOW and its best apart; a broken run says "Start again today"; no `now` from the server, no strip.
     const sh = cabShape(c), cur = cabNow(c), pg = cabProg(c), left = cabLeft(c), lw = left && (!pg || left !== pg.text) ? left : '';
-    if (sh === 'run' || sh === 'month') {
-      const best = cabBest(c), un = cabUnitOf(c), bw = un === 'weeks' ? ' weeks' : un === 'steps' ? ' steps' : ' days';
-      if (cur != null) {
-        const days = sh === 'run' && un === 'days' && c.need <= 10 && cur > 0 ? `<div class="tr-days" aria-hidden="true">${Array.from({ length: c.need }, (_, i) => `<i${i < cur ? ' class="on"' : ''}></i>`).join('')}</div>` : '';
-        const head = cur > 0 ? '' : '<b class="tr-left">Start again today</b>';
-        tail += `<div class="tr-strip">${sh === 'month' && pg ? `<p class="cab-meta tr-scope"><span>${esc(cabMonthName())}</span> · <span>${esc(pg.text)}</span></p>` : ''}${head}`
-          + (cur > 0 ? (lw ? `<b class="tr-left">${esc(lw)}</b>` : '') + (days || (pg ? `<div class="cab-bar" aria-hidden="true"><i style="width:${pg.pct}%"></i></div>` : '')) : '')
-          + `<div class="tr-row">${sh === 'run' && pg ? `<p class="cab-meta">${esc(pg.text)}</p>` : ''}${best != null && best > 0 ? `<small class="tr-best">${sh === 'month' ? 'Best month · ' + cabNum(best) + (un === 'steps' ? ' steps' : un === 'days' ? ' days' : '') : 'Best · ' + cabNum(best) + bw}</small>` : ''}</div>`
-          + (sh === 'month' ? `<small class="tr-best">${esc(cabNextMonthDay())}</small>` : '') + `</div>`;
-      }
+    if (sh === 'run' || sh === 'month' || sh === 'cycle') {
+      tail += cabStripHTML(c, sh, cur, pg, lw);
     } else if (pg || lw) {
       tail += `<div class="tr-strip">${pg ? `<div class="cab-bar" aria-hidden="true"><i style="width:${pg.pct}%"></i></div>` : ''}`
         + `<div class="tr-row">${pg ? `<p class="cab-meta">${esc(sh === 'total' && / sessions$/.test(pg.text) ? 'All time · ' + pg.text : pg.text)}</p>` : ''}${lw ? `<b class="tr-left">${esc(lw)}</b>` : ''}</div></div>`;
