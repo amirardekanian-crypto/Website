@@ -13,6 +13,9 @@
 --   {
 --     "v": 1,
 --     "g": 10000,                      the global target (what a scored day is compared with)
+--     "gfrom": "2026-10-26" | null,    the first day the GLOBAL goal is VERIFIED as this number: the start of the earliest rulebook version after the last one
+--                                      that had a different Steps target (career_rules). The app counts goal days only from here and never assumes an earlier
+--                                      goal; null (no rulebook rows) means no goal day is counted at all
 --     "from": "2026-12-17",            movement_from(): from this day Steps is outside steps + capped credit; before it, the older rule
 --     "coach": "2026-10-06" | null,    the first programme session Amir coached (session_finished / session_finished_early facts): the start of coaching
 --     "weeks": [["2026-11-02","2026-11-08"], ...],   every FINISHED full training week of every cycle on the roadmap (career_weeks(), the weeks_held weeks)
@@ -41,7 +44,7 @@ security definer
 set search_path to 'public'
 as $function$
 declare
-  v_raw jsonb; v_sc jsonb; v_days jsonb; v_weeks jsonb; v_coach date;
+  v_raw jsonb; v_sc jsonb; v_days jsonb; v_weeks jsonb; v_coach date; v_gfrom date;
 begin
   if p_athlete_id is null or (not public.is_coach() and p_athlete_id is distinct from public.current_athlete_id()) then
     raise exception 'not your athlete record';
@@ -65,10 +68,14 @@ begin
     from (select distinct cw.wfrom, cw.wto from public.career_weeks(p_athlete_id) cw
            where cw.wto - cw.wfrom = 6 and cw.wto < current_date) w;
 
+  select min(coalesce(r.starts_on, r.loaded_at::date)) into v_gfrom from public.career_rules r
+   where r.version > coalesce((select max(x.version) from public.career_rules x
+                                where public.career_num(x.rules #> '{habits,targets,steps}') is distinct from public.steps_global_target()), 0);
+
   select min(cf.day) into v_coach from public.career_facts cf
    where cf.athlete_id = p_athlete_id and cf.void_at is null and cf.kind in ('session_finished', 'session_finished_early');
 
-  return jsonb_build_object('v', 1, 'g', public.steps_global_target(), 'from', public.movement_from(), 'coach', v_coach,
+  return jsonb_build_object('v', 1, 'g', public.steps_global_target(), 'gfrom', v_gfrom, 'from', public.movement_from(), 'coach', v_coach,
                             'weeks', v_weeks, 'days', v_days);
 end
 $function$;

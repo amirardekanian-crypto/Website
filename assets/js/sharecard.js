@@ -142,14 +142,23 @@
     nextMark: s => `Next mark · ${s}`,
     // A Steps record (2026-12-17): the number, what it is, one calm line. `n` arrives already written in the card's language. Farsi: for Codex's review.
     stepsEye: 'A new record',
-    stepsWords: { day: 'steps in one day', roll7: 'steps a day, 7 days running', week: 'steps a day, best training week', month: 'steps a day, best month', streak: 'days in a row on your steps goal', goalmonth: 'goal days in one month' },
+    stepsWords: { day: 'steps in one day', roll7: 'steps a day on average, 7 days in a row', week: 'steps a day on average, best training week', month: 'steps a day on average, best month', streak: 'days in a row at your steps goal', goalmonth: 'days at your steps goal in one month' },
     stepsLine: {
       day: n => [[`${n} steps in one day.`, 1], [' Your best yet.']],
-      roll7: n => [[`${n} steps a day for 7 days.`, 1], [' Steady, and your best.']],
-      week: n => [[`${n} steps a day.`, 1], [' Your best training week.']],
-      month: n => [[`${n} steps a day.`, 1], [' Your best month.']],
-      streak: n => [[`${n} days in a row.`, 1], [' You kept showing up.']],
-      goalmonth: n => [[`${n} goal days in a month.`, 1], [' Your best month for it.']],
+      roll7: n => [[`${n} steps a day, on average.`, 1], [' Over your best 7 days in a row.']],
+      week: n => [[`${n} steps a day, on average.`, 1], [' Your best training week.']],
+      month: n => [[`${n} steps a day, on average.`, 1], [' Your best month.']],
+      streak: n => [[`${n} days in a row.`, 1], [' At your steps goal every day.']],
+      goalmonth: n => [[`${n} days at your goal.`, 1], [' In one month, your best.']],
+    },
+    // Each caption is its own sentence: an average says it is an average, a total says what it totals.
+    capSteps: {
+      day: n => `${n} steps in one day, my best yet.`,
+      roll7: n => `A daily average of ${n} steps over 7 days in a row, my best yet.`,
+      week: n => `A daily average of ${n} steps in my best training week.`,
+      month: n => `A daily average of ${n} steps in my best month.`,
+      streak: n => `${n} days in a row at my steps goal.`,
+      goalmonth: n => `${n} days at my steps goal in one month, my best.`,
     },
     // The month's honour. A card never names another athlete (2026-10-19): the place and the field size, nothing else.
     honourEye: m => `The crew · ${m}`,
@@ -184,7 +193,6 @@
     capAchievement: name => `${name}.`,
     capLevel: n => `Level ${n}.`,
     capMark: (n, words) => `${n} ${words}.`,
-    capSteps: (n, words) => `${n} ${words}.`,
     capHonour: (name, month) => `${name}, ${month}.`,
     capOpen: (title, result, place) => `${title}: ${result}${place ? ', ' + place : ''}.`,
     capPlayer: level => `Level ${level} with Amir.`,
@@ -267,14 +275,22 @@
     markUnit: { weeks_held: 'هفته', sessions_with_amir: 'جلسه', personal_bests: 'رکورد', comebacks: 'برگشت' },
     nextMark: s => `نشانهٔ بعدی · ${s}`,
     stepsEye: 'یه رکورد تازه',
-    stepsWords: { day: 'قدم توی یه روز', roll7: 'قدم در روز، ۷ روز پشت هم', week: 'قدم در روز، بهترین هفتهٔ تمرینی', month: 'قدم در روز، بهترین ماه', streak: 'روز پشت هم روی هدف قدم‌ها', goalmonth: 'روز رسیدن به هدف توی یه ماه' },
+    stepsWords: { day: 'قدم توی یه روز', roll7: 'میانگین قدم در روز، ۷ روز پشت‌سرهم', week: 'میانگین قدم در روز، بهترین هفتهٔ تمرینی', month: 'میانگین قدم در روز، بهترین ماه', streak: 'روز پشت‌سرهم روی هدف قدم‌ها', goalmonth: 'روز روی هدف قدم‌ها توی یه ماه' },
     stepsLine: {
       day: n => [[`${n} قدم توی یه روز.`, 1], [' بهترین روزت تا حالا.']],
-      roll7: n => [[`${n} قدم در روز، ۷ روز پشت هم.`, 1], [' پیوسته و بهترینت.']],
-      week: n => [[`${n} قدم در روز.`, 1], [' بهترین هفتهٔ تمرینیت.']],
-      month: n => [[`${n} قدم در روز.`, 1], [' بهترین ماهت.']],
-      streak: n => [[`${n} روز پشت هم.`, 1], [' هر روز اومدی.']],
-      goalmonth: n => [[`${n} روز رسیدن به هدف توی یه ماه.`, 1], [' بهترین ماهت برای این.']],
+      roll7: n => [[`میانگین ${n} قدم در روز.`, 1], [' بهترین ۷ روز پشت‌سرهمت.']],
+      week: n => [[`میانگین ${n} قدم در روز.`, 1], [' بهترین هفتهٔ تمرینیت.']],
+      month: n => [[`میانگین ${n} قدم در روز.`, 1], [' بهترین ماهت.']],
+      streak: n => [[`${n} روز پشت‌سرهم.`, 1], [' هر روز به هدف قدم‌هات رسیدی.']],
+      goalmonth: n => [[`${n} روز به هدفت رسیدی.`, 1], [' توی یه ماه، بهترین ماهت.']],
+    },
+    capSteps: {
+      day: n => `${n} قدم توی یه روز؛ بهترین روزم تا حالا!`,
+      roll7: n => `میانگین ${n} قدم در روز، ۷ روز پشت‌سرهم. بهترین ۷ روزم تا حالا!`,
+      week: n => `میانگین ${n} قدم در روز توی بهترین هفتهٔ تمرینیم.`,
+      month: n => `میانگین ${n} قدم در روز توی بهترین ماهم.`,
+      streak: n => `${n} روز پشت‌سرهم به هدف قدم‌هام رسیدم.`,
+      goalmonth: n => `توی یه ماه ${n} روز به هدف قدم‌هام رسیدم؛ بهترین ماهم!`,
     },
     honourEye: m => `جمع ما · ${m}`,
     honourName: { sessions: 'بیشترین جلسه', improved: 'بیشترین پیشرفت', full_month: 'ماه کامل', pick: 'انتخابِ امیر' },
@@ -304,7 +320,6 @@
     capAchievement: name => `${name}.`,
     capLevel: n => `سطح ${n}.`,
     capMark: (n, words) => `${n} ${words}.`,
-    capSteps: (n, words) => `${n} ${words}.`,
     capHonour: (name, month) => `${name}، ${month}.`,
     capOpen: (title, result, place) => `${title}: ${result}${place ? '، ' + place : ''}.`,
     capPlayer: level => `سطح ${level} با امیر.`,
@@ -1626,7 +1641,7 @@
     else if (d.kind === 'achievement') s = t.capAchievement(lang === 'fa' && d.nameFa ? d.nameFa : d.name);
     else if (d.kind === 'level') s = t.capLevel(n(d.level, lang));
     else if (d.kind === 'mark') s = t.capMark(n(d.n, lang), t.markWords[d.key] || '');
-    else if (d.kind === 'steps') s = t.capSteps(n(d.n, lang), t.stepsWords[d.what] || '');
+    else if (d.kind === 'steps') s = (t.capSteps[d.what] || t.capSteps.day)(n(d.n, lang));
     else if (d.kind === 'honour') s = t.capHonour(t.honourName[d.honour] || '', monthOf(d, lang));
     else if (d.kind === 'open') s = t.capOpen(bidi(d.title, lang), n(d.value, lang) + (d.unit ? ' ' + d.unit : ''),
       d.place > 0 && d.field > 0 ? t.placeOf(t.ord(n(d.place, lang)), n(d.field, lang)) : '');

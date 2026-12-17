@@ -28,7 +28,7 @@ const histFor = (log, coachAgo) => {
   const days = Object.keys(log).sort().map(d => [d, log[d].steps, log[d].steps, 10000]);
   const weeks = [];
   for (let s = coachAgo; s >= 8; s -= 7) if (s - 6 >= 1) weeks.push([at(-s), at(-s + 6)]);
-  return { v: 1, g: 10000, from: at(1), coach: at(-coachAgo), weeks, days };
+  return { v: 1, g: 10000, gfrom: at(-200), from: at(1), coach: at(-coachAgo), weeks, days };
 };
 const shortLog = () => ({ [at(-5)]: { steps: 9000 }, [at(-4)]: { steps: 11000 }, [at(-3)]: { steps: 8000 }, [at(-2)]: { steps: 10200 }, [at(-1)]: { steps: 7600 } });
 
@@ -65,58 +65,38 @@ const noSideways = p => p.evaluate(() => { const m = document.querySelector('#hi
       const { ctx, p } = await open(browser, { log, hist });
       await openSteps(p);
       const t = await sheetText(p);
-      yes('the comparison card is on the Steps sheet, under the existing steps card, and today is not yet a number (–)', /Today so far –/.test(t) && /Yesterday/.test(t), t.slice(0, 400));
-      yes('the 28-day average, with its change on the 28 days before', /Daily average · last 28 full days/.test(t) && /on the 28 days before/.test(t), t);
-      yes('the best day is 21,000, with its date', /Best day \d{1,2} [A-Z][a-z]{2} \d{4} 21,000 steps/.test(t), t);
-      yes('the sheet tells the truth about what is in the numbers', /A day with no number is never a zero/.test(t) && /Exercise credit is not in these numbers/.test(t));
-      ok('the existing 7-day chart is still there', await q(p, '#hb-sheet .hbs-week .hbc'), 1);
+      ok('the main sheet carries no comparison card (Codex, 2026-12-17)', [await q(p, '#hb-sheet .sr-card'), /Today so far|Yesterday|28 full days|This week so far/.test(t)], [0, false]);
+      ok('the original sheet is whole: the logging well, the 7-day chart, the run, the shortcuts, plus the door to the records', [await q(p, '#hb-sheet .hbs-well'), await q(p, '#hb-sheet .hbs-week .hbc'), await q(p, '#hb-sheet .hbs-run'), await q(p, '#hb-sheet .hbs-all2'), await q(p, '#hb-sheet .sr-door')], [1, 1, 1, 1, 1]);
+      yes('the door says Records and progress', /Records and progress/.test(t), t);
       ok('no message before the goal is reached', await q(p, '#hb-sheet .sr-msg'), 0);
 
-      // reaching the goal: ONE message, the usual
+      // reaching the goal: ONE quiet line, the usual
       await p.evaluate(() => habSetVal('steps', 12000));
       await settle(p);
       const m1 = await p.evaluate(() => [...document.querySelectorAll('#hb-sheet .sr-msg')].map(e => e.innerText.replace(/\s+/g, ' ').trim()));
-      ok('one message at a time', m1.length, 1);
-      yes('12,000 against a usual of about 10,000: the average, never the record', /Above your usual/.test(m1[0] || '') && /28-day average/.test(m1[0] || ''), m1[0]);
-      ok('nothing popped: not a record', await q(p, '.hb-runpop'), 0);
-
+      ok('at most one line', m1.length, 1);
+      yes('12,000 against a usual of about 10,000: the average, never the record', /more than your 28-day average of 9,867 a day/.test(m1[0] || ''), m1[0]);
+      ok('the line is quiet: plain text, no box, no heading', await p.evaluate(() => { const e = document.querySelector('#hb-sheet .sr-msg'); return e.children.length + '|' + getComputedStyle(e).backgroundColor; }), '0|rgba(0, 0, 0, 0)');
       // 20,500: close to the best day (21,000)
       await p.evaluate(() => habSetVal('steps', 20500));
       await settle(p);
       const m2 = await p.evaluate(() => document.querySelector('#hb-sheet .sr-msg') && document.querySelector('#hb-sheet .sr-msg').innerText.replace(/\s+/g, ' ').trim());
-      yes('20,500: close to the best day, said without pressure', /Close to your best day/.test(m2 || '') && /Today is 500 short/.test(m2 || ''), m2);
+      yes('20,500: close to the best day, said without pressure', /Your best day is 21,000 steps\. Today is 500 short\./.test(m2 || ''), m2);
 
-      // a NEW best day: the message, one pop, no XP row
+      // a NEW best day: the line says so; nothing pops, nothing is marked, nothing is paid
       await p.evaluate(() => habSetVal('steps', 22000));
-      await H.until(p, () => !!document.querySelector('.hb-runpop'), 2500);
-      const m3 = await p.evaluate(() => document.querySelector('#hb-sheet .sr-msg') && document.querySelector('#hb-sheet .sr-msg').innerText.replace(/\s+/g, ' ').trim());
-      yes('22,000: a new best day, with the last best beside it', /New best day/.test(m3 || '') && /Your last best was 21,000/.test(m3 || ''), m3);
-      ok('one celebration', await q(p, '.hb-runpop'), 1);
-      const pop = await p.evaluate(() => document.querySelector('.hb-runpop') && document.querySelector('.hb-runpop').innerText.trim());
-      ok('it says so, plainly', pop, 'New best day!');
-      await p.evaluate(() => { document.querySelectorAll('.hb-runpop').forEach(e => e.remove()); });
-      // higher the same day, then a correction down and up: no second moment
-      await p.evaluate(() => habSetVal('steps', 23000));
       await settle(p);
-      ok('a higher number the same day: no second celebration', await q(p, '.hb-runpop'), 0);
+      const m3 = await p.evaluate(() => document.querySelector('#hb-sheet .sr-msg') && document.querySelector('#hb-sheet .sr-msg').innerText.replace(/\s+/g, ' ').trim());
+      yes('22,000: a new best day, with the last best beside it', m3 === 'New best day: 22,000 steps. Your last best was 21,000.', m3);
+      await p.evaluate(() => habSetVal('steps', 23000));
       await p.evaluate(() => habSetVal('steps', 15000));
       await p.evaluate(() => habSetVal('steps', 22500));
       await settle(p);
-      ok('a correction down and up again: nothing again', await q(p, '.hb-runpop'), 0);
+      ok('no record popup, however often it is passed', await q(p, '.hb-runpop'), 0);
       const seen = await p.evaluate(() => JSON.parse(localStorage.getItem(ATHLETE_ID + '_hl_seen') || '{}'));
-      yes('the marks are kept in the synced hl_seen (an init mark and the day)', Object.keys(seen).includes('steps:init') && Object.keys(seen).some(k => /^steps:day\|/.test(k)), Object.keys(seen).join(','));
+      ok('nothing is remembered about a record (no marks)', Object.keys(seen).filter(k => /^steps:/.test(k)), []);
       ok('no XP and no award row was made by a record', await p.evaluate(() => ({ k: Object.keys(localStorage).filter(k => /earn_d|rw_seen/.test(k)).length })), { k: 0 });
       ok('no console error', p.errs.length, 0);
-      await ctx.close();
-    }
-
-    // ── 2. the first run takes the records as they are: nothing is celebrated for what was already true ────────────────────────
-    {
-      const log = longLog(); log[TODAY] = { steps: 25000 };   // today is already the best day when the athlete first logs after the update
-      const { ctx, p } = await open(browser, { log, hist: histFor(longLog(), 119) });
-      await p.evaluate(() => habSetVal('steps', 25500));
-      await settle(p);
-      ok('nothing is celebrated for a record that was already true (no retroactive moment)', await q(p, '.hb-runpop'), 0);
       await ctx.close();
     }
 
@@ -125,15 +105,18 @@ const noSideways = p => p.evaluate(() => { const m = document.querySelector('#hi
       const log = longLog(), hist = histFor(log, 119);
       const { ctx, p } = await open(browser, { log, hist });
       await openSteps(p);
-      await p.evaluate(() => document.querySelector('#hb-sheet .hbs-all2').click());
+      await p.evaluate(() => document.querySelector('#hb-sheet .sr-door').click());
       await H.until(p, () => !!document.querySelector('.sr-sheet'), 3000);
       await settle(p);
       const t = await sheetText(p);
       yes('coverage: where the records start and how many days hold a number, and that a missing day is not a zero', /Steps recorded since/.test(t) && /Days with steps/.test(t) && /never counted as a zero/.test(t), t.slice(0, 300));
-      for (const k of ['Best day', 'Best 7 days in a row', 'Best training week', 'Best month', 'Longest streak', 'Most goal days in a month', 'Goal days in all', 'Steps recorded in all']) yes('the record is there: ' + k, t.includes(k));
+      yes('the comparisons are in the records, not on the main sheet', /Compared with before/.test(t) && /Today so far/.test(t) && /Daily average · last 28 full days/.test(t) && /on the 28 days before|About the same/.test(t), t.slice(0, 900));
+      for (const k of ['Best day', 'Best daily average over 7 days in a row', 'Best daily average in a training week', 'Best daily average in a month', 'Longest run of days you reached your goal', 'Most days you reached your goal in a month', 'Days you reached your goal', 'Total steps recorded']) yes('the record is there: ' + k, t.includes(k));
+      yes('a weekly record says all 7 days are recorded, and a month says how many', /7 of 7 days recorded/.test(t) && /\d+ of \d+ days recorded/.test(t));
+      yes('goal days say where they are counted from', /Counted from \d{1,2} [A-Z][a-z]{2} \d{4}/.test(t), t);
       yes('the best day is 21,000 and it has a date', /Best day \d{1,2} [A-Z][a-z]{2} \d{4} 21,000 steps/.test(t), t.slice(300, 600));
       yes('no NaN, undefined or null on the sheet', !/NaN|undefined|null/.test(t), t);
-      yes('progress since starting coaching shows both periods, the dates and the days recorded', /Since you started coaching/.test(t) && /First 28 days of coaching/.test(t) && /Latest 28 full days/.test(t) && /of 28 days recorded/.test(t), t);
+      yes('progress since the first recorded session shows both periods, the dates and the days recorded', /Since your first recorded session/.test(t) && /First 28 days from that session/.test(t) && /Latest 28 full days/.test(t) && /of 28 days recorded/.test(t), t);
       yes('the trends are there, one period at a time', /Trends/.test(t) && await q(p, '.sr-seg button') === 3);
       await p.evaluate(() => srTrendPick('m3'));
       yes('three months: three blocks', await q(p, '.sr-sheet .mvs-wk') === 3);
@@ -145,7 +128,11 @@ const noSideways = p => p.evaluate(() => { const m = document.querySelector('#hi
       ok('Share opens the Highlight Reel, titled for a record', await p.evaluate(() => document.getElementById('hl-title') && document.getElementById('hl-title').textContent), 'Share your record');
       await H.until(p, () => !!window.ShareCard, 6000);
       const cap = await p.evaluate(() => window.ShareCard.caption({ kind: 'steps', what: 'day', n: 22000, date: '2026-12-01' }, { lang: 'en' }));
-      yes('the caption says the number and what it is', /22,000 steps in one day\./.test(cap) || /22000 steps in one day\./.test(cap), cap);
+      yes('the caption says the number and what it is', /22,000 steps in one day, my best yet\./.test(cap) || /22000 steps in one day, my best yet\./.test(cap), cap);
+      const caps = await p.evaluate(() => ['roll7', 'week', 'month', 'streak', 'goalmonth'].map(w => window.ShareCard.caption({ kind: 'steps', what: w, n: 11500 }, { lang: 'en' })));
+      yes('an average is called an average, a count says what it counts', /daily average of 11,?500 steps over 7 days/.test(caps[0]) && /daily average of 11,?500 steps in my best training week/.test(caps[1]) && /daily average of 11,?500 steps in my best month/.test(caps[2]) && /11,?500 days in a row at my steps goal/.test(caps[3]) && /11,?500 days at my steps goal in one month/.test(caps[4]), caps.join(' | '));
+      const fa = await p.evaluate(() => ['day', 'roll7', 'week', 'month', 'streak', 'goalmonth'].map(w => window.ShareCard.caption({ kind: 'steps', what: w, n: 11500 }, { lang: 'fa' })));
+      yes('the Farsi captions are written as a person would say them', /بهترین روزم تا حالا/.test(fa[0]) && /میانگین/.test(fa[1]) && /هفتهٔ تمرینیم/.test(fa[2]) && /بهترین ماهم/.test(fa[3]) && /به هدف قدم‌هام رسیدم/.test(fa[4]) && /به هدف قدم‌هام رسیدم/.test(fa[5]), fa.join(' | '));
       ok('and the card can be drawn', await p.evaluate(() => window.ShareCard.can({ kind: 'steps', what: 'day', n: 22000, date: '2026-12-01' })), true);
       ok('but not from nothing', await p.evaluate(() => window.ShareCard.can({ kind: 'steps', what: 'nope', n: 5 })), false);
       ok('no console error', p.errs.length, 0);
@@ -163,8 +150,29 @@ const noSideways = p => p.evaluate(() => { const m = document.querySelector('#hi
       await p.evaluate(() => habSetVal('steps', 12000));
       await openSteps(p);
       const m = await p.evaluate(() => document.querySelector('#hb-sheet .sr-msg') && document.querySelector('#hb-sheet .sr-msg').innerText.replace(/\s+/g, ' ').trim());
-      yes('with five days: no "record" and no "usual" said (a baseline, not a record); at most a streak line', !m || /Your streak/.test(m), m);
+      yes('with five days: no "record" and no "usual" said (a baseline, not a record); at most a streak line', !m || /in a row/.test(m), m);
       await ctx.close();
+    }
+
+    // ── 4b. nothing is dropped for being high; an unverified goal counts no goal day; a week record needs all 7 days ──────────
+    {
+      const log = longLog(); log[at(-60)] = { steps: 45000 };
+      const hist = histFor(log, 119); hist.gfrom = null;
+      const { ctx, p } = await open(browser, { log, hist });
+      await openRecords(p);
+      const t = await sheetText(p);
+      yes('a 45,000 day is kept as the best day and flagged to check, not dropped', /Best day \d{1,2} [A-Z][a-z]{2} \d{4} This is above the 30,000 steps one day can hold now\. Worth checking\./.test(t) && /45,000 steps/.test(t), t.slice(200, 900));
+      yes('no goal day is counted when the goal is not verified for any day, and it says so', /Records for days you reached your goal Not available yet: your goal cannot be checked/.test(t) && !/Days you reached your goal \d/.test(t), t);
+      await ctx.close();
+      const sixLog = longLog(); for (let i = 0; i < 7; i++) sixLog[at(-70 + i)] = { steps: 15000 };
+      delete sixLog[at(-67)];
+      const h6 = histFor(sixLog, 119);
+      const six = await open(browser, { log: sixLog, hist: h6 });
+      await openRecords(six.p);
+      const t6 = await sheetText(six.p);
+      const bw = (t6.match(/Best daily average in a training week[^A-Z]*?(\d{1,2},\d{3})/) || [])[1];
+      yes('a week with one day missing is not the best week (7 of 7 only), even at 15,000 a day', bw !== '15,000', bw);
+      await six.ctx.close();
     }
 
     // ── 5. a server without stage172: the volume records stand, goal-day records are left out (never 0) ───────────────────────
@@ -173,10 +181,10 @@ const noSideways = p => p.evaluate(() => { const m = document.querySelector('#hi
       const { ctx, p } = await open(browser, { log, hist: undefined });
       await openRecords(p);
       const t = await sheetText(p);
-      yes('best day and best month still work from the typed steps', /Best day \d{1,2} [A-Z][a-z]{2} \d{4} 21,000 steps/.test(t) && /Best month November|Best month [A-Z][a-z]+ \d{4}/.test(t), t.slice(0, 500));
-      yes('goal-day records are not available, and say so', /Goal-day records Not available yet/.test(t) && !/Longest streak/.test(t), t.slice(300, 800));
-      yes('the training week is not available, and says so', /Best training week Not available yet/.test(t), t);
-      yes('progress since starting coaching names an earliest reliable baseline, never the coaching start', /Your first 28 days with steps/.test(t) && /could not read the day you started coaching/.test(t), t);
+      yes('best day and best month still work from the typed steps', /Best day \d{1,2} [A-Z][a-z]{2} \d{4} 21,000 steps/.test(t) && /Best daily average in a month [A-Z][a-z]+ \d{4}/.test(t), t.slice(0, 500));
+      yes('goal-day records are not available, and say so', /Records for days you reached your goal Not available yet/.test(t) && !/Longest run of days/.test(t), t.slice(300, 800));
+      yes('the training week is not available, and says so', /Best daily average in a training week Not available yet/.test(t), t);
+      yes('progress since starting coaching names an earliest reliable baseline, never the coaching start', /Your first 28 days with steps/.test(t) && /could not read your first recorded session/.test(t), t);
       ok('no console error', p.errs.length, 0);
       await ctx.close();
     }
@@ -190,7 +198,7 @@ const noSideways = p => p.evaluate(() => { const m = document.querySelector('#hi
       await settle(p);
       const t1 = await sheetText(p);
       ok('the page is right to left', await p.evaluate(() => document.documentElement.dir), 'rtl');
-      yes('the Steps sheet speaks Farsi in the new card and the message', /بهترین روز/.test(t1) && /بهترین روز جدید/.test(t1), t1.slice(0, 500));
+      yes('the Steps sheet speaks Farsi in the door and the message', /رکوردها و پیشرفت/.test(t1) && /بهترین روزِ جدیدت|بهترین روز جدیدت/.test(t1), t1.slice(0, 700));
       const left1 = t1.match(/[A-Za-z]{3,}/g);
       yes('no English word left on the Steps sheet', !left1 || left1.every(w => /^(Barlow|ltr|rtl)$/.test(w)), left1 && left1.join(','));
       ok('no sideways scroll at 320 px', await noSideways(p), true);
@@ -198,7 +206,11 @@ const noSideways = p => p.evaluate(() => { const m = document.querySelector('#hi
       await H.until(p, () => !!document.querySelector('.sr-sheet'), 3000);
       await settle(p);
       const t2 = await sheetText(p);
-      yes('the records sheet is Farsi', /رکوردها/.test(t2) && /بهترین هفتهٔ تمرینی/.test(t2) && /از اولِ مربیگری/.test(t2), t2.slice(0, 500));
+      yes('the records sheet is Farsi, in the words Codex chose', /رکوردها/.test(t2) && /بهترین میانگین روزانه در ۷ روز پشت‌سرهم/.test(t2) && /از اولین جلسهٔ ثبت‌شده/.test(t2) && /روزهایی که به هدفت رسیدی/.test(t2) && /تقریباً بدون تغییر/.test(t2), t2.slice(0, 700));
+      await p.evaluate(() => srTrendPick('w4'));
+      await settle(p);
+      const chg = await p.evaluate(() => { const all = document.querySelectorAll('.sr-sheet .sr-chg'), e = all[all.length - 1]; return e ? e.innerHTML : ''; });
+      yes('a change in Farsi: each sign and number is isolated left to right, Persian digits, the percent is ٪, in brackets', /\u2066[+−][۰-۹٬]+\u2069/.test(chg) && /\u2066\([+−][۰-۹٬]+٪\)\u2069/.test(chg), chg);
       const left2 = t2.match(/[A-Za-z]{3,}/g);
       yes('no English word left on the records sheet', !left2 || left2.every(w => /^(Barlow)$/.test(w)), left2 && left2.join(','));
       yes('digits are Persian', !/[0-9]/.test(t2), (t2.match(/[0-9]+/g) || []).join(','));

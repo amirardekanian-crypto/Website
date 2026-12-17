@@ -69,8 +69,14 @@ await q(`insert into public.programs (athlete_id, data) values ('long', $1)`, [J
   cycles: [{ num: 1, startDate: D(70), endDate: D(70 - 34) }, { num: 2, startDate: D(35), endDate: D(1) }],
   workouts: { days: [{ id: 'a' }, { id: 'b' }] }, programHistory: [{ id: 'prog1', days: [1, 2] }] })]);
 
+const h0 = await hist('long');
+ok('with no rulebook rows the goal is verified from no day (null): no goal day may be counted on an assumed goal', h0.gfrom, null);
+// The rulebook history: Steps 8,000 in version 1, 10,000 from version 2 on. The goal is verified only from version 2's day.
+await q(`insert into public.career_rules (version, rules, source, starts_on) values (1, $1, 'test', '2026-10-01'), (2, $2, 'test', '2026-11-01'), (3, $2, 'test', '2026-12-01')`,
+  [JSON.stringify({ habits: { targets: { steps: 8000 } } }), JSON.stringify({ habits: { targets: { steps: 10000 } } })]);
 const h = await hist('long');
-ok('shape: version, global target, switch-over and the keys', [h.v, h.g, h.from, Object.keys(h).sort()], [1, 10000, D(3), ['coach', 'days', 'from', 'g', 'v', 'weeks']]);
+ok('gfrom: the start of the earliest version after the last one with a different Steps target', h.gfrom, '2026-11-01');
+ok('shape: version, global target, verified-goal start, switch-over and the keys', [h.v, h.g, h.from, Object.keys(h).sort()], [1, 10000, D(3), ['coach', 'days', 'from', 'g', 'gfrom', 'v', 'weeks']]);
 ok('recorded is what was typed: a never-typed day has no row', row(h, D(7)), undefined);
 ok('recorded: a typed zero stays 0, never null', [row(h, D(40))[1], row(h, D(40))[2]], [0, 0]);
 ok('a plain day before any personal number is scored as typed (no credit, the global target)', [row(h, D(60))[1], row(h, D(60))[2], row(h, D(60))[3]], [6000 + (60 % 13) * 500, 6000 + (60 % 13) * 500, 10000]);
@@ -94,6 +100,7 @@ ok('weeks: cycle 1\'s weeks are there as well as cycle 2\'s', h.weeks.some(w => 
 // ── a short history, an empty one, a stranger ─────────────────────────────────────────────────────────────────────────────────────────────────────
 await athlete('short', { [D(3)]: { steps: 9000 }, [D(2)]: { steps: 12000 }, [D(1)]: { water: 8 } });   // a day with another habit but no steps: not a steps day
 const s = await hist('short');
+ok('a steady rulebook (every version 10,000) is verified from its first day', (await (async () => { await q(`delete from public.career_rules where version = 1`); return (await hist('short')).gfrom; })()), '2026-11-01');
 ok('short: only the days with a steps number, a day of another habit is not a steps day', s.days.map(r => r[0]), [D(3), D(2)]);
 ok('short: no coach, no weeks, no personal number', [s.coach, s.weeks, s.days[0][3]], [null, [], 10000]);
 await athlete('empty', {});

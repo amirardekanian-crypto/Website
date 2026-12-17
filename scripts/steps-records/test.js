@@ -17,7 +17,7 @@ const log = o => { const r = {}; Object.keys(o).forEach(k => { r[d(+k)] = o[k]; 
 // a log of n days (ago 1..n) with a rule
 const run = (n, f) => { const r = {}; for (let i = 1; i <= n; i++) { const v = f(i); if (v != null) r[d(i)] = v; } return r; };
 const comp = (rec, extra) => A.compute(Object.assign({ today: T, rec, hist: null }, extra || {}));
-const histOf = (days, extra) => Object.assign({ v: 1, g: 10000, from: '2026-12-17', coach: null, weeks: [], days }, extra || {});
+const histOf = (days, extra) => Object.assign({ v: 1, g: 10000, gfrom: '2026-01-01', from: '2026-12-17', coach: null, weeks: [], days }, extra || {});
 
 // ── 1. missing is not zero, zero is a number ──────────────────────────────────────────────────────────────────────────────────────────────────
 {
@@ -58,7 +58,8 @@ const histOf = (days, extra) => Object.assign({ v: 1, g: 10000, from: '2026-12-1
   rec[T] = 15000;
   ok('today ties it: the earlier day stays the record', comp(rec).bestDay.d, d(20));
   const big = comp(Object.assign(run(30, i => 8000), { [d(3)]: 99000, [d(4)]: 61000 }));
-  ok('a number above 60,000 is not counted, and the answer says how many were left out', [big.bestDay.v, big.excluded, big.rec], [8000, 2, 28]);
+  ok('no number is dropped for being high: it is kept and the sheet is told to say "check it" (above what one day can hold today)', [big.bestDay.v, big.highDay, big.rec], [99000, true, 30]);
+  ok('a best day inside the entry limit is not flagged', comp(run(30, () => 29000)).highDay, false);
 }
 // ── 5. edits and deletions: a correction down moves the record down; nothing is remembered but the log ─────────────────────────────────────────
 {
@@ -138,6 +139,10 @@ const histOf = (days, extra) => Object.assign({ v: 1, g: 10000, from: '2026-12-1
   const o = comp({ [d(1)]: 9000 }, { hist: only });
   ok('a credit-only day counts as a goal day but never as recorded steps', [o.goal.total, o.rec], [1, 1]);
   ok('without the server answer the goal days are left out, not zero', comp(rec).goal, null);
+  ok('a server answer with no verified goal day (gfrom null) counts no goal day at all', comp(rec, { hist: histOf(days, { gfrom: null }) }).goal, null);
+  const late = comp(rec, { hist: histOf(days, { gfrom: d(10) }) }).goal;
+  ok('goal days count only from the day the goal is verified: nothing before it is assumed met or missed', [late.from, late.total], [d(10), days.filter(x => x[0] >= d(10) && x[2] >= 10000).length]);
+  ok('the recorded volume still starts at the first typed day', comp(rec, { hist: histOf(days, { gfrom: d(10) }) }).first, d(40));
   ok('the week record needs the server\'s training weeks', comp(rec).bestWeek, null);
 }
 // ── 11. the run: today open is not a break; an unmet yesterday is ──────────────────────────────────────────────────────────────────────────────
@@ -171,6 +176,10 @@ const histOf = (days, extra) => Object.assign({ v: 1, g: 10000, from: '2026-12-1
   ok('the best training week is the finished week with the highest average, the running week is not a candidate', [r.bestWeek.from, r.bestWeek.avg, r.bestWeek.n], [d(30), 14000, 7]);
   delete rec[d(30)]; delete rec[d(29)]; delete rec[d(28)];
   ok('three missing days: four numbers is not enough for a week record', comp(rec, { hist: histOf([], { weeks: wk }) }).bestWeek.avg, 8000);
+  const six = run(60, () => 8000);
+  for (let i = 0; i < 7; i++) six[d(30 - i)] = 14000;
+  delete six[d(27)];
+  ok('a week record needs 7 of 7 days: 6 recorded days is not a record week (partial coverage is for trends only)', comp(six, { hist: histOf([], { weeks: wk }) }).bestWeek.avg, 8000);
 }
 // ── 14. lifetime recorded steps and its coverage ──────────────────────────────────────────────────────────────────────────────────────────────
 {
@@ -231,25 +240,5 @@ const histOf = (days, extra) => Object.assign({ v: 1, g: 10000, from: '2026-12-1
   ok('five days: no record, no average, only a streak milestone', A.motivation({ done: true, value: 20000, goal: 10000, r: five, run: 2 }), { kind: 'milestone', left: 1, next: 3, run: 2 });
   ok('over 30,000: no "distance to your best" nudge', A.motivation({ done: true, value: 31000, goal: 10000, r: comp(Object.assign(run(60, () => 9000), { [d(20)]: 33000 })), run: 0 }).kind === 'near', false);
 }
-// ── 17. the record moment: never retroactive, never twice a day, never from a correction ───────────────────────────────────────────────────────
-{
-  const hist = Object.assign(run(60, () => 9000), { [d(20)]: 17000 });
-  const at = v => comp(Object.assign({}, hist, v == null ? {} : { [T]: v }));
-  const first = A.recordMoment(at(18000), null, T, true);
-  ok('the first time the records are taken as they are: nothing celebrated, even if today is the best', [first.pop, first.init, first.next.day], [false, true, { v: 18000, d: T }]);
-  const seen = { day: { v: 17000, d: d(20) } };
-  const a = A.recordMoment(at(18000), seen, T, true);
-  ok('a real new best celebrates once', [a.pop, a.value, a.prev, a.next.day], [true, 18000, 17000, { v: 18000, d: T }]);
-  const b = A.recordMoment(at(19000), a.next, T, true);
-  ok('a higher number the same day moves the mark and does not celebrate again', [b.pop, b.next.day.v], [false, 19000]);
-  const c = A.recordMoment(at(18500), b.next, T, true);
-  ok('a correction down and up again never repeats it', c.pop, false);
-  ok('the goal not reached: nothing, and the mark does not move', A.recordMoment(at(18000), seen, T, false), { pop: false, next: seen });
-  ok('tomorrow, a higher best celebrates again', A.recordMoment(comp(Object.assign({}, hist, { [d(1)]: 19000, [T]: 20000 })), b.next, T, true).pop, false);
-  const nextDay = A.compute({ today: A.add(T, 1), rec: Object.assign({}, hist, { [T]: 19000, [A.add(T, 1)]: 21000 }), hist: null });
-  ok('a new day, a new best: celebrated', A.recordMoment(nextDay, b.next, A.add(T, 1), true).pop, true);
-  ok('two phones: the higher mark wins the merge', A.mergeSeen({ day: { v: 18000, d: T } }, { day: { v: 17000, d: d(3) } }).day.v, 18000);
-}
-
 console.log(`steps-records engine: ${pass}/${pass + fail}`);
 if (fail) { console.log(fails.join('\n')); process.exit(1); }

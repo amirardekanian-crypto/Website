@@ -12,15 +12,15 @@
  *
  * What counts as a number: a day the athlete typed a steps number for. A day with no number is MISSING, never a 0; a typed 0 is a 0 (as the Steps sheet's 7-day
  * average already treats it). Today is not a completed day: averages, windows and "best before today" read the days before it; the best day, the lifetime total
- * and the goal days include today so far. A number above CEILING (60,000) is not counted and the answer says how many were left out.
+ * and the goal days include today so far. Nothing is dropped for being high: a best day above what the app lets one day hold today (ENTRY_LIMIT, 30,000) is kept and flagged (highDay) so the sheet can say to check it. Goal days count only from hist.gfrom, the day the goal is VERIFIED (never assumed).
  *
  * Every record needs a minimum of recorded days (MIN) so a thin history is never presented as a record, and every answer carries its own coverage: the first day it
  * can speak for and how many days that holds. Ties are not new records: the record keeps the EARLIER day.
  */
 (function (root) {
   'use strict';
-  const CEILING = 60000;
-  const MIN = { d7: 4, d28: 14, w: 4, m30: 15, weekRec: 5, monthShare: 0.7, near: 14, base: 14, pct: 1000, exc: 28 };
+  const ENTRY_LIMIT = 30000;   // what the app lets one day hold today (3 x the 10,000 goal); an older entry can be above it: flagged, never dropped
+  const MIN = { d7: 4, d28: 14, w: 4, m30: 15, weekRec: 7, monthShare: 0.7, near: 14, base: 14, pct: 1000, exc: 28 };
   const MILESTONES = [3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365];   // habRunMilestone() in program.html
 
   const isDay = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -36,15 +36,13 @@
 
   function compute(input) {
     const today = input.today, hist = input.hist && Array.isArray(input.hist.days) ? input.hist : null;
-    const ceil = input.ceiling || CEILING, yesterday = add(today, -1);
+    const yesterday = add(today, -1);
     // ── the typed numbers ─────────────────────────────────────────────────────────────────────────────────
     const rec = {};
-    let excluded = 0;
     Object.keys(input.rec || {}).forEach(d => {
       const v = input.rec[d];
       if (!isDay(d) || d > today || typeof v !== 'number' || !isFinite(v) || v < 0) return;
-      if (v > ceil) { excluded++; return; }
-      rec[d] = v;
+      rec[d] = v;   // every typed number counts: nothing is dropped for being high (a high one is only flagged, see highDay)
     });
     const days = Object.keys(rec).sort();
     const first = days[0] || null;
@@ -59,7 +57,7 @@
       const abs = a.avg - b.avg;
       return { abs, pct: b.avg >= MIN.pct ? abs / b.avg * 100 : null };
     };
-    const out = { today, first, excluded, rec: days.length };
+    const out = { today, first, rec: days.length };
     out.cov = first && first < today ? { from: first, days: diff(first, yesterday) + 1, recorded: days.filter(d => d < today).length } : { from: first, days: 0, recorded: 0 };
     out.todayV = rec[today] != null ? rec[today] : null;
     out.yesterdayV = rec[yesterday] != null ? rec[yesterday] : null;
@@ -78,6 +76,7 @@
       if (d < today && (!bestBefore || v > bestBefore.v)) bestBefore = { v, d };
     });
     out.bestDay = best ? Object.assign({ ties }, best) : null;
+    out.highDay = !!(best && best.v > ENTRY_LIMIT);   // above what one day can hold in the app today: kept, and the sheet says to check it
     out.bestBefore = bestBefore && days.filter(d => d < today).length >= MIN.near ? bestBefore : null;   // a first result is a baseline, not a record
 
     // ── best rolling 7 days: seven completed days in a row, every one with a number ──────────────────────
@@ -101,7 +100,7 @@
     });
     out.bestMonth = bm;
 
-    // ── best training week: a finished full week of a cycle (the server's career_weeks()), five or more days recorded ───
+    // ── best training week: a finished full week of a cycle (the server's career_weeks()), all 7 days recorded ───
     let bw = null;
     if (hist && Array.isArray(hist.weeks)) hist.weeks.forEach(w => {
       if (!w || !isDay(w[0]) || !isDay(w[1]) || w[1] >= today) return;
@@ -112,18 +111,20 @@
     out.hasHist = !!hist;
 
     // ── goal days: each day's own verdict, never from the typed number alone ─────────────────────────────
-    const met = {};
+    // A goal day is only counted from the day the GOAL is verified (hist.gfrom: the server proved the target in force has not changed since that day; the
+    // athlete's own numbers are rows of their own). Before it the goal is not assumed: no verdict, not "met", not "missed".
+    const met = {}, gfrom = hist && isDay(hist.gfrom) ? hist.gfrom : null;
     let known = false;
-    if (hist) {
+    if (hist && gfrom) {
       const g = Number(hist.g) || 10000;
-      hist.days.forEach(r => { if (r && isDay(r[0]) && r[0] <= today && typeof r[2] === 'number') { met[r[0]] = r[2] >= g; known = true; } });
+      hist.days.forEach(r => { if (r && isDay(r[0]) && r[0] >= gfrom && r[0] <= today && typeof r[2] === 'number') { met[r[0]] = r[2] >= g; known = true; } });
       if (typeof input.metNow === 'function') {   // the days the phone can still change are judged by the phone's own engine
         const from = input.liveFrom || add(today, -4);
-        for (let d = from; d <= today; d = add(d, 1)) { const m = input.metNow(d); if (typeof m === 'boolean') { met[d] = m; known = true; } }
+        for (let d = from < gfrom ? gfrom : from; d <= today; d = add(d, 1)) { const m = input.metNow(d); if (typeof m === 'boolean') { met[d] = m; known = true; } }
       }
     }
     if (known) {
-      const ds = Object.keys(met).sort(), start = ds[0];
+      const ds = Object.keys(met).sort(), start = ds[0] < gfrom ? gfrom : ds[0];
       let total = 0, run = 0, bestRun = 0, bestRunEnd = null;
       const perMonth = {};
       for (let d = start; d <= today; d = add(d, 1)) {
@@ -136,7 +137,7 @@
       let bmg = null;
       Object.keys(perMonth).sort().forEach(m => { if (!bmg || perMonth[m] > bmg.n) bmg = { month: m, n: perMonth[m] }; });
       out.goal = {
-        from: start, total, best: bestRun, bestEnd: bestRunEnd, bestFrom: bestRunEnd ? add(bestRunEnd, -(bestRun - 1)) : null, now,
+        from: start, gfrom, total, best: bestRun, bestEnd: bestRunEnd, bestFrom: bestRunEnd ? add(bestRunEnd, -(bestRun - 1)) : null, now,
         monthBest: bmg, monthNow: perMonth[curMonth] || 0, firstDay: ds.find(x => met[x]) || null
       };
     } else out.goal = null;
@@ -159,7 +160,7 @@
       if (k < 2 || k > 366) return null;
       const a = win(from, yesterday), b = win(prevFrom, add(prevFrom, k - 1));
       const need = Math.ceil(k / 2);
-      return { k, from, now: a, prev: b, ok: a.n >= need && b.n >= need && a.n >= 2 && b.n >= 2, delta: a.n >= need && b.n >= need ? delta(a, b) : null };
+      return { k, from, now: a, prev: b, full: a.n === k, ok: a.n >= need && b.n >= need && a.n >= 2 && b.n >= 2, delta: a.n >= need && b.n >= need ? delta(a, b) : null };
     };
     const mFrom = curMonth + '-01', pm = addMonth(curMonth, -1);
     const mtd = toDate(mFrom, pm + '-01');
@@ -227,26 +228,7 @@
     return null;
   }
 
-  // Which record moment, if any, this save is worth. `seen` is what the athlete has already been told: { day: { v, d } } or null (never set up).
-  // The first time it is null the records are taken as they are, silently: nothing is celebrated for what was already true. A best day is celebrated once a
-  // calendar day: a later, higher number the same day only moves the mark. A correction down and up again never repeats a moment (the mark only rises).
-  function recordMoment(r, seen, today, done) {
-    const bb = r.bestBefore, cur = r.todayV;
-    const mark = r.bestDay ? { v: r.bestDay.v, d: r.bestDay.d } : null;
-    if (!seen || !seen.day) return { pop: false, next: Object.assign({}, seen || {}, mark ? { day: mark } : {}), init: true };
-    if (!done || !bb || cur == null || cur <= bb.v || cur <= seen.day.v) return { pop: false, next: seen };
-    const sameDay = seen.day.d === today;
-    return { pop: !sameDay, value: cur, prev: bb.v, next: Object.assign({}, seen, { day: { v: cur, d: today } }) };
-  }
-
-  // The two phones' marks: the higher number per kind wins (the cfg merge is newest-wins, which would hand an old mark back).
-  function mergeSeen(a, b) {
-    const o = Object.assign({}, a || {});
-    Object.keys(b || {}).forEach(k => { const x = o[k], y = b[k]; if (!x || (y && typeof y.v === 'number' && y.v > x.v)) o[k] = y; });
-    return o;
-  }
-
-  const api = { compute, motivation, recordMoment, mergeSeen, add, diff, CEILING, MIN, MILESTONES };
+  const api = { compute, motivation, add, diff, ENTRY_LIMIT, MIN, MILESTONES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.AASteps = api;
 })(typeof window !== 'undefined' ? window : globalThis);

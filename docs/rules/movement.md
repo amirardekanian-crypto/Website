@@ -26,14 +26,15 @@ The decisions behind every line: [`../movement-section1-plan.md`](../movement-se
   outside-exercise steps, and a day is met when those alone reach the target, so the credit never raises a target by itself.
 - **Steps records and comparisons use two kinds of number and never mix them** (Amir and Codex, 2026-12-17; local until released, findings in
   [`../steps-records-findings.md`](../steps-records-findings.md)). **Volume** (averages, trends, best day / training week / month / 7 days, the
-  lifetime total, the first 28 days of coaching against the latest 28) is the steps the athlete TYPED: never a credit, never scaled to a goal. **Goal
-  days** (the longest run, the most in a month, the total) are the server's verdict per day, `get_steps_history()` (stage172, read only: it reads
-  `hab_log_credited()`, `steps_target_on()` and `career_weeks()`, it repeats none of them), and are LEFT OUT, never zero and never worked out from
-  the typed number, on a server without it. A day with no number is MISSING, never a 0; a typed 0 is a 0. Every record carries its own start day and
-  coverage and is said only with enough days (14 numbers for a record or an average, a finished month, a training week with 5 of 7); a first result is
-  a baseline. A tie keeps the earlier day. The arithmetic is `assets/js/steps-records.js` (one copy, `scripts/steps-records/test.js`).
-- **A record moment is quiet and happens once**: a new best day only, once a calendar day, never for what was already true when the feature first ran,
-  never again from a correction, **no XP and no award**. Its marks are `steps:*` keys in `<id>_hl_seen` (a union across phones). Nothing in it may write
-  to a table or change a scorer.
+  total, the first 28 days from the first recorded session against the latest 28) is the steps the athlete TYPED: never a credit, never scaled to a goal,
+  and no typed number is dropped for being high (above 30,000 it is flagged "Worth checking"). **Days you reached your goal** (the longest run, the most in a
+  month, the total) are the server's verdict per day, `get_steps_history()` (stage172, read only: it reads `hab_log_credited()`, `steps_target_on()` and
+  `career_weeks()`, it repeats none of them), and count ONLY from `gfrom`, the first day the goal is verified (never assumed); without the answer or a
+  verified day they are LEFT OUT, never zero and never worked out from the typed number. A day with no number is MISSING, never a 0; a typed 0 is a 0.
+  Weekly records need 7 of 7 days recorded; partial coverage is for trends and comparisons only and each says "N of M days recorded". Every record carries
+  its own start day; 14 numbers before a record or an average is said; the two 28-day periods never overlap; a percentage only on a base of 1,000 or more.
+  A tie keeps the earlier day. The arithmetic is `assets/js/steps-records.js` (one copy).
+- **A record is a quiet line and a Share button, never a popup**: at most one plain line on the Steps sheet after the goal, every other comparison behind
+  Records and progress. **No XP, no award, no mark, no write to any table**, and nothing that can pay for a correction.
 - Checks: `scripts/steps-records/test.js` (the arithmetic), `scripts/steps-records/sql-check.mjs` (stage172, PGlite), `scripts/headless/steps-records.js` (the screens).
 - Checks: `scripts/headless/movement.js` (the progress area), `scripts/movement-c/sql-check.mjs` (PGlite), `scripts/movement-c/test.js`.
