@@ -113,17 +113,20 @@ const cardLines = p => p.evaluate(() => [...document.querySelectorAll('#fw-wrap 
       await settle(p);
       ok('Records and progress opens', await text(p, '#hist-overlay .readiness-title'), 'Records and progress');
       const rows = await texts(p, '#hist-overlay .exr-row');
-      ok('last week, same days: what it was and where this week stands', rows[0], `Last week, same days ${dn(add(A.curFrom, -7))} to ${dn(add(A.curFrom, -5))} 80 min 140 more so far`);
-      ok('the four-week average row', rows[1], 'Your 4-week average Complete weeks only 143 min 77 above it');
+      ok('last week, same days: what it was and where this week stands', rows[0], `Last week, same days ${dn(add(A.curFrom, -7))} to ${dn(add(A.curFrom, -5))} 80 min 140 min more than last week`);
+      ok('the four-week average row', rows[1], 'Your 4-week average Complete weeks only 143 min 77 min above your average');
       ok('the best complete week row: the earlier of the two tied weeks', rows[2], `Best complete week Week of ${dm(add(A.curFrom, -35))} 210 min New best`);
       ok('the chart: 12 weeks and the goal line, this week in the Exercise colour', await p.evaluate(() => [document.querySelectorAll('#hist-overlay .exr-b').length, document.querySelectorAll('#hist-overlay .exr-gl').length, document.querySelectorAll('#hist-overlay .exr-b.is-now').length]), [12, 1, 1]);
       ok('the chart is hidden from a screen reader and has a list instead', await p.evaluate(() => [document.querySelectorAll('#hist-overlay .exr-sec .sr-only li').length, document.querySelector('#hist-overlay .exr-ch').getAttribute('aria-hidden')]), [12, 'true']);
       const rec = await texts(p, '#hist-overlay .exr-sec:nth-of-type(3) .mvs-kv');
       ok('records: six rows in this order', rec.map(r => r.replace(/\s.*$/, '').length > 0 ? r.split(/ \d| –/)[0].replace(/ \d{1,2} [A-Z][a-z]{2}.*$/, '') : r).map(r => r.replace(/ (This|Week|Oct|Nov|Dec|Sep|Since|After|Once).*$/, '')),
         ['Best day', 'Best week', 'Best month', 'Weeks you reached', 'Most weeks in a row at your goal', 'Exercise minutes in all']);
+      const mo = A.exrec.month.d, mRange = `${dm(mo)} to ${dm(ymd(new Date(Date.UTC(+mo.slice(0, 4), +mo.slice(5, 7), 0))))}`;
+      ok('a month is its exact dates, never named: the best month, and the month so far', [rec[2].replace(/\s+/g, ' ')], [`Best month ${mRange} ${Math.round(A.exrec.month.v).toLocaleString('en-US')} min`]);
       ok('the best week is this one, so far; the weeks at the goal count it', [rec[1].replace(/\s+/g, ' '), rec[3].replace(/^Weeks you reached 150\s*/, '')], ['Best week This week so far 220 min', String(A.exrec.qual + 1)]);
       ok('records say where the history starts', /Records count from \d{1,2} [A-Z][a-z]{2} \d{4}\. Earlier weeks are left out/.test(await text(p, '#hist-overlay .exr-sec:nth-of-type(3) .mvs-note')), true);
       ok('the goal is a goal, not a limit', /More is fine when you feel good, and rest weeks are part of training/.test(await text(p, '#hist-overlay .exr-sec:nth-of-type(3)')), true);
+      ok('sharing offers a week, a day, a month and a run: each has its minimum history behind it', await p.evaluate(() => exrSpecs(exrView()).map(x => x.what)), ['week', 'day', 'month', 'run']);
       await sheetShot(p, 'records-en');
       ok('no horizontal overflow (390 px)', await overflow(p), { x: false, o: [] });
       // Back returns to the Exercise sheet with Add activity
@@ -151,7 +154,7 @@ const cardLines = p => p.evaluate(() => [...document.querySelectorAll('#fw-wrap 
         await o.ctx.close();
       };
       await one([[0, 60], [1, 50]], null, [], 'under the goal: nothing after the goal line', false);
-      await one([[0, 100], [1, 110]], null, ['Level with your best week'], 'level with the best week (210)', false);
+      await one([[0, 100], [1, 110]], null, ['You matched your best week'], 'level with the best week (210)', false);
       await one([[0, 90], [1, 100]], null, ['Just 20 min to your best week'], '20 under the best week: how close', false);
       await one([[0, 80], [1, 80]], null, ['Above your 4-week average'], '50 under the best week is not close: the average, beaten (160 > 143)', false);
       await one([[0, 80], [1, 70]], [300, 310, 320, 330], [], 'reached, but far from the best week and under the average: no line at all', true);
@@ -169,7 +172,19 @@ const cardLines = p => p.evaluate(() => [...document.querySelectorAll('#fw-wrap 
       const t = await text(p, '#hist-overlay .exr-sec:nth-of-type(3)');
       ok('their own first day is where the records start, said that way', /Records count from the day you started: /.test(t), true);
       ok('best month waits for a full month', /Best month After your first full month –/.test(t), true);
+      ok('a first baseline is not something to share: no Share a record', [await p.evaluate(() => exrSpecs(exrView()).length), await p.evaluate(() => document.querySelectorAll('#hist-overlay .mvs-go.b-main').length)], [0, 0]);
       await sheetShot(p, 'records-new-athlete-en');
+      await ctx.close();
+    }
+
+    // 3b. Two complete weeks and three weeks of days: a day can be a record, a week cannot yet
+    {
+      const S2 = athlete({ cd: 3, since: add(at(-3), -14), weeks: [120, 130], cur: [[0, 120], [1, 100]] });
+      const { ctx, p } = await open(browser, S2);
+      await goPlan(p);
+      ok('two complete weeks: nothing is called a best week on the card', await cardLines(p), ['Above your 2-week average']);
+      await openRecords(p);
+      ok('…and only the day is offered for sharing (14 days of history), not the week, the month or a run', await p.evaluate(() => exrSpecs(exrView()).map(x => x.what)), ['day']);
       await ctx.close();
     }
 
@@ -209,8 +224,8 @@ const cardLines = p => p.evaluate(() => [...document.querySelectorAll('#fw-wrap 
       await openRecords(p);
       const rows = await texts(p, '#hist-overlay .exr-row');
       ok('the week before is a short block between the cycles, so it is not "last week": no same-days row', rows[0], 'Last week, same days Once this week has a few days –');
-      ok('the average is cycle 1\'s last four weeks', rows[1], 'Your 4-week average Complete weeks only 153 min 3 to reach it');
-      ok('the best complete week is cycle 1\'s sixth, from its own Monday', rows[2], `Best complete week Week of ${dm(add(M0, 35))} 200 min 50 to beat it`);
+      ok('the average is cycle 1\'s last four weeks', rows[1], 'Your 4-week average Complete weeks only 153 min 3 min to your average');
+      ok('the best complete week is cycle 1\'s sixth, from its own Monday', rows[2], `Best complete week Week of ${dm(add(M0, 35))} 200 min 50 min to your best`);
       ok('the chart: cycle 1\'s six weeks, then this week; the gap is not a bar', await p.evaluate(() => document.querySelectorAll('#hist-overlay .exr-b').length), 7);
       ok('the chart starts on cycle 1\'s first Monday', await text(p, '#hist-overlay .exr-ax span'), dm(M0));
       await ctx.close();
@@ -226,15 +241,32 @@ const cardLines = p => p.evaluate(() => [...document.querySelectorAll('#fw-wrap 
       ok('Farsi Exercise sheet: the door', await p.evaluate(() => document.querySelector('#hist-overlay .mvs-door').innerText.replace(/[›‹\s]+$/, '').trim()), 'رکوردها و پیشرفت');
       await sheetShot(p, 'sheet-exercise-fa-320');
       await p.click('#hist-overlay .mvs-door'); await settle(p);
-      ok('Farsi records: the title, and Codex\'s longest-run label', [await text(p, '#hist-overlay .readiness-title'), (await text(p, '#hist-overlay .exr-sec:nth-of-type(3)')).indexOf('بیشترین تعداد هفته‌های پشت‌سرهم که به هدفت رسیدی') >= 0], ['رکوردها و پیشرفت', true]);
+      ok('Farsi records: the title, and Codex\'s most-weeks-in-a-row label', [await text(p, '#hist-overlay .readiness-title'), (await text(p, '#hist-overlay .exr-sec:nth-of-type(3)')).indexOf('بیشترین هفته‌های متوالی با رسیدن به هدف') >= 0], ['رکوردها و پیشرفت', true]);
       const all = await text(p, '#hist-overlay .mvs');
       ok('Farsi records: no Latin letters left and no Latin digit anywhere', [/[0-9]/.test(all), (all.match(/[A-Za-z]{3,}/g) || []).slice(0, 5)], [false, []]);
+      const fr = (await texts(p, '#hist-overlay .exr-row')).concat(await texts(p, '#hist-overlay .exr-sec:nth-of-type(3) .mvs-kv'));
+      ok('Farsi: Codex\'s comparison words', [fr[0], fr[1]].map(x => x.replace(/^.*?دقیقه /, '')), ['۱۴۰ دقیقه بیشتر از هفتهٔ پیش', '۷۷ دقیقه بیشتر از میانگین']);
+      ok('Farsi: Codex\'s two record labels', [fr.find(x => /^هفته‌هایی که/.test(x)).replace(/\s+\S+$/, ''), /^بیشترین هفته‌های متوالی با رسیدن به هدف/.test(fr.find(x => /^بیشترین/.test(x)))], ['هفته‌هایی که به هدف ۱۵۰ دقیقه‌ای رسیدی', true]);
+      const fm = fr.find(x => /^بهترین ماه/.test(x));
+      ok('Farsi: the best month is dated by its exact days (two Shamsi months), never named with a year', [/ تا /.test(fm), /[۰-۹]{4}/.test(fm)], [true, false]);
+      ok('Farsi records: grouped numbers use the Persian separator, never a Latin comma', /,/.test(all), false);
       ok('Farsi records: the section titles', await texts(p, '#hist-overlay .exr-sec > h3'), ['مقایسه با', 'هفته به هفته', 'رکوردهات']);
       ok('Farsi records: right to left, nothing runs off the side at 320 px', [await p.evaluate(() => document.documentElement.dir), await overflow(p)], ['rtl', { x: false, o: [] }]);
       await sheetShot(p, 'records-fa-320');
+      if (SHOTS) {   // the whole of the sheet in one picture, and the card itself at full size (1080 × 1920), as it is shared
+        await p.setViewportSize({ width: 320, height: 2300 }); await p.waitForTimeout(400);
+        await p.screenshot({ path: path.join(SHOTS, 'records-fa-320-full.png') });
+        await p.setViewportSize({ width: 320, height: 844 }); await p.waitForTimeout(300);
+      }
       await p.click('#hist-overlay .mvs-go.b-main');
       await H.until(p, () => { const i = document.getElementById('hl-img'); return !!i && !!i.src && i.src.startsWith('blob:'); }, 6000);
       await shot(p, 'share-record-fa-320');
+      if (SHOTS) {
+        const b64 = await p.evaluate(() => hlLib().then(SC => SC.toBlob(exrSpecs(exrView())[0], { size: 'story', lang: 'fa', weights: true }).then(b => new Promise(r => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1]); f.readAsDataURL(b); }))));
+        fs.writeFileSync(path.join(SHOTS, 'share-card-fa-full.png'), Buffer.from(b64, 'base64'));
+        const b64r = await p.evaluate(() => hlLib().then(SC => SC.toBlob(exrSpecs(exrView()).find(x => x.what === 'run'), { size: 'story', lang: 'fa', weights: true }).then(b => new Promise(r => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1]); f.readAsDataURL(b); }))));
+        fs.writeFileSync(path.join(SHOTS, 'share-card-fa-run-full.png'), Buffer.from(b64r, 'base64'));
+      }
       ok('the Farsi share caption', /بهترین هفتهٔ ورزشم: ۲۲۰ دقیقه/.test(await p.evaluate(() => hlLib().then(SC => SC.caption({ kind: 'exrec', what: 'week', value: 220, since: '2026-11-24', date: '2026-12-17' }, { lang: 'fa' })))), true);
       await ctx.close();
       const B = LONG({ cur: [[0, 90], [1, 100]] });

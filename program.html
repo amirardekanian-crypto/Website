@@ -28487,7 +28487,8 @@ window.loadExRecords = loadExRecords;
 function exrDays(from, to) { let s = 0; for (let d = String(from); d <= String(to); d = fwAdd(d, 1)) { const m = mvcOn(d); if (m) s += m.exercise; } return s; }
 function exrDM(iso, year) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? (+m[3]) + ' ' + PL_MON[+m[2] - 1] + (year ? ' ' + m[1] : '') : ''; }
 function exrDow(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? PL_DOW[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] : ''; }
-function exrMon(iso) { const m = /^(\d{4})-(\d{2})/.exec(String(iso || '')); return m ? PL_MON[+m[2] - 1] + ' ' + m[1] : ''; }
+// A calendar month as its exact dates: in Farsi a Gregorian month is parts of two Shamsi months, so it is never named, only dated (1 Oct to 31 Oct)
+function exrMonthRange(iso) { const m = /^(\d{4})-(\d{2})/.exec(String(iso || '')); return m ? exrDM(`${m[1]}-${m[2]}-01`) + ' to ' + exrDM(`${m[1]}-${m[2]}-${String(new Date(Date.UTC(+m[1], +m[2], 0)).getUTCDate()).padStart(2, '0')}`) : ''; }
 // How this week stands: the server's completed history and the phone's live days, laid side by side. Null with no history (nothing shows).
 // The week is the one the server says holds today, and only when it is the week the card shows; no week is compared before `since`.
 function exrView() {
@@ -28537,7 +28538,7 @@ function exrCardLines(V, ex, eg) {
   if (V.best && V.nWeeks >= EXR_BASE) {
     const d = Math.round(ex) - Math.round(V.best.v), gap = -d;
     if (d > 0) line = `<b class="mvw-good">You beat your best week by ${mvcNum(d)} min</b>`;
-    else if (d === 0) line = '<span>Level with your best week</span>';
+    else if (d === 0) line = '<span>You matched your best week</span>';
     else if (gap <= Math.max(30, V.best.v * 0.15)) line = `<span>Just ${mvcNum(gap)} min to your best week</span>`;
   }
   if (!line && V.avg && Math.round(ex) > Math.round(V.avg.v)) line = `<span>Above your ${V.avg.n}-week average</span>`;
@@ -28553,15 +28554,15 @@ function exrCompareHtml(V) {
   if (V.same) {
     const d = Math.round(V.same.now) - Math.round(V.same.was);
     rows.push(exrRow('Last week, same days', V.same.n === 1 ? exrDow(V.same.from) : `${exrDow(V.same.from)} to ${exrDow(V.same.to)}`, `${mvcNum(V.same.was)} min`,
-      d > 0 ? `${mvcNum(d)} more so far` : d < 0 ? `${mvcNum(-d)} less so far` : 'Level so far', d > 0 ? 'is-up' : ''));
+      d > 0 ? `${mvcNum(d)} min more than last week` : d < 0 ? `${mvcNum(-d)} min less than last week` : 'Level with last week', d > 0 ? 'is-up' : ''));
   } else rows.push(exrRow('Last week, same days', 'Once this week has a few days', '–', ''));
   if (V.avg) {
     const d = Math.round(ex) - Math.round(V.avg.v);
-    rows.push(exrRow(`Your ${V.avg.n}-week average`, 'Complete weeks only', `${mvcNum(V.avg.v)} min`, d > 0 ? `${mvcNum(d)} above it` : d === 0 ? 'Level with it' : `${mvcNum(-d)} to reach it`, d > 0 ? 'is-up' : ''));
+    rows.push(exrRow(`Your ${V.avg.n}-week average`, 'Complete weeks only', `${mvcNum(V.avg.v)} min`, d > 0 ? `${mvcNum(d)} min above your average` : d === 0 ? 'Level with your average' : `${mvcNum(-d)} min to your average`, d > 0 ? 'is-up' : ''));
   } else rows.push(exrRow('Your average', 'After 2 full weeks', '–', ''));
   if (V.best) {
     const d = Math.round(ex) - Math.round(V.best.v), ok = V.nWeeks >= EXR_BASE;
-    rows.push(exrRow('Best complete week', `Week of ${exrDM(V.best.from)}`, `${mvcNum(V.best.v)} min`, !ok ? '' : d > 0 ? 'New best' : d === 0 ? 'Level with it' : `${mvcNum(-d)} to beat it`, ok && d > 0 ? 'is-up' : ''));
+    rows.push(exrRow('Best complete week', `Week of ${exrDM(V.best.from)}`, `${mvcNum(V.best.v)} min`, !ok ? '' : d > 0 ? 'New best' : d === 0 ? 'Matched your best' : `${mvcNum(-d)} min to your best`, ok && d > 0 ? 'is-up' : ''));
   } else rows.push(exrRow('Best complete week', 'After your first full week', '–', ''));
   return `<section class="exr-sec"><h3>Compared with</h3>${rows.join('')}</section>`;
 }
@@ -28588,7 +28589,7 @@ function exrRecordsHtml(V) {
   const rows = [];
   rows.push(V.dayBest ? row('Best day', exrDM(V.dayBest.d, true), mins(V.dayBest.v)) : row('Best day', 'Once you have trained', '–'));
   rows.push(V.weekBest ? row('Best week', V.weekBest.live ? 'This week so far' : `Week of ${exrDM(V.weekBest.from)}`, mins(V.weekBest.v)) : row('Best week', 'After your first full week', '–'));
-  rows.push(V.monthBest ? row('Best month', V.monthBest.live ? `${exrMon(V.monthBest.d)} so far` : exrMon(V.monthBest.d), mins(V.monthBest.v)) : row('Best month', 'After your first full month', '–'));
+  rows.push(V.monthBest ? row('Best month', V.monthBest.live ? `Since ${exrDM(V.monthBest.d)}` : exrMonthRange(V.monthBest.d), mins(V.monthBest.v)) : row('Best month', 'After your first full month', '–'));
   rows.push(row(`Weeks you reached ${mvcNum(V.goal)}`, '', mvcNum(V.qual)));
   rows.push(V.runBest ? row('Most weeks in a row at your goal', `${exrDM(V.runBest.from)} to ${exrDM(V.runBest.to)}`, `${mvcNum(V.runBest.n)} ${V.runBest.n === 1 ? 'week' : 'weeks'}`) : row('Most weeks in a row at your goal', '', '–'));
   rows.push(row('Exercise minutes in all', `Since ${exrDM(V.since, true)}`, mins(V.life)));
@@ -28601,7 +28602,12 @@ function exrRecordsHtml(V) {
 const EXR_HEAD = { day: 'Best Exercise day', week: 'Best Exercise week', month: 'Best Exercise month', run: 'Most weeks in a row at your goal' };
 function exrSpecs(V) {
   const o = [], mk = (what, value) => { if (value > 0) o.push({ kind: 'exrec', first: hlFirst(), what, value: Math.round(value), since: V.since, date: V.today, title: EXR_HEAD[what] }); };
-  mk('week', V.weekBest && V.weekBest.v); mk('day', V.dayBest && V.dayBest.v); mk('month', V.monthBest && V.monthBest.v); mk('run', V.runBest && V.runBest.n >= 2 ? V.runBest.n : 0);
+  // The same minimum history as everywhere: a first result is a baseline, never an achievement to share (3 complete weeks, 14 days, 2 complete months, a run of 2)
+  const R = V.R;
+  if (V.nWeeks >= EXR_BASE) mk('week', V.weekBest && V.weekBest.v);
+  if (Number(R.days) >= 14) mk('day', V.dayBest && V.dayBest.v);
+  if (Number(R.months) >= 2) mk('month', V.monthBest && V.monthBest.v);
+  mk('run', V.runBest && V.runBest.n >= 2 ? V.runBest.n : 0);
   return o;
 }
 function exrShare() { const V = exrView(), sp = V ? exrSpecs(V) : []; if (sp.length) openShareSheet(sp, 0); }
