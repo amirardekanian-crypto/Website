@@ -183,6 +183,7 @@
     exrecHead: { day: 'Best Exercise day', week: 'Best Exercise week', month: 'Best Exercise month', run: 'Most weeks in a row at the goal' },
     exrecUnit: { day: 'min', week: 'min', month: 'min', run: 'weeks' },
     exrecSince: d => `Counted since ${d}`,
+    exrecEst: 'Estimated',
     capExrec: { day: v => `My best Exercise day: ${v} minutes.`, week: v => `My best Exercise week: ${v} minutes.`, month: v => `My best Exercise month: ${v} minutes.`, run: v => `${v} weeks in a row at my Exercise goal.` },
     capTail: 'Coached by @amirardekanian · amirardekani.com',
   };
@@ -297,6 +298,7 @@
     exrecHead: { day: 'بهترین روز ورزش', week: 'بهترین هفتهٔ ورزش', month: 'بهترین ماه ورزش', run: 'بیشترین هفته‌های متوالی با رسیدن به هدف' },
     exrecUnit: { day: 'دقیقه', week: 'دقیقه', month: 'دقیقه', run: 'هفته' },
     exrecSince: d => `از ${d} حساب می‌شه`,
+    exrecEst: 'تقریبی',
     capExrec: { day: v => `بهترین روز ورزشم: ${v} دقیقه.`, week: v => `بهترین هفتهٔ ورزشم: ${v} دقیقه.`, month: v => `بهترین ماه ورزشم: ${v} دقیقه.`, run: v => `${v} هفتهٔ پشت‌سرهم به هدف ورزشم رسیدم.` },
     capTail: 'مربی: @amirardekanian · amirardekani.com',
     months: ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'],
@@ -1520,6 +1522,7 @@
     p.eye(t.exrecEye);
     p.lab(t.exrecHead[d.what] || '');
     p.num([{ t: n(Math.round(d.value), lang) }, { t: ' ' + (t.exrecUnit[d.what] || ''), s: 'small' }], 18);
+    if (d.est) p.tag(t.exrecEst, 26);   // a minute count that rests on a session whose minutes were not entered says so
     if (d.since) paraItem(p, t.exrecSince(dateShort(d.since, lang)), 28, { name: 'since', drop: 2 });
     p.finish(d.date);
   };
@@ -1617,7 +1620,7 @@
     else if (d.kind === 'player') s = t.capPlayer(n(d.level, lang));
     else if (d.kind === 'goal') s = t.capGoal(monthOf(d, lang));
     else if (d.kind === 'session') s = t.capSession(bidi(d.title, lang));
-    else if (d.kind === 'exrec') s = (t.capExrec[d.what] || (() => ''))(n(Math.round(d.value), lang));
+    else if (d.kind === 'exrec') s = (t.capExrec[d.what] || (() => ''))(n(Math.round(d.value), lang)).replace(/\.$/, d.est ? ` (${t.exrecEst.toLowerCase()}).` : '.');
     return (s ? s + ' ' : '') + t.capTail;
   }
   function can(spec) { const tpl = spec && TPL[spec.kind]; return !!(tpl && (!tpl.ok || tpl.ok(spec))); }

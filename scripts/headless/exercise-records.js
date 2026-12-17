@@ -31,7 +31,7 @@ const texts = (p, sel) => p.evaluate(s => [...document.querySelectorAll(s)].map(
 
 // A made-up athlete. The week starts `cd` days before today; `weeks` are the complete weeks before it, oldest first, as Exercise minutes;
 // `cur` lists the days of this week so far as [day offset from the week's start, minutes]. A week's minutes are spread over three days (+0, +2, +4).
-function athlete({ cd = 3, weeks = [], cur = [], since, start = '2026-11-24', cycles, days: extra }) {
+function athlete({ cd = 3, weeks = [], cur = [], since, start = '2026-11-24', cycles, days: extra, est = [] }) {
   const curFrom = at(-cd), days = {}, items = [];
   const put = (d, v, ref) => { days[d] = (days[d] || 0) + v; items.push({ day: d, src: 'plan', ref, kind: 'gym', mins: Math.round(v / 1.25), met: 5, m: v, cr: 0, on: false, rate: 15, in: null }); };
   weeks.forEach((tot, i) => {
@@ -46,7 +46,7 @@ function athlete({ cd = 3, weeks = [], cur = [], since, start = '2026-11-24', cy
   const cyc = cycles || [{ start: add(curFrom, -7 * (weeks.length + 6)), end: add(curFrom, 7 * 12 - 1) }];
   const from = since || start;
   const R = M.records(Object.fromEntries(Object.entries(days).filter(([d]) => d >= from)), { from, today: TODAY, goal: 150, cycles: cyc });
-  const exrec = Object.assign({ v: 2, start, goal: 150 }, R);
+  const exrec = Object.assign({ v: 2, start, goal: 150, est }, R);   // est: the days that hold a programme session with no minutes of its own (the server's flag)
   const cf = R.cur.from, fwWeeks = [];
   for (let i = 4; i >= 1; i--) fwWeeks.push({ w: 5 - i, from: add(cf, -7 * i), to: add(cf, -7 * i + 6), plan: 3, done: 1, held: false, now: false, days: [], move: { total: 0, xp: 0 } });
   fwWeeks.push({ w: 5, from: cf, to: add(cf, 6), plan: 3, done: 1, held: false, now: true, days: [], move: { total: 0, xp: 0 } });
@@ -208,6 +208,37 @@ const cardLines = p => p.evaluate(() => [...document.querySelectorAll('#fw-wrap 
       await goPlan(o3.p);
       ok('offline with no copy: the card is as it was, no error', [await cardLines(o3.p), o3.p.errs], [[], []]);
       await o3.ctx.close();
+    }
+
+    // ── 4b. Records that rest on a session with no minutes say "Estimated"; nothing else does ─────────────────────────────────────────
+    {
+      const EST = LONG({ cur: [[0, 120], [1, 100]], est: [] });
+      const estDays = [add(EST.curFrom, -35 + 2), add(EST.curFrom, -7 + 2), add(EST.curFrom, 1)];   // inside the best complete week, last week's first days, and this week
+      const E = LONG({ cur: [[0, 120], [1, 100]], est: estDays });
+      const lab = p => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#hist-overlay .exr-row, #hist-overlay .exr-sec:nth-of-type(3) .mvs-kv')].map(r => [r.querySelector('span').childNodes[0].textContent.trim(), !!r.querySelector('.exr-est')])));
+      const { ctx, p } = await open(browser, E);
+      await goPlan(p); await openRecords(p);
+      const l = await lab(p);
+      ok('estimated: the comparison rows that include those days say so', [l['Last week, same days'], l['Your 4-week average'], l['Best complete week']], [true, true, true]);
+      ok('estimated: the best week (this one, with an estimated day), the minutes in all and the weeks at the goal say so; the best day (no estimated day) does not', [l['Best week'], l['Exercise minutes in all'], l['Best day']], [true, true, false]);
+      ok('estimated: sharing carries it, per record (the run of weeks 5 to 8 holds no estimated day)', await p.evaluate(() => exrSpecs(exrView()).map(x => [x.what, x.est])), [['week', true], ['day', false], ['month', false], ['run', false]]);
+      ok('estimated: the caption says it', await p.evaluate(() => hlLib().then(SC => SC.caption({ kind: 'exrec', what: 'week', value: 220, since: '2026-11-24', date: '2026-12-17', est: true }, { lang: 'en' }))), 'My best Exercise week: 220 minutes (estimated). Coached by @amirardekanian · amirardekani.com');
+      await sheetShot(p, 'records-estimated-en');
+      await ctx.close();
+      const o = await open(browser, LONG({ cur: [[0, 120], [1, 100]] }));
+      await goPlan(o.p); await openRecords(o.p);
+      ok('no estimated session: no label anywhere', await o.p.evaluate(() => document.querySelectorAll('#hist-overlay .exr-est').length), 0);
+      await o.ctx.close();
+      const f = await open(browser, E, { fa: true, w: 320 });
+      await goPlan(f.p); await openRecords(f.p);
+      ok('Farsi: the label is «تقریبی»', await f.p.evaluate(() => [...new Set([...document.querySelectorAll('#hist-overlay .exr-est')].map(e => e.textContent.trim()))]), ['تقریبی']);
+      ok('Farsi: the share caption', await f.p.evaluate(() => hlLib().then(SC => SC.caption({ kind: 'exrec', what: 'week', value: 220, since: '2026-11-24', date: '2026-12-17', est: true }, { lang: 'fa' }))), 'بهترین هفتهٔ ورزشم: ۲۲۰ دقیقه (تقریبی). مربی: @amirardekanian · amirardekani.com');
+      await sheetShot(f.p, 'records-estimated-fa-320');
+      if (SHOTS) {
+        const b64 = await f.p.evaluate(() => hlLib().then(SC => SC.toBlob(exrSpecs(exrView())[0], { size: 'story', lang: 'fa', weights: true }).then(b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(b); }))));
+        fs.writeFileSync(path.join(SHOTS, 'share-card-fa-estimated-full.png'), Buffer.from(b64, 'base64'));
+      }
+      await f.ctx.close();
     }
 
     // ── 5. A later cycle starts on another weekday: the weeks before it keep their own ───────────────────────────────────────────────

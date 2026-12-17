@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=25" data-fa="/assets/js/i18n-fa.js?v=159"></script>
+<script src="/assets/js/i18n.js?v=25" data-fa="/assets/js/i18n-fa.js?v=160"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -9149,6 +9149,16 @@
   /* Exercise records and self-comparison (2026-12-17): the card's lines after the goal, and the sheet's comparison, chart and records */
   .mvw-xr { display: grid; gap: 2px; font-weight: 500; color: var(--grey); }
   .mvw-xr > b { font-weight: 700; }
+  .cd-ask { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 14px 0 0; }
+  .cd-ask[hidden] { display: none; }
+  .cd-t { flex: 1 1 150px; min-width: 0; display: grid; gap: 2px; }
+  .cd-l { font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .cd-t .cn-opt { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .cd-f { display: inline-flex; align-items: center; gap: 6px; }
+  .cd-in { width: 72px; min-height: 44px; padding: 0 12px; border: 1px solid var(--hair); border-radius: 12px; background: var(--row); color: var(--ink); font: 700 var(--fs-field)/1 'Barlow', sans-serif; text-align: center; }
+  .cd-in:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .cd-u { color: var(--grey); font: 500 var(--fs-body)/1 'Barlow', sans-serif; }
+  .exr-est { color: var(--grey); font: 600 var(--fs-label)/1.2 'Barlow', sans-serif; }
   .exr-sec { margin-top: 18px; }
   .exr-sec > h3 { margin: 0 0 4px; font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
   .exr-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
@@ -15643,6 +15653,10 @@ function renderHome() {
           </div>
           <div class="complete-rpe-hint"><span>1 = very easy</span><span>10 = maximum effort</span></div>
         </div>
+        <div class="cd-ask" hidden>
+          <span class="cd-t"><label class="cd-l" for="durman-${day.id}">How long did your workout take?</label><span class="cn-opt">optional</span></span>
+          <span class="cd-f"><input id="durman-${day.id}" class="cd-in" type="text" inputmode="numeric" maxlength="3" dir="ltr" autocomplete="off" data-day="${day.id}"><span class="cd-u">min</span></span>
+        </div>
         <div class="complete-note${savedNote ? ' is-open' : ''}">
           <button type="button" class="complete-note-label" onclick="openNoteBox(this)"><span>Add a note for Amir</span><span class="cn-opt">optional</span></button>
           <textarea class="complete-note-input" dir="auto" data-key="${noteKey}" placeholder="How it went, anything that felt off…">${esc(savedNote)}</textarea>
@@ -20128,7 +20142,7 @@ function finNoteAtDone(day) {
     const st = getDayCompletion(day), c = setCountsOf(day, st);
     const full = (st.total > 0 && st.done === st.total) || warmOnlyLeft(day, st);
     _lsRawSet(finMetaKey(day), JSON.stringify({ sess: localStorage.getItem(ATHLETE_ID + '_completed_d' + day) || '', full: !!full, sd: c.sd, st: c.st,
-      min: Math.round(timerElapsedMs(day) / 60000), kg: dayLiftedKg(day) }));
+      min: durEffMin(day), kg: dayLiftedKg(day) }));
   } catch (e) { /* storage full: the summary works it out again from the day */ }
 }
 function finMeta(day) {
@@ -20136,7 +20150,7 @@ function finMeta(day) {
   try { const m = JSON.parse(localStorage.getItem(finMetaKey(day)) || 'null'); if (m && m.sess === sess) return m; } catch (e) { /* worked out below */ }
   try {
     const st = getDayCompletion(day), c = setCountsOf(day, st);
-    return { sess, full: (st.total > 0 && st.done === st.total) || warmOnlyLeft(day, st), sd: c.sd, st: c.st, min: Math.round(timerElapsedMs(day) / 60000), kg: dayLiftedKg(day) };
+    return { sess, full: (st.total > 0 && st.done === st.total) || warmOnlyLeft(day, st), sd: c.sd, st: c.st, min: durEffMin(day), kg: dayLiftedKg(day) };
   } catch (e) { return null; }
 }
 // The three numbers, as the finish screen draws them: minutes, sets done of the sets, kg lifted. A number that is not there is no tile.
@@ -28502,32 +28516,43 @@ function exrView() {
   const ex = card.ex;
   const V = { R, today, goal, since, cur: { from: cf, to: fwAdd(cf, 6), now: true, ex }, wkOk, curOk, ex, done };
   V.weeks = curOk ? done.slice(-11).concat([V.cur]) : [];
+  // Days that hold a programme session with no minutes of its own (the athlete's median stands in for them): a number that rests on one is approximate
+  const estSet = new Set((Array.isArray(R.est) ? R.est : []).map(String));
+  V.estSet = estSet;
+  V.estIn = (from, to) => { for (let d = String(from); d <= String(to); d = fwAdd(d, 1)) if (estSet.has(d)) return true; return false; };
   // Self-comparison
   const a = done.slice(-4);
-  V.avg = curOk && a.length >= 2 ? { v: a.reduce((n, w) => n + w.ex, 0) / a.length, n: a.length } : null;
+  V.avg = curOk && a.length >= 2 ? { v: a.reduce((n, w) => n + w.ex, 0) / a.length, n: a.length, est: V.estIn(a[0].from, a[a.length - 1].to) } : null;
   const b = wkOk && R.week ? { v: Number(R.week.v), from: String(R.week.d) } : null;
   V.best = b; V.nWeeks = wkOk ? Number(R.weeks) || 0 : 0;
+  if (b) b.est = V.estIn(b.from, fwAdd(b.from, 6));
   const prev = done[done.length - 1];
   if (curOk && prev && fwAdd(prev.to, 1) === cf) {
     let k = 0; for (let d = cf; d < today; d = fwAdd(d, 1)) k++;
     const t = mvcOn(today), n = k + (t && t.exercise > 0 ? 1 : 0);   // the days that have happened: today only once it holds something
-    if (n >= 1) V.same = { n, now: exrDays(cf, fwAdd(cf, n - 1)), was: exrDays(prev.from, fwAdd(prev.from, n - 1)), from: prev.from, to: fwAdd(prev.from, n - 1) };
+    if (n >= 1) V.same = { n, now: exrDays(cf, fwAdd(cf, n - 1)), was: exrDays(prev.from, fwAdd(prev.from, n - 1)), from: prev.from, to: fwAdd(prev.from, n - 1), est: V.estIn(prev.from, fwAdd(prev.from, n - 1)) || V.estIn(cf, fwAdd(cf, n - 1)) };
   }
   // Records: the history, with what is happening now laid over it
   const tm = mvcOn(today), todayEx = tm ? tm.exercise : 0, ms = today.slice(0, 8) + '01', dayOk = today >= since;
   V.todayEx = todayEx;
   V.dayHist = R.day ? { v: Number(R.day.v), d: String(R.day.d) } : null;
   V.dayBest = dayOk && todayEx > (V.dayHist ? V.dayHist.v : 0) ? { v: todayEx, d: today, live: true } : V.dayHist;
+  if (V.dayBest) V.dayBest.est = V.estIn(V.dayBest.d, V.dayBest.d);
   V.monthHist = R.month ? { v: Number(R.month.v), d: String(R.month.d), n: Number(R.month.n) } : null;
   V.mtd = ms >= since ? exrDays(ms, today) : null;   // this month so far, only when the whole month lies inside the history
   V.monthBest = V.mtd != null && V.mtd > (V.monthHist ? V.monthHist.v : 0) ? { v: V.mtd, d: ms, live: true } : V.monthHist;
+  if (V.monthBest) V.monthBest.est = V.estIn(V.monthBest.d, V.monthBest.live ? today : fwAdd(V.monthBest.d, 30));   // a month's own days (a longer reach only touches the next month's 1st at worst)
   V.weekBest = curOk && ex > (b ? b.v : 0) ? { v: ex, from: cf, live: true } : b;
+  if (V.weekBest) V.weekBest.est = V.estIn(V.weekBest.from, fwAdd(V.weekBest.from, 6));
   V.life = Number(R.life) + (dayOk ? todayEx : 0);
   const reached = curOk && ex >= goal;
   V.qual = Number(R.qual) + (reached ? 1 : 0);
   const rn = wkOk ? Number(R.run_now) || 0 : 0, run = R.run && wkOk ? { n: Number(R.run.n), from: String(R.run.from), to: String(R.run.to) } : null;
   V.runNow = rn + (reached ? 1 : 0);
   V.runBest = V.runNow > (run ? run.n : 0) ? { n: V.runNow, from: fwAdd(cf, -7 * (V.runNow - 1)), to: V.cur.to, live: true } : run;
+  if (V.runBest) V.runBest.est = V.estIn(V.runBest.from, V.runBest.to);
+  V.lifeEst = estSet.size > 0;
+  V.qualEst = done.some(w => w.ex >= goal && V.estIn(w.from, w.to)) || (reached && V.estIn(cf, V.cur.to));
   return V;
 }
 // Under the goal line, once the goal is reached: ONE short line, the first that is true: a new best week, how close the best is, the average beaten.
@@ -28545,8 +28570,8 @@ function exrCardLines(V, ex, eg) {
   return line ? `<p class="mvw-st mvw-xr">${line}</p>` : '';
 }
 // A comparison row: what it is, the number it is against, and where this week stands (never red, never an "only")
-function exrRow(label, sub, val, delta, cls) {
-  return `<div class="exr-row"><span class="exr-l"><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="exr-v"><b>${val}</b>${delta ? `<small class="${cls || ''}">${esc(delta)}</small>` : ''}</span></div>`;
+function exrRow(label, sub, val, delta, cls, est) {
+  return `<div class="exr-row"><span class="exr-l"><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}${est ? '<small class="exr-est">Estimated</small>' : ''}</span><span class="exr-v"><b>${val}</b>${delta ? `<small class="${cls || ''}">${esc(delta)}</small>` : ''}</span></div>`;
 }
 function exrCompareHtml(V) {
   if (!V || !V.curOk) return '';
@@ -28554,15 +28579,15 @@ function exrCompareHtml(V) {
   if (V.same) {
     const d = Math.round(V.same.now) - Math.round(V.same.was);
     rows.push(exrRow('Last week, same days', V.same.n === 1 ? exrDow(V.same.from) : `${exrDow(V.same.from)} to ${exrDow(V.same.to)}`, `${mvcNum(V.same.was)} min`,
-      d > 0 ? `${mvcNum(d)} min more than last week` : d < 0 ? `${mvcNum(-d)} min less than last week` : 'Level with last week', d > 0 ? 'is-up' : ''));
+      d > 0 ? `${mvcNum(d)} min more than last week` : d < 0 ? `${mvcNum(-d)} min less than last week` : 'Level with last week', d > 0 ? 'is-up' : '', V.same.est));
   } else rows.push(exrRow('Last week, same days', 'Once this week has a few days', '–', ''));
   if (V.avg) {
     const d = Math.round(ex) - Math.round(V.avg.v);
-    rows.push(exrRow(`Your ${V.avg.n}-week average`, 'Complete weeks only', `${mvcNum(V.avg.v)} min`, d > 0 ? `${mvcNum(d)} min above your average` : d === 0 ? 'Level with your average' : `${mvcNum(-d)} min to your average`, d > 0 ? 'is-up' : ''));
+    rows.push(exrRow(`Your ${V.avg.n}-week average`, 'Complete weeks only', `${mvcNum(V.avg.v)} min`, d > 0 ? `${mvcNum(d)} min above your average` : d === 0 ? 'Level with your average' : `${mvcNum(-d)} min to your average`, d > 0 ? 'is-up' : '', V.avg.est));
   } else rows.push(exrRow('Your average', 'After 2 full weeks', '–', ''));
   if (V.best) {
     const d = Math.round(ex) - Math.round(V.best.v), ok = V.nWeeks >= EXR_BASE;
-    rows.push(exrRow('Best complete week', `Week of ${exrDM(V.best.from)}`, `${mvcNum(V.best.v)} min`, !ok ? '' : d > 0 ? `This week: ${mvcNum(d)} min more` : d === 0 ? 'Matched your best' : `${mvcNum(-d)} min to your best`, ok && d > 0 ? 'is-up' : ''));
+    rows.push(exrRow('Best complete week', `Week of ${exrDM(V.best.from)}`, `${mvcNum(V.best.v)} min`, !ok ? '' : d > 0 ? `This week: ${mvcNum(d)} min more` : d === 0 ? 'Matched your best' : `${mvcNum(-d)} min to your best`, ok && d > 0 ? 'is-up' : '', V.best.est));
   } else rows.push(exrRow('Best complete week', 'After your first full week', '–', ''));
   return `<section class="exr-sec"><h3>Compared with</h3>${rows.join('')}</section>`;
 }
@@ -28585,14 +28610,14 @@ function exrChartHtml(V) {
 }
 function exrRecordsHtml(V) {
   if (!V) return '';
-  const R = V.R, mins = n => `${mvcNum(n)} min`, row = (l, s, v) => `<div class="mvs-kv"><span>${esc(l)}${s ? `<br><small>${esc(s)}</small>` : ''}</span><b>${v}</b></div>`;
+  const R = V.R, mins = n => `${mvcNum(n)} min`, row = (l, s, v, est) => `<div class="mvs-kv"><span>${esc(l)}${s ? `<br><small>${esc(s)}</small>` : ''}${est ? '<br><small class="exr-est">Estimated</small>' : ''}</span><b>${v}</b></div>`;
   const rows = [];
-  rows.push(V.dayBest ? row('Best day', exrDM(V.dayBest.d, true), mins(V.dayBest.v)) : row('Best day', 'Once you have trained', '–'));
-  rows.push(V.weekBest ? row('Best week', V.weekBest.live ? 'This week so far' : `Week of ${exrDM(V.weekBest.from)}`, mins(V.weekBest.v)) : row('Best week', 'After your first full week', '–'));
-  rows.push(V.monthBest ? row('Best month', V.monthBest.live ? `Since ${exrDM(V.monthBest.d)}` : exrMonthRange(V.monthBest.d), mins(V.monthBest.v)) : row('Best month', 'After your first full month', '–'));
-  rows.push(row(`Weeks you reached ${mvcNum(V.goal)}`, '', mvcNum(V.qual)));
-  rows.push(V.runBest ? row('Most weeks in a row at your goal', `${exrDM(V.runBest.from)} to ${exrDM(V.runBest.to)}`, `${mvcNum(V.runBest.n)} ${V.runBest.n === 1 ? 'week' : 'weeks'}`) : row('Most weeks in a row at your goal', '', '–'));
-  rows.push(row('Exercise minutes in all', `Since ${exrDM(V.since, true)}`, mins(V.life)));
+  rows.push(V.dayBest ? row('Best day', exrDM(V.dayBest.d, true), mins(V.dayBest.v), V.dayBest.est) : row('Best day', 'Once you have trained', '–'));
+  rows.push(V.weekBest ? row('Best week', V.weekBest.live ? 'This week so far' : `Week of ${exrDM(V.weekBest.from)}`, mins(V.weekBest.v), V.weekBest.est) : row('Best week', 'After your first full week', '–'));
+  rows.push(V.monthBest ? row('Best month', V.monthBest.live ? `Since ${exrDM(V.monthBest.d)}` : exrMonthRange(V.monthBest.d), mins(V.monthBest.v), V.monthBest.est) : row('Best month', 'After your first full month', '–'));
+  rows.push(row(`Weeks you reached ${mvcNum(V.goal)}`, '', mvcNum(V.qual), V.qualEst));
+  rows.push(V.runBest ? row('Most weeks in a row at your goal', `${exrDM(V.runBest.from)} to ${exrDM(V.runBest.to)}`, `${mvcNum(V.runBest.n)} ${V.runBest.n === 1 ? 'week' : 'weeks'}`, V.runBest.est) : row('Most weeks in a row at your goal', '', '–'));
+  rows.push(row('Exercise minutes in all', `Since ${exrDM(V.since, true)}`, mins(V.life), V.lifeEst));
   const own = exrIso(R.start) && String(V.since) > String(R.start);
   return `<section class="exr-sec"><h3>Your records</h3>${rows.join('')}
     <p class="mvs-note">${own ? `Records count from the day you started: ${esc(exrDM(V.since, true))}.` : `Records count from ${esc(exrDM(V.since, true))}. Earlier weeks are left out, because not everything you trained was recorded yet.`}</p>
@@ -28601,13 +28626,13 @@ function exrRecordsHtml(V) {
 // ── Sharing a record: on the athlete's tap only (the Highlight Reel's card, kind exrec); nothing is told by itself ───────────────────────
 const EXR_HEAD = { day: 'Best Exercise day', week: 'Best Exercise week', month: 'Best Exercise month', run: 'Most weeks in a row at your goal' };
 function exrSpecs(V) {
-  const o = [], mk = (what, value) => { if (value > 0) o.push({ kind: 'exrec', first: hlFirst(), what, value: Math.round(value), since: V.since, date: V.today, title: EXR_HEAD[what] }); };
+  const o = [], mk = (what, value, est) => { if (value > 0) o.push({ kind: 'exrec', first: hlFirst(), what, value: Math.round(value), since: V.since, date: V.today, title: EXR_HEAD[what], est: !!est }); };
   // The same minimum history as everywhere: a first result is a baseline, never an achievement to share (3 complete weeks, 14 days, 2 complete months, a run of 2)
   const R = V.R;
-  if (V.nWeeks >= EXR_BASE) mk('week', V.weekBest && V.weekBest.v);
-  if (Number(R.days) >= 14) mk('day', V.dayBest && V.dayBest.v);
-  if (Number(R.months) >= 2) mk('month', V.monthBest && V.monthBest.v);
-  mk('run', V.runBest && V.runBest.n >= 2 ? V.runBest.n : 0);
+  if (V.nWeeks >= EXR_BASE) mk('week', V.weekBest && V.weekBest.v, V.weekBest && V.weekBest.est);
+  if (Number(R.days) >= 14) mk('day', V.dayBest && V.dayBest.v, V.dayBest && V.dayBest.est);
+  if (Number(R.months) >= 2) mk('month', V.monthBest && V.monthBest.v, V.monthBest && V.monthBest.est);
+  mk('run', V.runBest && V.runBest.n >= 2 ? V.runBest.n : 0, V.runBest && V.runBest.est);
   return o;
 }
 function exrShare() { const V = exrView(), sp = V ? exrSpecs(V) : []; if (sp.length) openShareSheet(sp, 0); }
@@ -32392,7 +32417,8 @@ function refreshConfirmCard(day, status) {
   if (btn.dataset.armed !== '1') btn.textContent = ready ? (day === 'ws' ? 'Done' : courseEdition() ? 'Done · save ✓' : 'Done · send to coach ✓') : 'Stop here';   // a course buyer has no coach reading it
   const back = card.querySelector('.confirm-back');
   if (back) back.hidden = !early;
-  if (!ready) { const h = card.querySelector('.finish-hint'); if (h) h.textContent = ''; }
+  if (!ready) { const h = card.querySelector('.finish-hint'); if (h) h.textContent = ''; clearDurDraft(day); }
+  paintDurAsk(day);   // how long did it take? only when the clock cannot say
   paintConfirmEarn(day, ready);   // Career Mode: what the session earns, once it can be finished
   paintFinishBtn(day, status);   // the bar's Finish early (under ⋯) goes when the card is ready or early
   if (day === 'ws') wsPaintFinish();   // a Library session: Minutes, How hard and Done below, once the card is ready
@@ -32420,7 +32446,7 @@ function dayLiftedKg(day) {
 function paintFinishTop(card, day, isFull, sd, st) {
   const h = card.querySelector('.fin-h'), tiles = card.querySelector('.fin-tiles');
   if (!h || !tiles) return;
-  const ms = timerElapsedMs(day), min = Math.round(ms / 60000), kg = dayLiftedKg(day);
+  const min = durEffMin(day), kg = dayLiftedKg(day);
   h.textContent = isFull ? (day === 'ws' ? 'Workout done' : 'Day ' + day + ' done') : 'Stopped at ' + sd + ' of ' + st + ' sets';
   card.querySelector('.fin-tick').hidden = !isFull;
   const html = finTilesHTML(min, sd, st, kg);
@@ -33944,6 +33970,7 @@ function finishDayNow(day, card) {
   // Career Mode: what the session earns, worked out before the finish stamp counts this day as done this week.
   careerEarnAtDone(day);
   localStorage.setItem(ATHLETE_ID + '_completed_d' + day, stampCompleted());
+  commitDurAsk(day);   // the minutes they typed count only now, with Done
   moveRatePanel(day, true);
   finNoteAtDone(day);   // what the session looked like at Done, for the finished card's hero (paintFinishSummary())
   const completeEl = document.getElementById('complete-' + day);
@@ -34008,6 +34035,7 @@ function moveRatePanel(day, toFinished) {
     const foot = card && card.querySelector('.finish-hint');
     if (foot && panel.parentElement !== card) card.insertBefore(panel, foot);
   }
+  paintDurAsk(day);
 }
 
 // ── The finished card's "Your rating" row (Amir, 2026-10-13: the rating and the note fold behind one row after Done) ──
@@ -34067,7 +34095,7 @@ function sessOf(day) { return localStorage.getItem(ATHLETE_ID + '_completed_d' +
 function isSess(x, day, sess) { return String(x.day) === String(day) && (x.sess || '') === sess; }
 // What the athlete can still change after Done: the rating and the note.
 function reportSig(day) {
-  return (localStorage.getItem(ATHLETE_ID + '_srpe_' + day) || '') + '|' + (localStorage.getItem(ATHLETE_ID + '_daynote_' + day) || '');
+  return (localStorage.getItem(ATHLETE_ID + '_srpe_' + day) || '') + '|' + (localStorage.getItem(ATHLETE_ID + '_daynote_' + day) || '') + '|' + (localStorage.getItem(durManKey(day)) || '');
 }
 // The report's fields, the same summary the coach has always had by email.
 function reportFields(day) {
@@ -34171,7 +34199,8 @@ function paintSendStatus(day) {
   const upd = document.querySelector(`#complete-${day} .send-session-btn`);
   if (upd) upd.hidden = true;
   const dur = document.getElementById('dur-' + day), durMs = timerElapsedMs(day);
-  if (dur) { dur.hidden = !(durMs >= 60000); if (!dur.hidden) dur.textContent = 'Session duration ' + fmtClock(durMs); }   // the finished card's second line
+  const dman = durClockSure(day) ? 0 : durManOf(day);   // the minutes they typed, when the clock could not say
+  if (dur) { dur.hidden = !(durMs >= 60000 || dman); if (!dur.hidden) dur.textContent = dman ? 'Session duration ' + dman + ' min' : 'Session duration ' + fmtClock(durMs); }   // the finished card's second line
   if (window.IS_DEMO) {
     el.className = 'send-session-status';
     el.innerHTML = window.IS_FREE ? 'Saved on this phone. With your own programme it goes straight to your coach. <a href="/form.html">Apply →</a>'
@@ -34305,6 +34334,7 @@ function resetDay(day) {
   localStorage.removeItem(ATHLETE_ID + '_touched_d' + day);   // nothing left to call unfinished (DATA-02)
   localStorage.removeItem(ATHLETE_ID + '_whyearly_d' + day);  // why it ended early belongs to the session being reset
   localStorage.removeItem(ATHLETE_ID + '_clockasked_d' + day);  // the next start may be asked about again
+  localStorage.removeItem(durManKey(day)); { const di = durInput(day); if (di) di.value = ''; }   // the minutes typed for the session being reset
   // A report still waiting in the outbox for the session being reset never goes (an
   // earlier week's, for the same day, still does).
   const sess = sessOf(day);
@@ -34699,6 +34729,7 @@ function autoResetStaleDays() {
       localStorage.removeItem(completedKey);
       localStorage.removeItem(ATHLETE_ID + '_daynote_' + day.id);
       localStorage.removeItem(ATHLETE_ID + '_srpe_'    + day.id);
+      localStorage.removeItem(durManKey(day.id));
       localStorage.removeItem(ATHLETE_ID + '_sent_d'   + day.id);
       localStorage.removeItem(ATHLETE_ID + '_sentsig_d' + day.id);
       localStorage.removeItem(ATHLETE_ID + '_senton_d' + day.id);
@@ -34858,6 +34889,22 @@ function initDayWrapup() {
     });
     ta.addEventListener('click', e => e.stopPropagation());
   });
+  // How long did it take? Typed digits only; before Done nothing is stored (Done commits it, commitDurAsk()); after Done a change is saved like a changed rating.
+  document.querySelectorAll('.cd-in').forEach(inp => {
+    const day = inp.dataset.day;
+    let _durT = null;
+    inp.addEventListener('input', () => {
+      inp.value = normDigits(inp.value).replace(/\D/g, '').slice(0, 3);
+      if (!filed(day)) return;
+      const v = Math.round(Number(inp.value));
+      if (v >= 1 && v <= 720) localStorage.setItem(durManKey(day), String(v)); else localStorage.removeItem(durManKey(day));
+      try { finNoteAtDone(day); paintFinishSummary(day); } catch (e) { /* the summary is drawn again on the next paint */ }
+      clearTimeout(_durT);
+      recordSessionToCloud(day, true);
+      _durT = setTimeout(() => { recordSessionToCloud(day); refreshPendingReport(day); paintSendStatus(day); }, 1200);
+    });
+    inp.addEventListener('click', e => e.stopPropagation());
+  });
   document.querySelectorAll('.complete-rpe-buttons').forEach(group => {
     const key = group.dataset.key;
     const saved = localStorage.getItem(key);
@@ -34895,6 +34942,65 @@ function initDayWrapup() {
   });
 }
 
+// ── How long did it take? (2026-12-17; Amir and Codex: option 2 of the Exercise records' accuracy findings) ─────────────────────────────────────
+// A programme session's minutes come from the session clock, which only counts when the athlete started it. With none (or one that cannot be a
+// workout: under 10 minutes, over 12 hours) the finish card asks, optionally, how long the workout took. SAFEGUARDS, all kept: the field shows only on
+// a card that is ready (every set ticked, or Stop here taken with its two taps); it is never filled in for them and nothing is worked out from the
+// clock alone; what they type waits in the box and is stored (durMan, <id>_durman_<day>) only by Done, which already needs the rating, so a tap, a
+// Keep going, a reset or an abandoned session (fileUnfinished()) never stores minutes; a session with no set done is never saved at all (buildSessionData()).
+// The minutes then travel as the session's duration_min like a timed one's, and move_items() scores them like any other: nothing is scored twice.
+const DUR_SURE_MIN = 10;
+function sessionStampOwner(day) {
+  const onDay = sessionDateFor(day);
+  // Logic audit B-8 (2026-12-10): a session started before midnight and finished after it is filed under the finish day (onDay), but
+  // its check-in and clock are from the day before, and 6 h later (a rating at breakfast) sessionIsStale() called them leftovers, so the
+  // later save lost the check-in. A stamp from the day before the filing day, up to 12 h before that day began (no real session is longer),
+  // is this session's own too.
+  return t => {
+    const d = new Date(t); if (isNaN(d)) return false;
+    if (ymdLocal(d) === onDay || !sessionIsStale(t)) return true;
+    const f = onDay.split('-').map(Number), dayStart = new Date(f[0], f[1] - 1, f[2]).getTime();
+    return d.getTime() < dayStart && d.getTime() >= dayStart - 12 * 3600000;
+  };
+}
+// The session clock's minutes, only from a timer that belongs to this session (or one legitimately finished, e.g. just past midnight): a stale
+// timer left running by a never-finished day measures days, not minutes, and poisons the sRPE load.
+function sessionClockMin(day) {
+  const own = sessionStampOwner(day), t = loadTimer(day);
+  const started = !!(t && t.sessionStart && own(t.sessionStart));
+  return Math.round(((started || (t && t.finished)) ? timerElapsedMs(day) : 0) / 60000);
+}
+function durClockSure(day) { const m = sessionClockMin(day); return m >= DUR_SURE_MIN && m <= 720; }
+function durManKey(day) { return ATHLETE_ID + '_durman_' + day; }
+// The minutes the athlete typed for a session they have DONE; 0 for anything else
+function durManOf(day) {
+  if (!completedHere(localStorage.getItem(ATHLETE_ID + '_completed_d' + day))) return 0;
+  const v = Math.round(Number(localStorage.getItem(durManKey(day))));
+  return v >= 1 && v <= 720 ? v : 0;
+}
+// The minutes the finish screen and the summary show: the clock's, or (when it cannot be trusted) the athlete's own
+function durEffMin(day) { const c = Math.round(timerElapsedMs(day) / 60000); return durClockSure(day) ? c : (durManOf(day) || c); }
+function durInput(day) { return document.getElementById('durman-' + day); }
+// The question is on the card only when the clock cannot be trusted, for a programme day (a Library session has its own Minutes)
+function paintDurAsk(day) {
+  const row = document.querySelector(`#confirm-${day} .cd-ask, #complete-${day} .cd-ask`);
+  if (!row) return;
+  const offer = String(day) !== 'ws' && !durClockSure(day), inp = row.querySelector('.cd-in');
+  row.hidden = !offer;
+  if (!inp) return;
+  if (!offer) inp.value = '';
+  else if (completedHere(localStorage.getItem(ATHLETE_ID + '_completed_d' + day)) && document.activeElement !== inp) inp.value = durManOf(day) || '';   // after Done: what was saved
+}
+// Not ready (Keep going, a reset): whatever was typed goes. Nothing was stored.
+function clearDurDraft(day) { const i = durInput(day); if (i && !completedHere(localStorage.getItem(ATHLETE_ID + '_completed_d' + day))) i.value = ''; }
+// Done was tapped (rated, deliberate): only now do the typed minutes become the session's
+function commitDurAsk(day) {
+  const i = durInput(day), k = durManKey(day);
+  if (!i || durClockSure(day) || String(day) === 'ws') { localStorage.removeItem(k); return; }
+  const v = Math.round(Number(normDigits(i.value)));
+  if (v >= 1 && v <= 720) localStorage.setItem(k, String(v)); else localStorage.removeItem(k);
+}
+
 // Builds everything a finished (or partly finished) day needs: the same
 // human-readable summary the coach email uses, plus structured fields. Returns
 // null if nothing has been logged yet. Unlike emailing, this does NOT require a
@@ -34921,20 +35027,13 @@ function buildSessionData(day) {
   // its check-in and clock are from the day before, and 6 h later (a rating at breakfast) sessionIsStale() called them leftovers, so the
   // later save lost the check-in. A stamp from the day before the filing day, up to 12 h before that day began (no real session is longer),
   // is this session's own too.
-  const ownStamp = t => {
-    const d = new Date(t); if (isNaN(d)) return false;
-    if (ymdLocal(d) === onDay || !sessionIsStale(t)) return true;
-    const f = onDay.split('-').map(Number), dayStart = new Date(f[0], f[1] - 1, f[2]).getTime();
-    return d.getTime() < dayStart && d.getTime() >= dayStart - 12 * 3600000;
-  };
-  // Duration is only trustworthy from a timer that belongs to this session
-  // (or one legitimately finished, e.g. just past midnight) — a stale timer
-  // left running by a never-finished day measures days, not minutes, and
-  // poisons the sRPE load. Belt-and-braces: no real session is 12+ hours.
+  const ownStamp = sessionStampOwner(day);
+  // Duration is only trustworthy from a timer that belongs to this session (sessionClockMin()). When it is not (no timer, or under 10 minutes, or
+  // over 12 hours) and the athlete typed how long it took on the finish card AFTER tapping Done (durManOf()), their minutes are the duration;
+  // otherwise it is the clock's, exactly as before. Nothing is ever worked out from a timer alone.
+  const clockMin = sessionClockMin(day);
   const timerState = loadTimer(day);
-  const timerStartedToday = !!(timerState && timerState.sessionStart && ownStamp(timerState.sessionStart));
-  const durMs  = (timerStartedToday || (timerState && timerState.finished)) ? timerElapsedMs(day) : 0;
-  const durMin = Math.round(durMs / 60000);
+  const durMin = durClockSure(day) ? clockMin : (durManOf(day) || clockMin);
   const hasDur = durMin > 0 && durMin <= 720;
   const auLoad = (hasDur && sRpe) ? Math.round(Number(sRpe) * durMin) : null;
 

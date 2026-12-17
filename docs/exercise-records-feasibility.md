@@ -97,3 +97,44 @@ about 365 rows). Nothing is stored. The things that need to *remember* are:
 - **Weekdays do change between cycles** (13 of the 15 athletes with two or more cycles), so cycle-by-cycle weeks were necessary, not a precaution.
 - **Double counting is negligible** (5 athlete-days).
 - **Missing minutes is the one material accuracy concern.** A programme session's minutes come only from the in-app session timer (`program.html`, `hasDur`); with no timer started, or a stale one, the session has no duration, and Exercise uses the athlete's median of the last 120 days (60 if none). For the athletes who rarely use the timer, their Exercise (and so their records) is an estimate, and because the median moves a past day's Exercise can drift slightly without anything being logged. The card has always worked this way; records inherit it.
+
+## Sessions with no minutes: what was built (2026-12-17, Amir's option 2) and what was not
+
+**Built.** When a programme session has no trustworthy clock (none, under 10 minutes, or over 12 hours), the existing finish card shows one optional inline line,
+"How long did your workout take?" with a box and "min" («تمرینت چقدر طول کشید؟» · «دقیقه»). No popup, no extra step, nothing mandatory. A valid timed session (10 minutes to 12 hours)
+sees nothing and saves exactly as before. The minutes travel as the session's `duration_min` through the existing save, the fact is re-written by `career_observe_session()`, and
+`move_items()` scores them like any other: there is no second calculation. A record that still rests on a session whose minutes were never entered is labelled «تقریبی» (Estimated),
+on the records page and on a shared card and its caption; `exercise_records()` only flags the days (`est`), it works out nothing.
+
+**Safeguards (the field is optional, and it can never turn a tap into a workout):**
+
+| Case | What happens | Tested |
+|---|---|---|
+| Genuine workout, no clock, every set done | box shown, empty; the minutes are stored by Done (which already needs the rating) and saved as the duration | yes |
+| Timed session of 10 minutes or more | no box; the clock's minutes; nothing stored | yes |
+| Timer started by accident (2 minutes) | box offered, empty (the 2 minutes are not taken as the answer); skipped, it saves exactly as it always did | yes |
+| Accidental tap on Stop here | the first tap only arms it; nothing finished, saved or asked | yes |
+| No set done | never saved at all (`buildSessionData()` returns null) | yes |
+| Typed, then Keep going or a reset | the box is emptied; nothing was stored | yes |
+| Abandoned session, filed as it stands (`closeUnfinished()`) | no minutes stored or read; the existing fallback stands | yes |
+| Legitimate early finish (Stop here twice, rated, Done) | the minutes are saved | yes |
+| A change after Done | stored and re-sent like a changed rating; clearing it goes back to the fallback | yes |
+
+Nothing is prefilled, and nothing is inferred from timer activity alone. The typed number waits in the box and is stored only by Done (`commitDurAsk()`); `durManOf()` reads it only for a day that has been Done.
+
+**Not done, on purpose.** Nothing was changed for history: the 16 sessions already missing minutes keep the median fallback, and there is no way to tell, from the data, which of them were
+genuine workouts without a timer and which were accidental or abandoned completions. No scoring rule changed, no confirmed record, achievement or XP was touched, and no further live query was run.
+
+## Estimate drift (a separate study, `scripts/exercise-records/drift-check.mjs`, made-up athletes, no rule changed)
+
+A session with no minutes is given the athlete's median session length over the last 120 days (60 if none), worked out as of the date asked for. So the same past day's Exercise can change as the median moves.
+Played forward day by day (a session with 55 minutes that was never entered, 5.0 MET, so 68.75 Exercise minutes if entered):
+
+| Athlete | What the card shows for that day over the next 27 weeks | Largest change in a week | Error against the real 68.75 |
+|---|---|---|---|
+| steady (always 60) | 75.0, never moves | 0 | +6.3 |
+| varied (40 to 75) | 68.8 to 75.0 | 6.3 | 0 to +6.3 |
+| growing (45 → 80) | 60.0 to 88.8 | 1.9 | −8.8 to +20.0 |
+
+The movement itself is small (a few minutes, up to about 2 a week for an athlete whose sessions are lengthening); the larger error is that a median is not the real minutes. For an athlete with every session missing the
+number is a constant 75 per session: no drift, and no information. This is why a record that holds such a day is labelled, and why entering the minutes is the real fix. Nothing was changed to freeze the estimate (that would be a forward-only scoring change, left for a separate decision).

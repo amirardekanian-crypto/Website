@@ -72,6 +72,8 @@ end $stage171_goal$;
 --   life              Exercise minutes in all, since → through
 --   day / week / month  { v, d } the best (the earliest holder keeps it on a tie); week and month also say how many complete ones there were (n)
 --   wk                the last 16 complete weeks, oldest first: [{ d: first day, v: Exercise minutes }]  (each is 7 days)
+--   est               the days (since → today) with a programme session that has no minutes of its own: move_items() then uses the athlete's median, so
+--                     a record that holds one of those days is approximate (the phone says so, «تقریبی»). Only a flag: nothing is worked out here.
 --   qual              complete weeks that reached the goal; run = the longest run of them in a row; run_now = the run that ends the week before cur
 create or replace function public.exercise_records(p_athlete_id text, p_today date default null)
 returns jsonb
@@ -135,6 +137,10 @@ begin
       'month', (select jsonb_build_object('v', round(bm.v, 4), 'd', bm.mfrom, 'n', (select count(*) from mo)) from bm),
       'weeks', (select count(*) from wk), 'months', (select count(*) from mo),
       'wk', (select coalesce(jsonb_agg(jsonb_build_object('d', z.wfrom, 'v', round(z.v, 4)) order by z.wfrom), '[]'::jsonb) from (select * from wk order by wk.wfrom desc limit 16) z),
+      'est', (select coalesce(jsonb_agg(e.day order by e.day), '[]'::jsonb) from (
+               select distinct f.day from public.career_facts f
+                where f.athlete_id = p_athlete_id and f.void_at is null and f.kind in ('session_finished', 'session_finished_early') and f.day between v_since and v_today
+                  and not (case when (f.value ->> 'minutes') ~ '^\d{1,4}$' then (f.value ->> 'minutes')::int > 0 else false end)) e),   -- the same test move_items() uses for "no minutes"
       'qual', (select count(*) from wq where wq.q),
       'run', (select jsonb_build_object('n', br.n, 'from', br.rf, 'to', br.rt) from br),
       'run_now', coalesce((select i.n from isl i, cur where i.rt = cur.cfrom - 1), 0))

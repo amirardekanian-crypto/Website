@@ -43,6 +43,7 @@ Object.assign(P, {
   document: { querySelectorAll: () => [] },
   getDayCompletion: () => ({ done: 1, total: 1, missing: [], excused: [] }),
   loadTimer: () => null, timerElapsedMs: () => 0,
+  completedHere: () => false,
   loadReadiness: () => null, READINESS_QUESTIONS: [], readinessPlanLine: () => '',
   // The day the session is filed under (2026-10-12: its check-in and clock are judged by it). No clock or check-in here.
   sessionDateFor: () => '2026-01-01', ymdLocal: () => '2026-01-01', sessionIsStale: () => true,
@@ -62,6 +63,8 @@ vm.runInContext([
   // own exId is the only id; the fixtures carry none, and the grammar under test is unchanged.
   'var SPINE = null, SPINE_IDX = null;',
   slice(prog, 'program.html', "// ── The exercise's id in a log entry", '// ── Because (2026-09-24)'),
+  // How long did it take? (2026-12-17): the clock's minutes, and the minutes typed after Done; buildSessionData() reads both. No clock and no typed minutes here.
+  slice(prog, 'program.html', 'const DUR_SURE_MIN', '// Builds everything a finished'),
   slice(prog, 'program.html', 'function buildSessionData(day) {', '// Saves a permanent session record'),
   slice(prog, 'program.html', 'function parseSetText(t) {', 'function histFromRows('),
 ].join('\n'), P);

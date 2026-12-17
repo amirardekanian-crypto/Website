@@ -200,6 +200,23 @@ ok('transition · the three days between the cycles are a short block: no week t
 ok('transition · the run of 3 in cycle 1 is not joined to cycle 2\'s first week across the short block (that week is a run of 1)', [rTr.run && Number(rTr.run.n), Number(rTr.run_now)], [3, 1]);
 ok('transition · the week that holds today starts on the Thursday', rTr.cur.from, thisThu);
 
+// ── 8c. A session with no minutes is flagged, never re-scored ──────────────────────────────────────────────────────────────────────────
+// Three programme sessions: one with its minutes, one with none, one with "0". The two without are flagged by day (est); Exercise is whatever
+// move_items() makes of them (the athlete's median), and the flag changes nothing about that. Entering the minutes later (the fact is re-written
+// from session_history) clears the flag and the day's Exercise follows the pipeline's own number.
+await q(`insert into public.athlete_progress (athlete_id, data) values ('est', '{}') on conflict do nothing`);
+const eD = [add(today, -6), add(today, -5), add(today, -4)];
+await q(`insert into public.career_facts (athlete_id, kind, ref, day, value, source) values ('est', 'session_finished', 'p|e1', $1, '{"minutes":"60","plan_day":"1"}', 'training'), ('est', 'session_finished', 'p|e2', $2, '{"plan_day":"1"}', 'training'), ('est', 'session_finished', 'p|e3', $3, '{"minutes":"0","plan_day":"1"}', 'training')`, eD);
+const rEst = await rec('est', '2026-11-24');
+ok('est · the days whose session has no minutes are flagged, the day with its minutes is not', rEst.est, [eD[1], eD[2]]);
+const exOf = async d => Number((await q(`select exercise::float as x from public.movement_day('est', $1::date, $1::date)`, [d]))[0].x);
+ok('est · the flag leaves the number to the pipeline: the missing day is the median (60) at 5.0 MET ÷ 4', [await exOf(eD[0]), await exOf(eD[1])], [75, 75]);
+await q(`update public.career_facts set value = '{"minutes":"40","plan_day":"1"}' where athlete_id = 'est' and ref = 'p|e2'`);
+ok('est · once the minutes are entered the flag goes and the day is scored from them (40 × 5 ÷ 4)', [(await rec('est', '2026-11-24')).est, await exOf(eD[1])], [[eD[2]], 50]);
+await q(`insert into public.career_facts (athlete_id, kind, ref, day, value, source, void_at) values ('est', 'session_finished', 'p|e4', $1, '{"plan_day":"1"}', 'training', now())`, [add(today, -3)]);
+ok('est · a hidden (voided) session is not flagged', (await rec('est', '2026-11-24')).est, [eD[2]]);
+ok('est · none for an athlete whose sessions all have minutes', (await rec('long', L0)).est, []);
+
 // ── 9. corrections are the truth ────────────────────────────────────────────────────────────────────────────────────────────────────────
 // the long athlete's best day: delete its activity, the record moves; edit another's minutes, the record follows; nothing else is touched
 const bestDay = rLong.day.d;
