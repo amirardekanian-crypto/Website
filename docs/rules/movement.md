@@ -28,7 +28,7 @@ The decisions behind every line: [`../movement-section1-plan.md`](../movement-se
   row on the day's sheet (never a plan session or a Library workout) opens one sheet per kind from `get_activity_history()`: ACTUAL minutes and sessions (never weighted
   Exercise minutes or points), this week and last week to the same day, the average of four completed weeks, the best COMPLETED week and calendar month, the lifetime.
   The server works every number out. A week or month that began before tracking started stays in the totals but is never an average or a record, and a week before
-  tracking is never a zero. A generic Match is never tennis or padel. A record month is its exact first and last day. It pays no XP, has no goal, shows no up or down
+  tracking is never a zero. An entry from before Court Log (2026-11-21) stays in its kind's total and backdates nothing. A generic Match is never tennis or padel. A record month is its exact first and last day. It pays no XP, has no goal, shows no up or down
   colour and never pops up. Rules and limits: [`../ref/program-app/62-your-weeks.md`](../ref/program-app/62-your-weeks.md) → *Activity history*; checks:
   `scripts/activity-history/sql-check.mjs` (PGlite) and `scripts/headless/activity-history.js`.
 - Checks: `scripts/headless/movement.js` (the progress area), `scripts/movement-c/sql-check.mjs` (PGlite), `scripts/movement-c/test.js`.

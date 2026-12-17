@@ -154,7 +154,7 @@ const calls = p => p.evaluate(() => (window.__STUB.ahCalls || []).map(c => c.s))
       ok('and the chart hatches it', await p.evaluate(() => document.querySelectorAll('#hist-overlay .ah-c.is-part').length), 1);
       await shot(p, 'swim-part-390');
       await p.evaluate(() => { const d = document.querySelector('#hist-overlay details.mvs-how'); if (d) d.open = true; }); await settle(p);
-      ok('the notes say part-tracked weeks and months are never a best', /only count whole weeks and months that were tracked from their first day/.test(await txt(p)), true);
+      ok('the notes say part-tracked weeks and months are never a best', /Records only count whole weeks and months\. Earlier activity is still in your total\./.test(await txt(p)), true);
       await ctx.close();
       await ctx.close();
     }
@@ -169,7 +169,10 @@ const calls = p => p.evaluate(() => (window.__STUB.ahCalls || []).map(c => c.s))
       await shot(p, 'since21-390');
       await p.evaluate(() => openActHistory('run')); await H.until(p, () => /Best month/.test(document.querySelector('#hist-overlay .readiness-modal').innerText), 3000); await settle(p);
       s = await txt(p);
-      ok('an older entry moves the start back and its part-tracked first month is no best month: the best month is the next whole one', [/Since .*\d{4}/.test(s), /Best month .*1 \w{3} – .*\d{4}/.test(s)], [true, true]);
+      ok('an older exceptional entry: the total says it starts earlier, the notes say so, and the best month is never an old or part-tracked one', [/Lifetime Since .*\d{4}/.test(s), /Best month No completed month yet/.test(s) || /Best month .*1 \w{3} – .*\d{4}/.test(s)], [true, true]);
+      await p.evaluate(() => { const d = document.querySelector('#hist-overlay details.mvs-how'); if (d) d.open = true; }); await settle(p);
+      ok('an older exceptional entry: its note names the date and the tracked start', /An earlier entry from .*\d{4} is in your total\. Weeks before .*\d{4} are not tracked\./.test(await txt(p)), true);
+      await shot(p, 'older-entry-390');
       await ctx.close();
     }
 

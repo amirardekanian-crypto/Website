@@ -28578,13 +28578,15 @@ function ahHtml(series, j) {
     : `<div class="mvs-kv ah-rec"><span>Best week</span><b><span>No completed week yet</span></b></div>`;
   const bmo = bm ? `<div class="mvs-kv ah-rec"><span>Best month<small>${ahRangeY(bm.from, bm.to)}</small></span><b>${ahVal2(bm.mins, bm.n)}</b></div>`
     : `<div class="mvs-kv ah-rec"><span>Best month</span><b><span>No completed month yet</span></b></div>`;
-  const life2 = `<div class="mvs-kv ah-rec"><span>Lifetime<small>Since ${esc(ahYear(j.since))}</small></span><b>${ahVal2(life.mins, life.n)}</b></div>`;
+  const early = !!(j.first && String(j.first) < String(j.since));   // an exceptional entry from before tracking: in the total, never in the coverage
+  const life2 = `<div class="mvs-kv ah-rec"><span>Lifetime<small>Since ${esc(ahYear(early ? j.first : j.since))}</small></span><b>${ahVal2(life.mins, life.n)}</b></div>`;
   // 5. coverage, said plainly; and how it is counted, folded
-  const cov = j.floor && String(j.since) === String(j.floor) ? `Activities could be logged from ${ahYear(j.floor)}, so nothing earlier is here.`
+  const cov = early ? `An earlier entry from ${ahYear(j.first)} is in your total. Weeks before ${ahYear(j.since)} are not tracked.`
+    : j.floor && String(j.since) === String(j.floor) ? `Activities could be logged from ${ahYear(j.floor)}, so nothing earlier is here.`
     : `Counted from your first record, ${ahYear(j.since)}. Weeks before it are not shown as zero.`;
   const how = [cov].concat(
     series === 'match' ? ['A match does not say if it was tennis or padel, so it is kept on its own.'] : [],
-    ['Minutes are what you logged.', 'Best week and best month only count whole weeks and months that were tracked from their first day. A part-tracked one stays in your totals.',
+    ['Minutes are what you logged.', 'Records only count whole weeks and months. Earlier activity is still in your total.',
       'Not weighted for how hard it was. Editing or deleting an activity changes this history.', 'A record of what you did, not a target.']);
   const notes = `<details class="mvs-how"><summary><span>How this is counted</span><svg class="mvs-chv" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>${how.map(x => `<p>${esc(x)}</p>`).join('')}</details>`;
   return { body: `${now}${prev}${avg}${chart}<div class="ah-recs">${bwk}${bmo}${life2}</div>${notes}`, cat, label };

@@ -47,6 +47,9 @@ const act = (who, day, kind, mins, id) => db.query(`insert into public.activity_
 const plan = (who, day, dur, hidden) => db.query(`insert into public.session_history (athlete_id, day, completed_on, status, duration_min, hidden_at) values ($1, $2, $3::date, 'complete', $4, ${hidden ? 'now()' : 'null'})`, [who, ++nid, day, dur]);
 const lib = (who, day, slug, minutes, nominal) => db.query(`insert into public.library_sessions (athlete_id, slug, completed_on, minutes, duration_min) values ($1, $2, $3::date, $4, $5)`, [who, slug, day, minutes, nominal]);
 
+// Court Log is weeks old, so a long history cannot exist yet. Until section 7b, move the floor back (as it will be in a year), then restore it.
+await db.exec(`create or replace function public.activity_history_from() returns date language sql immutable as $$ select date '2026-01-01' $$`);
+const FIXLONG = {};
 // ── 1. LONG: 20 weeks of tennis (weeks 1 to 20 ago), one week with a double ──────────────────────────────────────────────────────────────
 // weekly minutes by weeks-ago: k=1..20 -> 60, with k=3 -> 240 (the best week) and k=2 -> 120; this week: Monday 90, and a Padel on Tuesday
 for (let k = 1; k <= 20; k++) await act('long', addDays(wk(k), 1), 'tennis', k === 3 ? 240 : k === 2 ? 120 : 60);
@@ -83,6 +86,7 @@ await act('long', addDays(wk(1), 0), 'match', 80);   // a generic match: never t
   ok('long: the best month spans its first and last day', [j.best_month.from.slice(8), /^\d\d$/.test(j.best_month.to.slice(8))], ['01', true]);
 }
 
+for (const [n, ser] of [['tennis', 'tennis'], ['padel', 'padel'], ['match', 'match']]) FIXLONG[n] = await hist('long', ser);
 // ── 3. SHORT and COVERAGE: tracking began 10 days ago; the weeks before are not zeros ─────────────────────────────────────────────────────
 await act('short', addDays(T, -10), 'run', 30);
 await act('short', addDays(T, -2), 'run', 40);
@@ -156,6 +160,7 @@ await act('short', addDays(T, -2), 'run', 40);
   ok('best: no completed week with minutes, no best week', [j.best_week, j.best_month], [null, null]);
 }
 
+await runSql(db, STAGE, 'stage173 (the real floor again)');
 // ── 7b. PART-TRACKED weeks and months stay in the totals and never become a record; an older exceptional entry moves the start back ───────
 const F = (await q(`select public.activity_history_from()::text as d`))[0].d;      // 2026-11-21, the first day Court Log could hold a row
 const dayN = iso => Math.round((new Date(iso) - new Date(W0)) / 86400000);
@@ -222,19 +227,30 @@ const span = (every, offset, mins, kindMins) => { const out = []; for (let i = o
   ok('and it matches the model', model(j), oracle(rows, F));
 }
 
-// an OLDER exceptional entry (a coach's or an import, before Court Log) moves the start back to its own day, for every kind the athlete logs
+// an OLDER exceptional entry (a coach's or an import, before Court Log): its minutes stay in its own kind's totals, and it moves NOBODY's tracking start
 {
-  const rows = [{ d: '2026-10-05', mins: 300 }, { d: '2026-10-20', mins: 300 }, { d: '2026-11-10', mins: 100 }, { d: '2026-11-25', mins: 100 }];
-  await seed('old', 'run', rows);
-  await act('old', addDays(F, 3), 'tennis', 60);
-  let j = await hist('old', 'run');
-  ok('older entry: tracking starts on its own day, not on 21 Nov', j.since, '2026-10-05');
-  ok('older entry: it matches the model', model(j), oracle(rows, '2026-10-05'));
-  ok('older entry: October began before the first record, so its 600 minutes are in the lifetime but October is no best month (November is)',
-    [j.life.mins, j.best_month && j.best_month.from, j.best_month && j.best_month.mins], [800, '2026-11-01', 200]);
-  j = await hist('old', 'tennis');
-  ok('older entry: another kind of the same athlete starts there too', [j.since, j.life.mins], ['2026-10-05', 60]);
-  ok('older entry: the weeks before 21 Nov are tracked from 5 Oct on (a zero there is real), and the week before it is not', [j.weeks.filter(w => w.from >= '2026-10-05').every(w => w.cov && w.full), j.weeks.filter(w => w.from < '2026-10-05').every(w => !w.cov)], [true, true]);
+  const oldRuns = [{ d: '2026-10-05', mins: 300 }, { d: '2026-10-20', mins: 300 }, { d: '2026-11-10', mins: 100 }];
+  const newRuns = [{ d: addDays(F, 4), mins: 100 }, { d: addDays(F, 11), mins: 40 }];
+  const rows = await seed('old', 'run', oldRuns.concat(newRuns));
+  const trows = await seed('old', 'tennis', [{ d: addDays(F, 3), mins: 60 }, { d: addDays(F, 10), mins: 60 }]);
+  const start = addDays(F, 3);                                           // the first record on or after 21 Nov, whatever the kind
+  let jr = await hist('old', 'run'), jt = await hist('old', 'tennis');
+  ok('older entry: tracking still starts at the first record from 21 Nov, for the sport that has the old entry', jr.since, start);
+  ok('older entry: and for every other sport (nothing is backdated across sports)', jt.since, start);
+  ok('older entry: the old minutes (700) and the tracked ones (140) are all in that sport\'s total', [jr.life.mins, jr.life.n], [840, 5]);
+  ok('older entry: the other sport\'s total is its own', [jt.life.mins, jt.life.n], [120, 2]);
+  ok('older entry: the run model agrees (totals include the old rows, nothing before the start is a record or a zero)', model(jr), oracle(rows, start));
+  ok('older entry: the tennis model agrees', model(jt), oracle(trows, start));
+  ok('older entry: no week before the start is tracked, so none is drawn as a zero and none can be a record',
+    [jr.weeks.every(w => w.cov === (addDays(w.from, 6) >= start)), jr.best_week === null || jr.best_week.from >= start], [true, true]);
+  ok('older entry: October and the 10 Nov run are never a best week or a best month (the old minutes are bigger than anything tracked)',
+    [jr.best_week === null || jr.best_week.mins <= 140, jr.best_month === null], [true, true]);
+  ok('older entry: the first row of the sport is reported (so the sheet can say its total starts earlier)', [jr.first, jt.first], ['2026-10-05', addDays(F, 3)]);
+  // an athlete whose only record is the exceptional entry: tracking starts today, nothing is a zero, the entry is in the total
+  await act('onlyold', '2026-10-05', 'run', 300);
+  const jo = await hist('onlyold', 'run');
+  ok('only an exceptional entry: tracking starts today; the total keeps it; no average, no last week, no record', [jo.since, jo.life.mins, jo.avg4.have, jo.prev, jo.best_week, jo.best_month], [T, 300, 0, null, null, null]);
+  ok('only an exceptional entry: another sport is tracked from today and empty', [(await hist('onlyold', 'tennis')).since, (await hist('onlyold', 'tennis')).life.n], [T, 0]);
 }
 
 // a heavy part-tracked week must not beat a lighter whole week
@@ -280,7 +296,8 @@ const span = (every, offset, mins, kindMins) => { const out = []; for (let i = o
 if (process.argv.includes('--write-fixtures')) {
   const fs = await import('node:fs');
   const out = { _note: 'The answers get_activity_history() gave for synthetic athletes (stage173). Written by scripts/activity-history/sql-check.mjs --write-fixtures; the phone test shifts every date by the days between "today" here and its own.', today: T, answers: {} };
-  for (const [name, who, series] of [['tennis', 'long', 'tennis'], ['padel', 'long', 'padel'], ['match', 'long', 'match'], ['run', 'short', 'run'], ['cycling', 'wed', 'cycling'], ['football', 'none', 'football'], ['swim', 'hv', 'swim'], ['runold', 'old', 'run'], ['since21', 's1', 'tennis']]) out.answers[name] = await hist(who, series);
+  for (const k of Object.keys(FIXLONG)) out.answers[k] = FIXLONG[k];
+  for (const [name, who, series] of [['run', 'short', 'run'], ['cycling', 'wed', 'cycling'], ['football', 'none', 'football'], ['swim', 'hv', 'swim'], ['runold', 'old', 'run'], ['since21', 's1', 'tennis']]) out.answers[name] = await hist(who, series);
   fs.writeFileSync(path.join(HERE, 'fixtures.json'), JSON.stringify(out, null, 1) + '\n');
   console.log('fixtures written');
 }

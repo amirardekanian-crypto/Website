@@ -20,11 +20,13 @@
 --     follows them. 'match' stays 'match' (it names no sport, so it is never tennis or padel); 'other' stays 'other'. A legacy 'gym' row on a day
 --     with a plan session is left out, exactly as move_items() leaves it out.
 --   • TRACKING STARTS on the athlete's first record anywhere (an activity, a plan session or a Library workout: the first sign they were using the app),
---     and never before the day Court Log existed, EXCEPT that an older activity row (a coach's, an import) moves the start back to its own day: a row
---     is evidence, so the start is never later than the athlete's oldest activity.
---   • A week or a calendar month that began before that day is only PARTLY tracked. Its minutes and sessions are real: they stay in the lifetime, in
---     this week and last week, and in the chart (hatched). But it is never an average, never a best week and never a best month, because the days
---     before the start are not zeros, they are unknown. The best week and month are therefore COMPLETED periods that were tracked from their first day.
+--     and never before the day Court Log existed. An activity row dated BEFORE that day (a coach's, an import) is an exception: its minutes stay in
+--     that kind's lifetime, but it does not move the start for any kind. One old entry says nothing about the weeks around it, so it never makes
+--     those weeks tracked, never makes a week without entries a zero, and never makes a period eligible for a record. With no other record at all, the
+--     start is today.
+--   • A week or a calendar month that began before that day is only PARTLY tracked (or not tracked at all). Its minutes and sessions are real: they stay in
+--     the lifetime, in this week and last week, and in the chart (hatched). But it is never an average, never a best week and never a best month, because
+--     the days before the start are not zeros, they are unknown. The best week and month are therefore COMPLETED periods tracked from their first day.
 --   • The current week is a week in progress: "last week" is compared over the same number of days.
 --
 -- Safe to re-run.
@@ -85,18 +87,18 @@ begin
   v_wk0 := v_today - ((extract(dow from v_today)::integer - v_wd + 7) % 7);         -- this week's first day
   v_el := v_today - v_wk0;                                                           -- days of it gone: 0 to 6
 
-  -- Where tracking starts: the first record anywhere (an activity, a plan session, a Library workout), never before the day Court Log existed,
-  -- except that an OLDER activity of this athlete (any kind: a coach's, an import) moves the start back to its own day
+  -- Where tracking starts: the first record anywhere (an activity, a plan session, a Library workout), never before the day Court Log existed.
+  -- An activity dated before that day is an exceptional entry: it counts in its kind's totals and moves nobody's start.
+  v_floor := public.activity_history_from();
   select min(a.day) into v_act from public.activity_log a where a.athlete_id = p_athlete_id and a.day <= v_today;
   select min(x.d) into v_any from (
-    select v_act as d
+    select min(a.day) as d from public.activity_log a where a.athlete_id = p_athlete_id and a.day >= v_floor and a.day <= v_today
     union all select min(l.completed_on) from public.library_sessions l where l.athlete_id = p_athlete_id and l.completed_on <= v_today
     union all select min(s.completed_on) from public.session_history s where s.athlete_id = p_athlete_id and s.hidden_at is null and s.completed_on <= v_today) x;
-  if v_any is null then
+  if v_any is null and v_act is null then
     return jsonb_build_object('series', v_ser, 'today', v_today, 'week_from', v_wk0, 'empty', true);
   end if;
-  v_floor := public.activity_history_from();
-  v_from := least(greatest(v_any, v_floor), coalesce(v_act, greatest(v_any, v_floor)));
+  v_from := case when v_any is null then v_today else greatest(v_any, v_floor) end;  -- only exceptional entries: tracking starts today (greatest() skips a null)
   v_wfirst := v_wk0 - 7 * ((v_wk0 - v_from + 6) / 7);                                -- the first week that holds a tracked day
 
   select min(r.d), max(r.d) into v_sfirst, v_slast from public.activity_history_rows(p_athlete_id, v_ser, v_today) r;

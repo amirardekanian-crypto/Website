@@ -50,7 +50,7 @@ function reads the table directly and adds nothing to store.
 - **One sheet per activity** (`openActHistory()`), reusing the sheet frame, activity icons, kind colours, type scale and `mvs-*` rows: this week so far, last
   week to the same day, the average week of the last four completed weeks (shown only with four tracked weeks, else "After 4 full weeks (2 of 4)"), a 12-week
   chart (a week before tracking is a dotted line, a part-tracked week is hatched), the best completed week and calendar month with their exact dates, the
-  total since tracking began and where it starts, and a folded *How this is counted*. **A week or month that began before tracking started stays in the totals,
+  total since tracking began and where it starts, and a folded *How this is counted*. **An entry from before Court Log (a coach's, an import) stays in its own kind's total and moves nobody's tracking start.** **A week or month that began before tracking started stays in the totals,
   this week and the chart with its real minutes, but is never an average, a best week or a best month.** A calendar month is shown as its first and last day,
   never a month name, because a Gregorian month is not one Shamsi month in Farsi. Presented as a record: no goal, no target, no up or down colour, no celebration, no XP.
 - **‹ Back** returns to the day; the answer is kept for the visit and cleared when the day's items change; nothing loads until the tap.
@@ -60,7 +60,7 @@ function reads the table directly and adds nothing to store.
 
 | Check | Result |
 |---|---|
-| `scripts/activity-history/sql-check.mjs` (PGlite, the stage applies twice, 17 synthetic athletes, including realistic short histories since 21 Nov 2026 held to an independent brute-force model, a part-tracked first week and month, a heavy part-tracked week that must not be the best, an older exceptional entry, a retried write, edit, delete, legacy gym, phone a day ahead, ties, empty, wrong athlete, plan and Library refused as series) | **58 / 58** |
+| `scripts/activity-history/sql-check.mjs` (PGlite, the stage applies twice, 18 synthetic athletes, including realistic short histories since 21 Nov 2026 held to an independent brute-force model, a part-tracked first week and month, a heavy part-tracked week that must not be the best, an older exceptional entry that must not backdate any sport (a cross-sport test), an athlete whose only record is such an entry, a retried write, edit, delete, legacy gym, phone a day ahead, ties, empty, wrong athlete, plan and Library refused as series) | **64 / 64** |
 | `scripts/headless/activity-history.js` (the link only on activities, the sheet from the SQL's own answers, Back, the visit's copy, coverage, exact record dates, part-tracked week, since-21-Nov and older-entry histories, match, empty, no stage173, no signal, 320 and 390 px, dark, Farsi with no English left) | **50 / 50** |
 | `scripts/check_type_scale.py` | OK |
 | Related core suites (`check.js progress sheets farsi look day home`): see the final report | |

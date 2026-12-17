@@ -173,8 +173,10 @@ the shared sheet with ‹ Back to the day (`openActHistory()`).
 - **The data**: `get_activity_history(athlete, kind, today, week_from)` (`supabase/stage173_activity_history.sql`, read-only, no table, nothing to back up or erase). The
   phone sends its own day and this week's first day, so weeks are 7 days from that weekday exactly as `mvcWeeks()` draws them. It is read on the tap, kept for the visit
   (`_ahCache`, cleared when the day's items change) and never on a paint. `get_five_weeks()` is unchanged.
-- **Tracking start**: the athlete's first record anywhere (an activity, plan session or Library workout), never before Court Log existed (2026-11-21), except that an older
-  activity row (a coach's, an import) moves the start back to its own day.
+- **Tracking start**: the athlete's first record anywhere (an activity, plan session or Library workout) from 2026-11-21 on, the same for every kind. An activity dated BEFORE
+  Court Log existed (a coach's, an import) is an exceptional entry: its minutes stay in its own kind's total (the Lifetime line then says "Since" its date, and a folded
+  note says so), but it never backdates coverage for any kind, never makes the weeks around it zeros and never makes a period eligible for a record. An athlete whose only
+  record is such an entry is tracked from today.
 - **What is never guessed**: a week before the start is *not tracked*, never a zero. A week or calendar month that began before the start is PART-TRACKED: its minutes stay
   in the lifetime, this week, last week and the chart (hatched), but it is never in the average and never a best week or best month. A record month is shown as its first
   and last day, never a month name (a Gregorian month is not one Shamsi month). A `match` is never counted as tennis or padel; a legacy gym row on a plan day is left out as

@@ -26,7 +26,7 @@
     "mins": 60
    },
    "first": "2026-07-28",
-   "floor": "2026-11-21",
+   "floor": "2026-01-01",
    "since": "2026-07-28",
    "today": "2026-12-17",
    "weeks": [
@@ -156,7 +156,7 @@
     "mins": 0
    },
    "first": "2026-12-14",
-   "floor": "2026-11-21",
+   "floor": "2026-01-01",
    "since": "2026-07-28",
    "today": "2026-12-17",
    "weeks": [
@@ -276,7 +276,7 @@
     "mins": 80
    },
    "first": "2026-12-07",
-   "floor": "2026-11-21",
+   "floor": "2026-01-01",
    "since": "2026-07-28",
    "today": "2026-12-17",
    "weeks": [
@@ -865,14 +865,14 @@
     "mins": 0
    },
    "avg4": {
-    "n": 0.3,
-    "have": 4,
-    "mins": 25
+    "n": null,
+    "have": 2,
+    "mins": null
    },
-   "last": "2026-11-25",
+   "last": "2026-12-02",
    "life": {
-    "n": 4,
-    "mins": 800
+    "n": 5,
+    "mins": 840
    },
    "prev": {
     "n": 0,
@@ -882,7 +882,7 @@
    },
    "first": "2026-10-05",
    "floor": "2026-11-21",
-   "since": "2026-10-05",
+   "since": "2026-11-24",
    "today": "2026-12-17",
    "weeks": [
     {
@@ -894,66 +894,66 @@
     },
     {
      "n": 1,
-     "cov": true,
+     "cov": false,
      "from": "2026-10-05",
-     "full": true,
+     "full": false,
      "mins": 300
     },
     {
      "n": 0,
-     "cov": true,
+     "cov": false,
      "from": "2026-10-12",
-     "full": true,
+     "full": false,
      "mins": 0
     },
     {
      "n": 1,
-     "cov": true,
+     "cov": false,
      "from": "2026-10-19",
-     "full": true,
+     "full": false,
      "mins": 300
     },
     {
      "n": 0,
-     "cov": true,
+     "cov": false,
      "from": "2026-10-26",
-     "full": true,
+     "full": false,
      "mins": 0
     },
     {
      "n": 0,
-     "cov": true,
+     "cov": false,
      "from": "2026-11-02",
-     "full": true,
+     "full": false,
      "mins": 0
     },
     {
      "n": 1,
-     "cov": true,
+     "cov": false,
      "from": "2026-11-09",
-     "full": true,
+     "full": false,
      "mins": 100
     },
     {
      "n": 0,
-     "cov": true,
+     "cov": false,
      "from": "2026-11-16",
-     "full": true,
+     "full": false,
      "mins": 0
     },
     {
      "n": 1,
      "cov": true,
      "from": "2026-11-23",
-     "full": true,
+     "full": false,
      "mins": 100
     },
     {
-     "n": 0,
+     "n": 1,
      "cov": true,
      "from": "2026-11-30",
      "full": true,
-     "mins": 0
+     "mins": 40
     },
     {
      "n": 0,
@@ -970,22 +970,17 @@
      "mins": 0
     }
    ],
-   "nweeks": 11,
+   "nweeks": 4,
    "series": "run",
    "elapsed": 3,
    "best_week": {
     "n": 1,
-    "to": "2026-10-25",
-    "from": "2026-10-19",
-    "mins": 300
+    "to": "2026-12-06",
+    "from": "2026-11-30",
+    "mins": 40
    },
    "week_from": "2026-12-14",
-   "best_month": {
-    "n": 2,
-    "to": "2026-11-30",
-    "from": "2026-11-01",
-    "mins": 200
-   }
+   "best_month": null
   },
   "since21": {
    "now": {
