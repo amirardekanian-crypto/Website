@@ -37,7 +37,7 @@
      can never disagree about what a prescription says. See chips-selftest.html. -->
 <script src="/assets/js/chips.js?v=20261203c"></script>
 <!-- The habit engine: what a habit is and when it is met (the athlete app loads the same file). The habit grid and Athletes -> Habits draw what it answers. -->
-<script defer src="/assets/js/habits-core.js?v=6" onload="window.habEngineReady && habEngineReady()" onerror="window.habEngineFailed && habEngineFailed()"></script>
+<script defer src="/assets/js/habits-core.js?v=7" onload="window.habEngineReady && habEngineReady()" onerror="window.habEngineFailed && habEngineFailed()"></script>
 <script defer src="/assets/js/goals-core.js?v=1"></script>
 <!-- The recovery rules (round 14, 2026-11-24): Footprint's thresholds as window.AAREC, the file the athlete app reads, built from recovery/*.toml.
      The "big day" pill beside a session's RPE is footprintOfC() on them (no rules: no pill). -->
@@ -2238,6 +2238,7 @@ const TABLE_KEYS = {
   session_history: ['athlete_id', 'day', 'completed_on'], hab_notes: ['athlete_id', 'day'],
   hab_titles: ['athlete_id', 'title'], hab_season_results: ['athlete_id', 'starts_on'],
   library_categories: ['kind', 'id'], library_sessions: ['athlete_id', 'slug', 'completed_on'], activity_log: ['id'], steps_targets: ['athlete_id', 'from_day'],
+  movement_overlap: ['athlete_id', 'src', 'ref', 'day'],
   assess_results: ['player_id', 'test', 'day'], affiliates: ['code'], assess_accounts: ['user_id'],
   assess_content: ['key'], tps_content: ['key'], tps_accounts: ['user_id'], athlete_identities: ['user_id'],
   library: ['slug'], buyer_notes: ['user_id'],
@@ -3098,6 +3099,8 @@ const BACKUP_TABLES = [
   'library', 'library_categories', 'library_sessions',
   // Court Log (stage116): what athletes logged outside their plan (tennis, padel, matches, runs). Coaching data, kept for good.
   'activity_log',
+  // Steps, Exercise and Total Movement (stage169): an athlete's own steps answer for a programme or Library session. Coaching data, kept for good.
+  'movement_overlap',
   // Your Number (stage125): the personal Steps target Amir set for an athlete, one row per change. Coaching data, kept for good.
   'steps_targets',
   // The cycle's outcomes, judged (stage153, 2026-12-08): Amir's Reached / Not reached for each outcome. Coaching data, kept for good.
@@ -4016,7 +4019,8 @@ async function hardRefresh() {
   loadLevels._done = false; resetBoard(); S.assess = null; S.course = null; S.spine = null;
   LOAD_ERR.assess = LOAD_ERR.course = LOAD_ERR.spine = '';
   S.callLogs = {};   // cached per athlete for the page's life: a failed read stuck as "No call logs yet"
-  S.actAth = {}; S.actAll = null; S.actErr = { one: '', all: '' }; LOAD_ERR.activity = '';   // court time is read again (the file's grid, Athletes -> Habits)
+  S.actAth = {}; S.actAll = null; S.actErr = { one: '', all: '' }; LOAD_ERR.activity = '';
+  S.mvcDays = undefined; _mvcIn = null;   // stage169: the server's Steps days are read again   // court time is read again (the file's grid, Athletes -> Habits)
   S.game = {}; S.gameOff = false;   // their game lines (stage96) are read again when a file is opened
   try { await loadAll(); } catch (e) { $('content').innerHTML = `<p class="empty">Could not load: ${esc(e.message)}</p>`; return; }
   render();
@@ -6523,7 +6527,28 @@ const habTgtC = (h, d) => h.id === 'steps' && _habWho ? stepsTargetOnC(_habWho, 
 // null when the court time did not load, then the typed number stands and the banner says why).
 // The day's steps as the athlete's row shows them: typed plus the activity's whole worth (2026-11-24, Amir: "it should go up, doesnt need
 // to give xp if its more than enough"; program.html mvAll). Done is the same either way: the capped credit already reaches the target.
+// ── STEPS FROM THE SWITCH-OVER (stage169) ──
+// From movement_from() a day's Steps is the server's own day (coach_movement_days(): outside steps + the capped exercise credit, against the day's
+// target), never worked out here: there is no third copy of that arithmetic. A server without stage169 answers nothing and every day reads as before.
+async function loadMvcDaysC() {
+  if (DEMO || S.mvcDays !== undefined) return;
+  if (_mvcIn) return _mvcIn;
+  _mvcIn = (async () => {
+    try {
+      const t = todayKey(), res = await sb.rpc('coach_movement_days', { p_from: addDays(t, -(HAB_SPAN - 1)), p_to: t });
+      if (res.error) { S.mvcDays = null; return; }
+      const by = {};
+      (res.data || []).forEach(r => { ((by[r.athlete_id] = by[r.athlete_id] || {}))[String(r.day).slice(0, 10)] = r; });
+      S.mvcDays = by;
+    } catch (e) { S.mvcDays = null; }
+  })();
+  return _mvcIn;
+}
+let _mvcIn = null;
+function mvcDayC(id, d) { const m = S.mvcDays && S.mvcDays[id]; return m && m[d] ? m[d] : null; }
 function habValC(H, h, d, by) {
+  const mv = h.id === 'steps' && _habWho ? mvcDayC(_habWho, d) : null;
+  if (mv) return Math.round(Number(mv.progress) || 0);   // stage169: the server's day
   const v = H.valOf(d, h.id);
   if (!(h.id === 'steps' && by && by[d] && d >= MOVE_FROM_C)) return v;
   const c = moveCreditOfC(by[d], habTgtC(h, d), d);
@@ -6532,6 +6557,12 @@ function habValC(H, h, d, by) {
 const habDoneC = (H, h, d, by) => h.id === 'steps' ? habValC(H, h, d, by) >= habTgtC(h, d) : H.isDone(h, d);
 // "2,000 walked + 7,000 from Tennis" (program.html's own line); '' on a day with no credit.
 function habStepsTitleC(H, h, d, by) {
+  const mv = h.id === 'steps' && _habWho ? mvcDayC(_habWho, d) : null;   // stage169: the phone's own line
+  if (mv) {
+    const rec = mv.recorded == null ? null : Number(mv.recorded), cap = Number(mv.captured) || 0, sp = Math.min(Number(mv.credit) || 0, Number(mv.progress) - (rec == null ? 0 : rec - cap));
+    if (!(cap > 0) && !(sp > 0)) return '';
+    return rec == null ? `+${H.fmtVal(h, sp)} exercise credit · steps not entered` : `${H.fmtVal(h, rec)} recorded${cap > 0 ? ` − ${mv.est ? '≈' : ''}${H.fmtVal(h, cap)} in exercise` : ''}${sp > 0 ? ` + ${H.fmtVal(h, sp)} exercise credit` : ''}`;
+  }
   if (h.id !== 'steps' || !by || !by[d] || d < MOVE_FROM_C) return '';
   const cc = moveCreditOfC(by[d], habTgtC(h, d), d), c = Math.max(cc.steps, Number(cc.raw) || 0);
   if (c <= 0) return '';
@@ -6563,7 +6594,7 @@ function habBindScored(H, a, by) {
   Object.keys(view).forEach(d => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
     const v = habValC(H, h, d, by), t = habTgtC(h, d);
-    if (!(v > 0) || (t === g && !(by && by[d]))) return;
+    if (!(v > 0) || (t === g && !(by && by[d]) && !mvcDayC(a.id, d))) return;
     view[d] = Object.assign({}, view[d], { steps: Math.min(v, t) * g / t });
   });
   H.bind(r.cfg, view, { day: null });
@@ -6631,6 +6662,7 @@ function activityOf(id) {
   return _actIn[id];
 }
 async function activityRead(id) {
+  await loadMvcDaysC();   // stage169: the server's Steps days, read with the court time
   let r;
   try { r = await selectAll('activity_log', 'id,athlete_id,day,kind,minutes,effort,watch', null, q => q.eq('athlete_id', id).gte('day', addDays(todayKey(), -(HAB_SPAN - 1)))); }
   catch (e) { r = { data: null, error: e }; }
@@ -6646,6 +6678,7 @@ async function activityRead(id) {
 async function loadActAll() {
   if (DEMO || S.actAll || _actAllBusy || S.actErr.all) return;
   _actAllBusy = true;
+  await loadMvcDaysC();   // stage169
   let r;
   try { r = await selectAll('activity_log', 'id,athlete_id,day,kind,minutes,effort,watch', null, q => q.gte('day', addDays(todayKey(), -6))); }
   catch (e) { r = { data: null, error: e }; }
@@ -8500,11 +8533,14 @@ async function stepsTargetsC(id) {
   return v;
 }
 // Their usual: the median of the typed steps on the last 14 days before today (a day with no number is left out), and how many days.
+// stage169: from the switch-over a day's number is its reliable outside-exercise steps (the server's day, coach_movement_days()), as
+// steps_auto_pick() reads it; a day with an estimate or an unknown overlap is left out. Before it, and with no server days, the typed steps.
 function stepsUsualC(blob, id, today) {
   const log = jparse(blob ? blob[id + '_hab_log'] : null) || {};
   const vals = [];
   for (let i = 1; i <= 14; i++) {
-    const d = addDays(today, -i), v = log[d] && typeof log[d] === 'object' ? Number(log[d].steps) : NaN;
+    const d = addDays(today, -i), mv = mvcDayC(id, d);
+    const v = mv ? (mv.recorded != null && mv.outside != null && !mv.est ? Number(mv.outside) : NaN) : log[d] && typeof log[d] === 'object' ? Number(log[d].steps) : NaN;
     if (isFinite(v) && v > 0) vals.push(v);
   }
   if (!vals.length) return { n: 0, usual: 0 };

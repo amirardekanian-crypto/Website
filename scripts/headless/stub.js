@@ -79,6 +79,7 @@
       if (S.actErr) return res({ data: null, error: { message: S.actErr, code: 'P0001' }, status: 400 });
       var row = { id: params.p_id, athlete_id: params.p_athlete_id, day: params.p_day, kind: params.p_kind, minutes: params.p_minutes, effort: params.p_effort,
         watch: !!params.p_watch };   // stage154: Already in my steps
+      if ('p_steps_in' in params) row.steps_in = params.p_watch ? params.p_steps_in : null;   // stage169: the athlete's own number (null = the estimate)
       var fw = S.fiveWeeks, seen = false;
       var COURT = ['tennis', 'padel', 'match', 'beach_tennis', 'pickleball', 'squash', 'badminton'];
       if (fw && fw.weeks) fw.weeks.forEach(function (w) { (w.days || []).forEach(function (d) { if (d.id === row.id) seen = true; }); });
@@ -95,6 +96,10 @@
       if (fw && fw.weeks && !seen && S.moveAdd) fw.weeks.forEach(function (w) {
         if (row.day >= w.from && row.day <= w.to && w.move) { w.move.total += S.moveAdd; if (w.move.total >= ((fw.move || {}).line || 300) && S.moveXp) w.move.xp = S.moveXp; }
       });
+      // stage169 (scripts/headless/movement.js): `mvcItem` = the item the server's movement_items() would add for this row (a test knob, never the
+      // arithmetic), put in fiveWeeks.mvc.items with the row's day, id, answer and number
+      if (fw && fw.mvc && Array.isArray(fw.mvc.items) && !seen && S.mvcItem) fw.mvc.items.push(Object.assign({}, S.mvcItem, { day: row.day, src: 'act', ref: String(row.id), kind: row.kind,
+        on: !!row.watch && S.mvcItem.rate !== 0, 'in': row.steps_in == null ? null : row.steps_in }));
       S.actLog = (S.actLog || []).concat(seen ? [] : [row]);
       try { var c1 = JSON.parse(localStorage.getItem('__stubcfg') || '{}'); c1.fiveWeeks = fw; localStorage.setItem('__stubcfg', JSON.stringify(c1)); } catch (e) {}
       return res({ data: row, error: null, status: 200 });
@@ -113,9 +118,18 @@
       if (S.fiveWeeks && S.fiveWeeks.weeks) S.fiveWeeks.weeks.forEach(function (w) { (w.days || []).forEach(put); });
       if (S.fiveWeeks && Array.isArray(S.fiveWeeks.acts)) S.fiveWeeks.acts.forEach(put);
       if (!er) return res({ data: null, error: { message: 'activity:gone', code: 'P0001' }, status: 400 });
-      S.editLog = (S.editLog || []).concat([{ id: params.p_id, minutes: params.p_minutes, effort: params.p_effort, watch: !!params.p_watch }]);
+      S.editLog = (S.editLog || []).concat([{ id: params.p_id, minutes: params.p_minutes, effort: params.p_effort, watch: !!params.p_watch, steps_in: 'p_steps_in' in params ? params.p_steps_in : undefined }]);
       try { var c3 = JSON.parse(localStorage.getItem('__stubcfg') || '{}'); c3.fiveWeeks = S.fiveWeeks; localStorage.setItem('__stubcfg', JSON.stringify(c3)); } catch (e) {}
       return res({ data: { id: params.p_id, day: er.day, kind: er.kind, minutes: params.p_minutes, effort: params.p_effort, watch: !!params.p_watch, told: !!er.told }, error: null, status: 200 });
+    }
+    // stage169: set_overlap() answers a programme or Library session's steps question (`ovlErr` = a message to refuse with); kept in fiveWeeks.mvc
+    if (name === 'set_overlap') {
+      if (S.ovlErr) return res({ data: null, error: { message: S.ovlErr, code: 'P0001' }, status: 400 });
+      S.ovlLog = (S.ovlLog || []).concat([{ src: params.p_src, ref: params.p_ref, day: params.p_day, watch: params.p_watch, steps_in: params.p_steps_in }]);
+      var mf = S.fiveWeeks && S.fiveWeeks.mvc;
+      if (mf && Array.isArray(mf.items)) mf.items.forEach(function (i) { if (i.src === params.p_src && String(i.ref) === String(params.p_ref) && i.day === params.p_day) { i.on = !!params.p_watch && i.rate !== 0; i['in'] = params.p_watch ? params.p_steps_in : null; } });
+      try { var c4 = JSON.parse(localStorage.getItem('__stubcfg') || '{}'); c4.fiveWeeks = S.fiveWeeks; localStorage.setItem('__stubcfg', JSON.stringify(c4)); } catch (e) {}
+      return res({ data: { src: params.p_src, ref: params.p_ref, day: params.p_day, watch: params.p_watch, steps_in: params.p_watch ? params.p_steps_in : null }, error: null, status: 200 });
     }
     if (name === 'delete_activity') {
       var gone = false;

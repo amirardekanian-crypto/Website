@@ -34,6 +34,7 @@ The layers, the rules-file list and the house rules for writing them are in [`do
 | [`docs/rules/achievements.md`](docs/rules/achievements.md) | Achievements as the Trophy Room (2026-12-15): the shelf, Within reach, Your collection |
 | [`docs/rules/crew-feed.md`](docs/rules/crew-feed.md) | the Crew tab's feed since round 10: the heart, replies that fold, Trained Today, Add Yours |
 | [`docs/rules/habits-in-app.md`](docs/rules/habits-in-app.md) | the habits where they live now: Today's card, the habit half of Progress, the list |
+| [`docs/rules/movement.md`](docs/rules/movement.md) | Steps, Exercise and Total Movement (stage169): outside steps + the capped credit, the one engine, Your weeks' card |
 | [`docs/rules/coach-dashboard.md`](docs/rules/coach-dashboard.md) | the coach dashboard |
 | [`docs/rules/career.md`](docs/rules/career.md) | Career Mode |
 | [`docs/rules/recovery.md`](docs/rules/recovery.md) | recovery after a session: the Library's moments (LIB-01) and round 14's rules (Footprint, The Last Word, Day Two, Back-to-Back, Matched Pair) |

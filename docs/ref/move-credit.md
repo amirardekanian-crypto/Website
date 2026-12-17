@@ -110,3 +110,12 @@ cycling and swimming never ask (no step counter counts them) and are always adde
 - The sheet starts on the athlete's last choice for that kind (else their last activity's, else Add); Played today? carries the last one's.
 
 Forward only (D20): the 28 rows saved before it are all `watch = false` and keep what they paid.
+
+## Steps, Exercise and Total Movement (stage169, 2026-12-16)
+
+From `movement_from()` the credit above is capped at 50% of the day's own target, and it comes on top of the steps OUTSIDE exercise: the
+device count minus the steps it counted during exercise. Those are the athlete's own number, else minutes × the kind's rate (`overlap_rate()`,
+Codex's trial rates in [`movement-overlap-research.md`](movement-overlap-research.md): tennis and match 73, padel 60, beach tennis and
+pickleball 50, squash 75, badminton 70, running 165, football 85, gym and other Library 15, cycling and swimming 0, Other none). Move minutes
+are shown as Exercise minutes; Total Movement = Exercise + outside steps ÷ 100. Rules and decisions: [`../movement-section1-plan.md`](../movement-section1-plan.md).
+

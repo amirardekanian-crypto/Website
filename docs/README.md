@@ -22,6 +22,7 @@ The atlas across the whole repo — pages, assets, skills, scripts, docs — is
 | [`rules/achievements.md`](rules/achievements.md) | Achievements as the Trophy Room (2026-12-15): the shelf, Within reach, Your collection |
 | [`rules/crew-feed.md`](rules/crew-feed.md) | the Crew tab's feed since round 10: the heart, replies that fold, Trained Today, Add Yours |
 | [`rules/habits-in-app.md`](rules/habits-in-app.md) | the habits where they live now: Today's card, the habit half of Progress, the list |
+| [`rules/movement.md`](rules/movement.md) | Steps, Exercise and Total Movement (stage169): outside steps + the capped credit, the one engine, Your weeks' card |
 | [`rules/coach-dashboard.md`](rules/coach-dashboard.md) | the coach dashboard |
 | [`rules/career.md`](rules/career.md) | Career Mode |
 | [`rules/push.md`](rules/push.md) | reminders on a phone |

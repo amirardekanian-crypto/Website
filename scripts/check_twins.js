@@ -1096,6 +1096,27 @@ run('the week\'s plan days (planDayIds, planDaysC / career_weeks() since stage10
     (cw.match(/is distinct from 'true'::jsonb/g) || []).length, 4);
 });
 
+/* ── Steps, Exercise and Total Movement (stage169, 2026-12-16) ─────────────────────────────────────────────── */
+// program.html MOVE_RATE is the phone's copy of overlap_rate(): the steps a phone or watch records in a minute of each kind (Codex's trial
+// rates). The server sends its own table in FW.mvc.rates, which wins; the phone's copy is for an older copy of Your weeks, and they must agree.
+// Until the stage is applied the stage file is the server's text; then the snapshot. The day's arithmetic (mvcDayOf() / movement_day()) is held
+// to the SQL and to the reference case by case by scripts/movement-c/sql-check.mjs (PGlite), which this run checks is still there.
+run('the device steps a minute of each kind (MOVE_RATE / overlap_rate(), stage169) and the movement twin', () => {
+  const snap = read('supabase/schema_snapshot.sql'), stage = read('supabase/stage169_movement.sql');
+  const sql = snap.indexOf('-- OVERLAP_RATE_BEGIN') >= 0 ? snap : stage;
+  const body = sql.slice(sql.indexOf('-- OVERLAP_RATE_BEGIN'), sql.indexOf('-- OVERLAP_RATE_END'));
+  const S = {};
+  for (const m of body.matchAll(/when '([a-z_]+)' then ([\d.]+)/g)) S[m[1]] = Number(m[2]);
+  const R = sandbox(null, [lineSrc(A_SRC, 'const MOVE_RATE', 'program.html')], ['MOVE_RATE']).MOVE_RATE;
+  const phone = Object.keys(R).filter(k => R[k] != null).sort();
+  expect('the same kinds with a rate, on the phone and the server', null, phone, Object.keys(S).sort());
+  Object.keys(S).forEach(k => expect('the rate of ' + k, k, R[k], S[k]));
+  expect('Other has no rate on either side (its number is typed)', null, [R.other, 'other' in S], [null, false]);
+  const chk = read('scripts/movement-c/sql-check.mjs');
+  expect('sql-check.mjs holds mvcDayOf() to movement_day()', null, /fnSrc\(A, 'mvcDayOf'\)/.test(chk) && /movement_day\(/.test(chk), true);
+  expect('program.html has mvcDayOf()', null, /^function mvcDayOf\(/m.test(A_SRC), true);
+});
+
 /* ── Court Log counts toward Steps (stage121, 2026-11-22) ───────────────────────────────────────────────────── */
 // program.html MOVE_MET / moveCreditOf() shows the credit; the server's activity_met() / move_steps_credit() pays it. The table must be
 // the same cell for cell, and the arithmetic the same (minutes x MET / 3.5, each to the nearest 100, the day capped at 70% of the target,

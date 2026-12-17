@@ -1,0 +1,347 @@
+{
+  "area": "2026-12-16: Steps, Exercise and Total Movement (stage169; the approved movement-together and activity-log designs): Your weeks' one card, How it works, History, Compare, Exercise minutes, the day's details and its steps answer, Add activity's estimate, preview and receipt, Home's Steps line. Informal تو, written fresh (COM-18). Codex reviewed 2026-12-16 (movement-review-16.md): its wording is used verbatim where it gave one; the rest is a draft it has not seen. 'Exercise' alone is already «حرکت» (one exercise), so the measure is 'Exercise minutes' «دقیقه‌های ورزش»; credits are «قدم معادل», as Activity credits were.",
+  "exact": {
+    "Daily steps": "قدم‌های روزانه",
+    "No steps recorded in the last 7 full days": "توی ۷ روز کامل گذشته قدمی ثبت نشده",
+    "Exercise minutes": "دقیقه‌های ورزش",
+    "Total Movement": "مجموع تحرک",
+    "points, estimated": "امتیاز، تخمینی",
+    "points": "امتیاز",
+    "Nothing logged yet": "هنوز چیزی ثبت نشده",
+    "Example: an hour of normal tennis is 102 Exercise Minutes.": "مثلاً یه ساعت تنیس با شدت معمولی می‌شه ۱۰۲ دقیقهٔ ورزش.",
+    "Example: tennis (102) + 7,000 steps outside it (70) = 172 points.": "مثلاً: تنیس (۱۰۲) + ۷٬۰۰۰ قدم بیرون از تنیس (۷۰) = ۱۷۲ امتیاز.",
+    "If your phone or watch counted steps during exercise, the app estimates them from the activity and its minutes, and counts them once.": "اگه گوشی یا ساعتت موقع ورزش قدم شمرده، اپ از روی نوع فعالیت و مدتش تخمینشون می‌زنه و فقط یه بار حسابشون می‌کنه.",
+    "Your device total never changes. Know the real number? Adjust it in Add activity or in the day's details.": "عدد کل گوشی یا ساعتت هیچ‌وقت عوض نمی‌شه. عدد واقعی رو می‌دونی؟ توی «اضافه کردن فعالیت» یا جزئیات اون روز درستش کن.",
+    "points this week": "امتیاز این هفته",
+    "points this week, estimated": "امتیاز این هفته، تخمینی",
+    "Walking outside exercise": "پیاده‌روی جدا از تمرین",
+    "Your target": "هدفت",
+    "One point per Exercise Minute and one per 100 steps outside exercise. Your target is the average of your last 4 full weeks.": "هر دقیقهٔ ورزش یه امتیاز، هر ۱۰۰ قدمِ بیرون از ورزش هم یه امتیاز. هدفت میانگین ۴ هفتهٔ کامل آخرته.",
+    "Compare the last 7 full days": "مقایسهٔ ۷ روز کامل گذشته",
+    "Last 7 full days": "۷ روز کامل گذشته",
+    "7 days before": "۷ روز قبلش",
+    "Weekly history": "تاریخچهٔ هفته‌ها",
+    "Nothing this week yet. Your plan sessions, Library workouts and activities count here.": "این هفته هنوز چیزی نیست. جلسه‌های برنامه، تمرین‌های کتابخانه و فعالیت‌هات اینجا حساب می‌شن.",
+    "Not counted": "حساب نمی‌شه",
+    "Recorded by your phone or watch": "ثبت‌شده توی گوشی یا ساعتت",
+    "During exercise": "موقع ورزش",
+    "Outside exercise": "جدا از تمرین",
+    "Exercise credit": "قدم معادل ورزش",
+    "No Exercise minutes": "دقیقهٔ ورزش نداره",
+    "Not counted by a phone or watch": "گوشی یا ساعت اینو نمی‌شمره",
+    "Your phone or watch did not count these steps": "گوشی یا ساعتت این قدم‌ها رو نشمرده",
+    "Counted by your device · no number": "دستگاهت شمرده · عددی ثبت نشده",
+    "No exercise logged this day.": "این روز ورزشی ثبت نشده.",
+    "This day was scored before the new Steps rules started.": "این روز قبل از قانون تازهٔ قدم‌ها حساب شده.",
+    "Steps not entered yet.": "قدم‌ها هنوز ثبت نشده.",
+    "Adjust": "اصلاح",
+    "Steps during this session": "تعداد قدم‌ها توی این جلسه",
+    "Your own number. Clear it to use the estimate.": "این عدد خودته. پاکش کنی، همون تخمین حساب می‌شه.",
+    "Changing this is not available yet.": "این تغییر هنوز در دسترس نیست.",
+    "Steps during the activity": "قدم‌های موقع فعالیت",
+    "Use estimate": "استفاده از تخمین",
+    "Steps after saving": "قدم‌ها بعد از ذخیره",
+    "Exercise min": "دقیقهٔ ورزش",
+    "Daily goal reached.": "به هدف روزانه رسیدی.",
+    "Your activity adds credits to your Steps goal.": "فعالیتت به هدف قدم‌هات قدم معادل اضافه می‌کنه.",
+    "No steps recorded during training? Choose No above.": "موقع تمرین قدمی ثبت نشده؟ بالا «نه» رو بزن.",
+    "Enter the steps counted during this activity.": "قدم‌هایی که موقع این فعالیت شمرده شده رو بنویس.",
+    "Enter up to 100,000 steps.": "حداکثر ۱۰۰٬۰۰۰ قدم می‌تونی بنویسی.",
+    "Enter 1 to 100,000 steps, or clear it to use the estimate.": "یه عدد بین ۱ تا ۱۰۰٬۰۰۰ بنویس، یا پاکش کن که همون تخمین حساب بشه.",
+    "Activity saved": "فعالیت ذخیره شد",
+    "Edit activity": "ویرایش فعالیت",
+    "Type the whole day's number from your phone or watch.": "عدد کل روز رو از گوشی یا ساعتت بنویس.",
+    "Watch on while you played? Pick Yes when you add it, so it counts once.": "موقع بازی ساعت دستت بود؟ وقت اضافه کردنش «آره» رو بزن که یه بار حساب بشه.",
+    "How much of your Steps goal can exercise fill?": "ورزش چقدر از هدف قدم‌هات رو پر می‌کنه؟",
+    "Step estimates and corrections": "تخمین قدم‌ها و اصلاحش",
+    "How long and how hard you train decides how many Exercise minutes you get. Your plan sessions, Library workouts and the activities you log count here.": "مدت و شدت تمرین مشخص می‌کنه چند دقیقه ورزش برات حساب بشه. تمرین‌های برنامه، تمرین‌های کتابخونه و فعالیت‌هایی که ثبت می‌کنی اینجا حساب می‌شن.",
+    "Every Exercise minute is a point. Every 100 steps you take apart from training adds a point to your Total Movement. There is no cap.": "هر دقیقه ورزش یه امتیاز داره. هر ۱۰۰ قدمی هم که جدا از تمرین برمی‌داری، یه امتیاز به مجموع تحرکت اضافه می‌کنه. این امتیاز سقف نداره.",
+    "Your target is based on the average of your last 4 full weeks. Beat your best week to set a new record.": "هدفت بر اساس میانگین ۴ هفتهٔ کامل گذشته تعیین می‌شه. اگه از بهترین هفته‌ت جلو بزنی، رکورد جدیدی ثبت می‌کنی.",
+    "≈ means the number is an estimate. It counts toward your Steps goal, your XP and your days in a row.": "علامت ≈ یعنی عدد تخمینیه. همین عدد برای هدف قدم‌ها، امتیاز و روزهای پشت‌سرهمت حساب می‌شه.",
+    "Racket sports": "ورزش‌های راکتی",
+    "If your phone or watch also counted the steps during training, tap Yes so they are not counted twice.": "اگه گوشی یا ساعتت قدم‌های موقع تمرین رو هم شمرده، «آره» رو بزن تا دوبار حساب نشن.",
+    "points, estimated · some days incomplete": "امتیاز، تخمینی · بعضی روزها ناقصه",
+    "points · some days incomplete": "امتیاز · بعضی روزها ناقصه",
+    "points this week, estimated · some days incomplete": "امتیاز این هفته، تخمینی · بعضی روزها ناقصه",
+    "points this week · some days incomplete": "امتیاز این هفته · بعضی روزها ناقصه",
+    "Daily average · last 7 full days": "میانگین روزانه · ۷ روز کامل گذشته"
+  },
+  "patterns": [
+    [
+      "Your ([\\d,٬]+) minutes of training count as ([\\d,٬]+) Exercise minutes for how hard they were\\. Recovery, mobility and breathing are not in this number\\.",
+      "با توجه به شدت تمرین، {n1} دقیقه تمرینت معادل {n2} دقیقه ورزش حساب شده. تمرین‌های ریکاوری، موبیلیتی و تنفسی توی این عدد حساب نمی‌شن."
+    ],
+    [
+      "Your daily goal is ([\\d,٬]+) steps\\. Steps you take apart from training add up with the steps your exercise counts as\\.",
+      "هدف روزانه‌ت {n1} قدمه. قدم‌هایی که جدا از تمرین برمی‌داری با قدم‌های معادل ورزش جمع می‌شن."
+    ],
+    [
+      "Exercise can fill up to half of your goal: ([\\d,٬]+) steps a day\\. For the rest, walk apart from training too\\.",
+      "ورزش می‌تونه تا نصف هدفت، یعنی روزی {n1} قدم رو پر کنه. برای بقیه‌ش باید جدا از تمرین هم راه بری."
+    ],
+    [
+      "Example: walk 7,000 steps apart from tennis, and tennis counts as ([\\d,٬]+) steps: ([\\d,٬]+) steps count in all\\.",
+      "مثلاً اگه جدا از تنیس ۷٬۰۰۰ قدم راه بری و تنیس هم معادل {n1} قدم حساب بشه، در مجموع {n2} قدم برات حساب می‌شه."
+    ],
+    [
+      "Your weekly goal is ([\\d,٬]+) Exercise minutes\\. Everyday walking, recovery, mobility and breathing do not count here\\.",
+      "هدف هفتگی‌ت {n1} دقیقه ورزشه. پیاده‌روی روزمره و تمرین‌های ریکاوری، موبیلیتی و تنفسی اینجا حساب نمی‌شن."
+    ],
+    [
+      "([\\d,٬]+) outside exercise",
+      "{n1} جدا از تمرین"
+    ],
+    [
+      "Estimated in session · ≈([\\d,٬]+) steps",
+      "موقع تمرین حدود {n1} قدم برداشتی"
+    ],
+    [
+      "Recorded in session · ([\\d,٬]+) steps",
+      "قدم‌های ثبت‌شده موقع تمرین · {n1}"
+    ],
+    [
+      "Exercise already gives this day its most: ([\\d,٬]+) credits\\.",
+      "سقف قدم‌های معادل ورزش رو برای این روز پر کردی ({n1} قدم)."
+    ],
+    [
+      "([\\d,٬]+) pts to beat your best \\(([\\d,٬]+)\\)",
+      "{n1} امتیاز دیگه تا شکستن رکوردت ({n2})"
+    ],
+    [
+      "Your device count stays at ([\\d,٬]+)\\. About ([\\d,٬]+) of its steps were during this workout, so they come off\\. Exercise already gives this day its most: ([\\d,٬]+) credits\\.",
+      "عدد دستگاهت همون {n1} می‌مونه. حدود {n2} قدمش موقع این تمرین بوده، برای همین کم می‌شه. سقف قدم‌های معادل ورزش رو برای این روز پر کردی ({n3} قدم)."
+    ],
+    [
+      "Your device count stays at ([\\d,٬]+)\\. All ([\\d,٬]+) of its steps were during this workout, so they come off\\. Exercise already gives this day its most: ([\\d,٬]+) credits\\.",
+      "عدد دستگاهت همون {n1} می‌مونه. این {n2} قدم موقع این تمرین بوده، برای همین کم می‌شه. سقف قدم‌های معادل ورزش رو برای این روز پر کردی ({n3} قدم)."
+    ],
+    [
+      "In the last 7 days you recorded your steps on ([\\d,٬]+) days, and on ([\\d,٬]+) in the 7 days before\\. Only days you entered a number count in the average\\.",
+      "توی ۷ روز گذشته، {n1} روز قدم‌هات رو ثبت کردی و توی ۷ روز قبلش، {n2} روز. فقط روزهایی که عدد ثبت کردی توی میانگین حساب می‌شن."
+    ],
+    [
+      "([\\d,٬]+) above your goal of ([\\d,٬]+)",
+      "{n1} قدم بالاتر از هدف {n2} قدمیت"
+    ],
+    [
+      "([\\d,٬]+) below your goal of ([\\d,٬]+)",
+      "{n1} قدم کمتر از هدف {n2} قدمیت"
+    ],
+    [
+      "([+−])([\\d,٬]+) · [+−]([\\d,٬]+)% on the 7 days before",
+      "⁦$1{n2} · $1{n3}٪⁩ نسبت به ۷ روز قبلش"
+    ],
+    [
+      "([+−])([\\d,٬]+) on the 7 days before",
+      "⁦$1{n2}⁩ نسبت به ۷ روز قبلش"
+    ],
+    [
+      "All ([\\d,٬]+) weeks",
+      "همهٔ {n1} هفته"
+    ],
+    [
+      "(\\d+)h (\\d+)m trained",
+      "{n1} ساعت و {n2} دقیقه تمرین"
+    ],
+    [
+      "(\\d+)h trained",
+      "{n1} ساعت تمرین"
+    ],
+    [
+      "(\\d+)m trained",
+      "{n1} دقیقه تمرین"
+    ],
+    [
+      "Average of ([\\d,٬]+) of the last 7 full days",
+      "میانگین {n1} روز از ۷ روز کامل گذشته"
+    ],
+    [
+      "/ ([\\d,٬]+) min this week",
+      "/ {n1} دقیقه این هفته"
+    ],
+    [
+      "/ ([\\d,٬]+) min",
+      "/ {n1} دقیقه"
+    ],
+    [
+      "Goal reached · ([\\d,٬]+) min over",
+      "به هدف رسیدی · {n1} دقیقه بیشتر"
+    ],
+    [
+      "Goal reached · ([\\d,٬]+) minutes over",
+      "به هدف رسیدی · {n1} دقیقه بیشتر"
+    ],
+    [
+      "([\\d,٬]+) min to go",
+      "{n1} دقیقهٔ دیگه مونده"
+    ],
+    [
+      "([\\d,٬]+) minutes to go",
+      "{n1} دقیقهٔ دیگه مونده"
+    ],
+    [
+      "([\\d,٬]+) min goal reached",
+      "به هدف {n1} دقیقه رسیدی"
+    ],
+    [
+      "Your target comes after 4 full weeks · ([\\d,٬]+) of 4",
+      "هدفت بعد از ۴ هفتهٔ کامل معلوم می‌شه · {n1} از ۴"
+    ],
+    [
+      "Your target ([\\d,٬]+)",
+      "هدفت {n1}"
+    ],
+    [
+      "After 4 full weeks \\(([\\d,٬]+) of 4\\)",
+      "بعد از ۴ هفتهٔ کامل ({n1} از ۴)"
+    ],
+    [
+      "New best · ([\\d,٬]+) pts ahead",
+      "رکورد تازه · {n1} امتیاز جلوتر"
+    ],
+    [
+      "Best week since (.+)",
+      "بهترین هفته از {d1}"
+    ],
+    [
+      "Exercise ([\\d,٬]+)",
+      "ورزش {n1}"
+    ],
+    [
+      "Walking ([\\d,٬]+)",
+      "پیاده‌روی {n1}"
+    ],
+    [
+      "Total Movement this week: ([\\d,٬]+) points, target ([\\d,٬]+)\\. Open the history\\.",
+      "مجموع تحرک این هفته: {n1} امتیاز، هدف {n2}. تاریخچه رو باز کن."
+    ],
+    [
+      "Total Movement this week: ([\\d,٬]+) points\\. Open the history\\.",
+      "مجموع تحرک این هفته: {n1} امتیاز. تاریخچه رو باز کن."
+    ],
+    [
+      "(.+): nothing logged",
+      "{d1}: چیزی ثبت نشده"
+    ],
+    [
+      "(.+) to (.+), against the 7 days before\\. Today is still going, so it is not in either\\.",
+      "{d1} تا {d2}، در مقایسه با ۷ روز قبلش. امروز هنوز تموم نشده، برای همین توی هیچ‌کدوم نیست."
+    ],
+    [
+      "Steps recorded on ([\\d,٬]+) of 7 days, and ([\\d,٬]+) of 7 the week before\\. A day with no steps is left out of the average\\.",
+      "قدم‌ها توی {n1} روز از ۷ روز ثبت شده و هفتهٔ قبلش توی {n2} روز. روزی که قدم نداره توی میانگین حساب نمی‌شه."
+    ],
+    [
+      "([\\d,٬]+) points · ([+−])([\\d,٬]+) · [+−]([\\d,٬]+)%",
+      "{n1} امتیاز · ⁦$2{n3} · $2{n4}٪⁩"
+    ],
+    [
+      "([\\d,٬]+) points · ([+−])([\\d,٬]+)",
+      "{n1} امتیاز · ⁦$2{n3}⁩"
+    ],
+    [
+      "(Plan|Library|Court|Racket sports|Other) · (.+)",
+      "{t1} · {d2}"
+    ],
+    [
+      "(.+) · (Easy|Normal|Hard)",
+      "{d1} · {t2}"
+    ],
+    [
+      "(.+) · ([\\d,٬]+) min",
+      "{t1} · {n2} دقیقه"
+    ],
+    [
+      "Exercise gives up to half your goal: ([\\d,٬]+) of its ([\\d,٬]+) credits count\\.",
+      "ورزش تا نصف هدفت رو پر می‌کنه: از {n2} قدم معادلش {n1} تا حساب می‌شه."
+    ],
+    [
+      "\\+([\\d,٬]+) Exercise min · \\+([\\d,٬]+) credits",
+      "⁦+{n1}⁩ دقیقهٔ ورزش · ⁦+{n2}⁩ قدم معادل"
+    ],
+    [
+      "\\+([\\d,٬]+) Exercise min",
+      "⁦+{n1}⁩ دقیقهٔ ورزش"
+    ],
+    [
+      "≈([\\d,٬]+) steps during it \\(estimated\\)",
+      "حدود {n1} قدم موقع فعالیت (تخمینی)"
+    ],
+    [
+      "([\\d,٬]+) steps during it",
+      "{n1} قدم موقع فعالیت"
+    ],
+    [
+      "(≈?)([\\d,٬]+) pts",
+      "$1{n2} امتیاز"
+    ],
+    [
+      "(≈?)([\\d,٬]+) min",
+      "$1{n2} دقیقه"
+    ],
+    [
+      "This week: ([\\d,٬]+) of ([\\d,٬]+) Exercise min · ([\\d,٬]+) pts",
+      "این هفته: {n1} از {n2} دقیقهٔ ورزش · {n3} امتیاز"
+    ],
+    [
+      "That week: ([\\d,٬]+) of ([\\d,٬]+) Exercise min · ([\\d,٬]+) pts",
+      "اون هفته: {n1} از {n2} دقیقهٔ ورزش · {n3} امتیاز"
+    ],
+    [
+      "Steps not entered yet\\. Your exercise adds ([\\d,٬]+) credits, up to half of your goal\\.",
+      "قدم‌ها هنوز ثبت نشده. ورزشت {n1} قدم معادل اضافه می‌کنه، تا نصف هدفت."
+    ],
+    [
+      "Your sessions' steps came to more than the day's count, so only ([\\d,٬]+) were taken off\\.",
+      "قدم‌های جلسه‌هات از عدد کل روز بیشتر شد، برای همین فقط {n1} تا کم شد."
+    ],
+    [
+      "Estimated · ([\\d,٬]+) steps\\. Type your own number if you know it\\.",
+      "تخمینی · {n1} قدم. اگه عدد خودت رو می‌دونی، بنویسش."
+    ],
+    [
+      "([\\d,٬]+) credits",
+      "{n1} قدم معادل"
+    ],
+    [
+      "([\\d,٬]+) steps to go\\.",
+      "{n1} قدم دیگه مونده."
+    ],
+    [
+      "Your device count stays at ([\\d,٬]+)\\. We count the workout once by replacing about ([\\d,٬]+) session steps with ([\\d,٬]+) credits\\.",
+      "عدد دستگاهت همون {n1} می‌مونه. تمرین فقط یه بار حساب می‌شه: حدود {n2} قدمِ موقع تمرین جاشون رو به {n3} قدم معادل می‌دن."
+    ],
+    [
+      "Your device count stays at ([\\d,٬]+)\\. We count the workout once by replacing ([\\d,٬]+) session steps with ([\\d,٬]+) credits\\.",
+      "عدد دستگاهت همون {n1} می‌مونه. تمرین فقط یه بار حساب می‌شه: {n2} قدمِ موقع تمرین جاشون رو به {n3} قدم معادل می‌دن."
+    ],
+    [
+      "Enter up to ([\\d,٬]+) steps\\.",
+      "حداکثر {n1} قدم می‌تونی بنویسی."
+    ],
+    [
+      "Steps not entered yet for this day\\. Exercise can give up to ([\\d,٬]+) toward your goal of ([\\d,٬]+)\\.",
+      "قدم‌های این روز هنوز ثبت نشده. ورزش تا {n1} قدم از هدف {n2} قدمیت رو پر می‌کنه."
+    ],
+    [
+      "([\\d,٬]+) → (≈?)([\\d,٬]+) pts",
+      "⁦{n1} → $2{n3}⁩ امتیاز"
+    ],
+    [
+      "([\\d,٬]+) recorded − (≈?)([\\d,٬]+) in exercise \\+ ([\\d,٬]+) exercise credit",
+      "{n1} ثبت‌شده − $2{n3} موقع ورزش + {n4} قدم معادل ورزش"
+    ],
+    [
+      "([\\d,٬]+) recorded − (≈?)([\\d,٬]+) in exercise",
+      "{n1} ثبت‌شده − $2{n3} موقع ورزش"
+    ],
+    [
+      "([\\d,٬]+) recorded \\+ ([\\d,٬]+) exercise credit",
+      "{n1} ثبت‌شده + {n2} قدم معادل ورزش"
+    ],
+    [
+      "\\+([\\d,٬]+) exercise credit · steps not entered yet",
+      "⁦+{n1}⁩ قدم معادل ورزش · قدم‌ها هنوز ثبت نشده"
+    ]
+  ]
+}

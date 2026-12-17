@@ -16,7 +16,9 @@ const FILES = ['program.html', 'coach.html', 'assets/js/chips.js', 'scripts/twin
   // the habit config merge: program.html's habLoad() runs against the engine's defaultCfg() (coach.html habCfgOfC, 2026-11-23)
   'assets/js/habits-core.js',
   // Footprint (#139, section 12): both copies read the recovery rules, generated from recovery/*.toml (2026-11-24)
-  'assets/js/recovery.js']
+  'assets/js/recovery.js',
+  // Steps, Exercise and Total Movement (stage169): MOVE_RATE is held to overlap_rate(), and the twin to scripts/movement-c/sql-check.mjs (2026-12-16)
+  'supabase/stage169_movement.sql', 'scripts/movement-c/sql-check.mjs']
   .concat(['rulebook', 'badges', 'achievements', 'titles', 'missions', 'quests', 'recognition'].map(n => 'career/' + n + '.toml'));
 // No GIT_* variable reaches a git command in the temp folder, or the guard run on it. The pre-commit hook runs this test inside
 // `git commit`, which exports GIT_DIR and GIT_INDEX_FILE. On 2026-10-17 the temp folder's `git init` then re-initialised the REAL

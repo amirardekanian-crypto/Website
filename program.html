@@ -201,13 +201,13 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=156"></script>
+<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=157"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
 <!-- The habit engine (2026-10-19): the roster, the log, the verdict, the day streak and the backfill window, generated
      from habits.html by scripts/build_habits_core.js while AA Proof is being retired into this app. -->
-<script defer src="/assets/js/habits-core.js?v=7"></script>
+<script defer src="/assets/js/habits-core.js?v=8"></script>
 <script defer src="/assets/js/goals-core.js?v=1"></script>
 <!-- The emblem cabinet's art (2026-10-25, Amir: direction A of the Emblem Cabinet): every achievement, mark tier and level medal is drawn in
      code (window.AAEmblem), no pictures. `defer`, like the habit engine, so boot() can get here first: every caller asks for it only when it
@@ -9009,6 +9009,122 @@
   #screen-plan #fw-wrap .fw-mv-s b { font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
   #screen-plan #fw-wrap .fw-mv-s small { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   #screen-plan #fw-wrap .fw-add { margin: 0 var(--g); width: calc(100% - 2 * var(--g)); min-height: 56px; border: 0; border-radius: 24px; background: var(--row); box-shadow: var(--sh); color: var(--ink); font: 600 var(--fs-field)/1 'Barlow', sans-serif; }
+  /* MOVEMENT TOGETHER (stage169, the approved movement-together and activity-log designs, 2026-12-16): one card in Your weeks. Plan sessions and the calendar
+     on tap, the last 7 days as tiles, daily steps (recorded only), Exercise against 150, Total Movement as a dial against the athlete's target, Add activity.
+     Its sheets (.mvs) and Add activity's preview (.act-pv) share the dots and colours: plan teal, Library blue, court ink, other grey, Exercise the
+     strength colour, walking/outside its pale twin, credits the power colour. mvcCardHtml(), openMvc*(), actPreviewHtml(). */
+  .mvw-dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--grey); }
+  .mvw-dot.is-p { background: var(--k-acc-t); } .mvw-dot.is-l { background: var(--k-hab-f); } .mvw-dot.is-c { background: var(--ink); } .mvw-dot.is-o { background: var(--ring); }
+  .mvw-dot.is-ex, .mvw-dot.is-b { background: var(--k-str-t); } .mvw-dot.is-wk, .mvw-dot.is-a { background: color-mix(in srgb, var(--k-str-f) 40%, var(--row)); }
+  .mvw-dot.is-cr { background: var(--k-pow-f); }
+  .mvw-lg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .mvw-lg > span { display: inline-flex; align-items: center; gap: 6px; }
+  #screen-plan #fw-title:has(.fw-how:not([hidden])) { flex-wrap: wrap; row-gap: 2px; }
+  #screen-plan #fw-title > span:first-child { white-space: nowrap; }
+  #screen-plan #fw-title .fw-how { margin-inline-start: auto; min-height: 32px; padding: 0; border: 0; background: none; color: var(--k-str-t); font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; cursor: pointer; white-space: nowrap; }
+  #screen-plan #fw-title .fw-how::after { content: ' ›'; }
+  #screen-plan #fw-title .fw-how[hidden] { display: none; }
+  #screen-plan #fw-wrap .mvw { display: grid; gap: 0; }
+  #screen-plan #fw-wrap .mvw-plan { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; text-align: start; cursor: pointer; }
+  #screen-plan #fw-wrap .mvw-plan b { font: 800 var(--fs-title)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; }
+  .mvw-go, .mvw-link { flex: none; color: var(--k-str-t); font: 600 var(--fs-small)/1.2 'Barlow', sans-serif; white-space: nowrap; }
+  .mvw-go::after, .mvw-link::after { content: ' ›'; }
+  .mvw-link { min-height: 32px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .mvw-bar { height: 8px; margin: 4px 0 0; border-radius: 99px; background: var(--sand); overflow: hidden; }
+  .mvw-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--k-acc-t); }
+  .mvw-bar.is-ex > i { background: var(--k-str-t); }
+  #screen-plan #fw-wrap .mvw-cal { margin-top: 12px; }
+  #screen-plan #fw-wrap .mvw-cal[hidden] { display: none; }
+  .mvw-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 18px; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .mvw-h b { font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .mvw-tiles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+  .mvw-t { display: grid; justify-items: center; gap: 4px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+  .mvw-tl { font: 600 var(--fs-label)/1 'Barlow', sans-serif; color: var(--grey); }
+  .mvw-t.is-now .mvw-tl { color: var(--k-str-t); }
+  .mvw-ti { position: relative; display: grid; place-items: center; width: 100%; max-width: 44px; aspect-ratio: 1; border-radius: 12px; background: var(--paper); }
+  .mvw-t.is-now .mvw-ti { box-shadow: 0 0 0 2px var(--k-str-t); }
+  .mvw-ic { display: grid; place-items: center; width: 70%; height: 70%; color: var(--fill); }
+  .mvw-ic svg { width: 60%; height: 60%; }
+  .mvw-ti .mvw-dot { position: absolute; inset-inline-end: 3px; bottom: 3px; width: 8px; height: 8px; box-shadow: 0 0 0 2px var(--paper); }
+  .mvw-more { position: absolute; inset-inline-end: -2px; top: -4px; padding: 1px 4px; border-radius: 99px; background: var(--ink); color: var(--paper); font: 700 var(--fs-label)/1.2 'Barlow', sans-serif; }
+  .mvw-none { color: var(--grey); }
+  .mvw-tn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--fs-label)/1.1 'Barlow', sans-serif; color: var(--grey); }
+  .mvw-t:focus-visible, .mvw-row:focus-visible, .mvw-plan:focus-visible, .mvw-link:focus-visible, .mvw-dialb:focus-visible, .mvw-add:focus-visible, .fw-how:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+  .mvw-row { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 14px; padding: 14px 0 0; border: 0; border-top: 1px solid var(--hair); background: none; color: var(--ink); font: inherit; text-align: start; }
+  button.mvw-row { cursor: pointer; }
+  .mvw-rl { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .mvw-rl b { font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; }
+  .mvw-rl small, .mvw-rv small { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .mvw-rv { flex: none; display: grid; justify-items: end; gap: 2px; text-align: end; }
+  .mvw-rv b { font: 800 var(--fs-title)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; }
+  .mvw-ex .mvw-rv { display: block; }
+  .mvw-st { margin: 6px 0 0; font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; }
+  .mvw-ok { display: inline-flex; align-items: center; gap: 6px; color: var(--k-acc-t); }
+  .mvw-ok i { display: inline-block; width: 5px; height: 10px; margin-inline: 3px 2px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+  .mvw-left { color: var(--k-str-t); }
+  .mvw-tot { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hair); }
+  .mvw-th { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .mvw-th b { font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .mvw-dialb { position: relative; display: block; width: 100%; max-width: 300px; margin: 4px auto 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+  .mvw-dial { display: block; width: 100%; height: auto; }
+  .mvw-dt, .mvw-dv { fill: none; stroke-width: 20; stroke-linecap: round; }
+  .mvw-dt { stroke: var(--sand); } .mvw-dv { stroke: var(--k-str-t); }
+  .mvw-dm { fill: var(--ink); stroke: var(--row); stroke-width: 2; }
+  .mvw-dr { position: absolute; inset-inline: 0; bottom: 4px; display: grid; justify-items: center; gap: 2px; }
+  .mvw-dr b { font: 800 var(--fs-display)/1 'Barlow', sans-serif; font-variant-numeric: tabular-nums; }
+  .mvw-dr small { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .mvw-tl2 { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-top: 8px; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); text-align: center; }
+  .mvw-tl2 > span { display: inline-flex; align-items: center; gap: 6px; }
+  .mvw-dm-k { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+  .mvw-good { color: var(--k-acc-t); }
+  .mvw-split { display: flex; gap: 3px; height: 8px; margin-top: 12px; border-radius: 99px; overflow: hidden; }
+  .mvw-split > i { display: block; min-width: 3px; } .mvw-split > .is-ex { background: var(--k-str-t); } .mvw-split > .is-wk { background: color-mix(in srgb, var(--k-str-f) 40%, var(--row)); }
+  #screen-plan #fw-wrap .mvw-add { width: 100%; min-height: 48px; margin-top: 16px; border: 0; border-radius: 999px; background: var(--act); color: var(--act-on); font: 600 var(--fs-field)/1 'Barlow', sans-serif; cursor: pointer; }
+  .mvs-big { margin: 4px 0 2px; color: var(--grey); font: 500 var(--fs-body)/1.2 'Barlow', sans-serif; }
+  .mvs-big b { font: 800 var(--fs-display)/1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .mvs-st { margin: 0 0 12px; font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--k-str-t); }
+  .mvs-note { margin: 12px 0 0; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
+  .mvs-kv { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--hair); font: 500 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .mvs-kv b { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; } .mvs-kv small { font-weight: 500; color: var(--grey); }
+  .mvs-weeks { display: grid; gap: 6px; margin-top: 14px; }
+  .mvs-wk { display: grid; grid-template-columns: 92px minmax(0, 1fr) 52px; align-items: center; gap: 10px; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .mvs-wk b { color: var(--ink); text-align: end; font-variant-numeric: tabular-nums; }
+  .mvs-wb { height: 10px; border-radius: 99px; background: var(--sand); overflow: hidden; }
+  .mvs-wb > i { display: block; height: 100%; background: color-mix(in srgb, var(--k-str-f) 50%, var(--row)); }
+  .mvs-wk.is-now .mvs-wb > i { background: var(--k-str-t); } .mvs-wk.is-now .mvs-wl { color: var(--k-str-t); font-weight: 700; }
+  .mvs-pairs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+  .mvs-pr { display: grid; justify-items: center; gap: 4px; font: 500 var(--fs-label)/1 'Barlow', sans-serif; color: var(--grey); }
+  .mvs-pb { display: flex; align-items: flex-end; gap: 2px; height: 84px; }
+  .mvs-pb > i { display: block; width: 9px; min-height: 2px; border-radius: 3px 3px 0 0; }
+  .mvs-pb > .is-a { background: color-mix(in srgb, var(--k-str-f) 40%, var(--row)); } .mvs-pb > .is-b { background: var(--k-str-t); }
+  .mvs-how { border-bottom: 1px solid var(--hair); }
+  .mvs-how summary { min-height: 44px; display: flex; align-items: center; font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); cursor: pointer; }
+  .mvs-how p { margin: 0 0 10px; font: 400 var(--fs-body)/1.45 'Barlow', sans-serif; color: var(--ink); }
+  .mvs-row { width: 100%; border: 0; background: none; font: inherit; text-align: start; cursor: pointer; }
+  .mvs-how summary { justify-content: space-between; gap: 12px; list-style: none; }
+  .mvs-how summary::-webkit-details-marker { display: none; }
+  .mvs-chv { flex: none; color: var(--grey); transition: transform .2s; }   /* an SVG: the right-to-left mirroring never turns it */
+  .mvs-how[open] .mvs-chv { transform: rotate(180deg); }
+  @media (prefers-reduced-motion: reduce) { .mvs-chv { transition: none; } }
+  .hbs-sw { margin: 16px 0 0; padding: 12px 16px; border-radius: 16px; background: var(--row); }
+  .hbs-swl { margin: 6px 0 0; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .mvs-n { flex: none; font: 700 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--k-str-t); white-space: nowrap; }
+  .mvs-go { width: 100%; margin-top: 16px; }
+  .act-est { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .act-adj { flex: none; min-height: 36px; padding: 0 12px; border: 1px solid var(--hair); border-radius: 999px; background: var(--row); color: var(--ink); font: 600 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; }
+  .act-pvw { margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: var(--paper); }
+  .act-pv { padding: 0 0 8px; }
+  .act-pvh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .act-pvh small { color: var(--grey); font-weight: 500; }
+  .act-pvb { display: flex; height: 8px; margin-top: 8px; border-radius: 99px; background: var(--sand); overflow: hidden; }
+  .act-pvb > .is-out { background: var(--k-acc-t); } .act-pvb > .is-cr { background: var(--k-pow-f); }
+  .act-pvl { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .act-pvl > span { display: inline-flex; align-items: center; gap: 6px; }
+  .act-pvn { margin: 6px 0 0; font: 400 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); } .act-pvn b { color: var(--ink); }
+  .act-warn { margin: 4px 0 8px; font: 600 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--clay); }
+  .act-rc-a { display: flex; align-items: center; gap: 12px; margin: 8px 0 12px; } .act-rc-a > div { display: grid; gap: 2px; }
+  .act-rc-a b { font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); } .act-rc-a span { font: 400 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .act-rc-wk { margin-top: 12px; }
   /* The switch (SYS-4): Results | Your plan, one pill on the paper; the chosen half is the screen's one black action. */
   .pg-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 4px var(--g) 0; padding: 4px; border-radius: 99px; background: var(--row); box-shadow: var(--sh); }
   .pg-seg[hidden] { display: none; }
@@ -17781,6 +17897,13 @@ function habViewOf(log) {
   const read = (t, k) => {
     const v = t[k];
     if (!isDay(k)) return v;
+    const m = mvcScoredOn(k);   // stage169: from the switch-over, outside steps + the capped exercise credit, against the day's own target
+    if (m) {
+      const d0 = (v && typeof v === 'object') ? v : {}, g0 = stepsGlobal();
+      if (m.recorded == null && !(m.progress > 0)) return v;
+      if (m.progress === m.recorded && m.target === g0) return v;   // unchanged: the typed number
+      return Object.assign({}, d0, { steps: Math.round(m.progress * g0 / m.target) });   // hab_log_credited(), stage169
+    }
     const c = moveCreditOn(k), tg = stepsTargetOn(k), g = stepsGlobal();
     const d = (v && typeof v === 'object') ? v : {};
     if (!c && (tg === g || typeof d.steps !== 'number')) return v;   // nothing to add and nothing to scale
@@ -17789,14 +17912,45 @@ function habViewOf(log) {
   };
   return new Proxy(log, {
     get: read,
-    has: (t, k) => (k in t) || (isDay(k) && !!moveCreditOn(k)),
-    ownKeys: t => { const ks = Reflect.ownKeys(t); Object.keys(moveCreditMap()).forEach(d => { if (!ks.includes(d)) ks.push(d); }); return ks; },
+    has: (t, k) => (k in t) || (isDay(k) && (!!moveCreditOn(k) || mvcCreditOnly(k))),
+    ownKeys: t => { const ks = Reflect.ownKeys(t); Object.keys(moveCreditMap()).concat(mvcCreditDays()).forEach(d => { if (!ks.includes(d)) ks.push(d); }); return ks; },
     getOwnPropertyDescriptor: (t, k) => Reflect.getOwnPropertyDescriptor(t, k)
-      || (isDay(k) && moveCreditOn(k) ? { value: read(t, k), writable: true, enumerable: true, configurable: true } : undefined),
+      || (isDay(k) && (moveCreditOn(k) || mvcCreditOnly(k)) ? { value: read(t, k), writable: true, enumerable: true, configurable: true } : undefined),
     set: () => false, deleteProperty: () => false
   });
 }
+// stage169: a day the Steps habit scores the new way (from the switch-over), or null
+function mvcScoredOn(k) { const m = mvcOn(k); return m && m.scored ? m : null; }
+// A day from the switch-over with no steps typed but an exercise credit (D6: the credit counts up to the cap, the steps stay unknown)
+function mvcCreditOnly(k) { const m = mvcScoredOn(k); return !!(m && m.recorded == null && m.progress > 0); }
+function mvcCreditDays() {
+  const f = mvcFrom();
+  if (!f) return [];
+  return [...new Set(FW.mvc.items.filter(i => i && String(i.day) >= f).map(i => String(i.day)))].filter(mvcCreditOnly);
+}
 function habRaw(k, id) { const d = HAB_LOG[k]; return (d && typeof d[id] === 'number') ? d[id] : 0; }
+// The Steps row's line from the switch-over: "12,500 recorded − 12,000 in exercise + 5,000 exercise credit". The device count is never changed;
+// the line says why the number that counts differs from it. Typing: what to type (the whole day's number from the phone or watch).
+// Home → Steps (Codex, 2026-12-16; it was on Your weeks): the RECORDED steps of the last 7 full days, never a credit. The average of the days with a
+// number (a recorded 0 is a number; a day with none is missing, never a 0), against the athlete's own goal and against the 7 days before.
+function mvcStepsWeekHtml() {
+  const today = ymdLocal(new Date()), N = mvcNum;
+  const rec = d => { const e = HAB_LOG && HAB_LOG[d]; return e && typeof e.steps === 'number' ? e.steps : null; };
+  const span = (a, b) => { const v = []; for (let i = a; i >= b; i--) { const x = rec(fwAdd(today, -i)); if (x != null) v.push(x); } return { n: v.length, avg: v.length ? v.reduce((p, q) => p + q, 0) / v.length : null }; };
+  const now = span(7, 1), was = span(14, 8), goal = stepsTargetOn(today);
+  const vsGoal = now.avg == null ? '' : Math.round(now.avg) >= goal ? `${N(now.avg - goal)} above your goal of ${N(goal)}` : `${N(goal - now.avg)} below your goal of ${N(goal)}`;
+  let chg = '';
+  if (now.avg != null && was.avg != null) { const d = now.avg - was.avg, sg = d >= 0 ? '+' : '−'; chg = `${sg}${N(Math.abs(d))}${was.avg > 0 ? ` · ${sg}${N(Math.abs(d / was.avg * 100))}%` : ''} on the 7 days before`; }
+  return `<div class="hbs-sw"><div class="mvs-kv"><span>Daily average · last 7 full days</span><b dir="ltr">${now.avg == null ? '–' : N(now.avg)}</b></div>
+    ${vsGoal ? `<p class="hbs-swl">${esc(vsGoal)}</p>` : ''}${chg ? `<p class="hbs-swl">${esc(chg)}</p>` : ''}
+    <p class="mvs-note">${esc(`In the last 7 days you recorded your steps on ${now.n} days, and on ${was.n} in the 7 days before. Only days you entered a number count in the average.`)}</p></div>`;
+}
+function mvcStepsLine(hb, mc, typing) {
+  if (typing) return 'Type the whole day\'s number from your phone or watch.';
+  const est = mc.est ? '≈' : '';
+  if (mc.recorded == null) return `+${habN(hb, mc.sport)} exercise credit · steps not entered yet`;
+  return `${habN(hb, mc.recorded)} recorded${mc.captured > 0 ? ` − ${est}${habN(hb, Math.round(mc.captured))} in exercise` : ''}${mc.sport > 0 ? ` + ${habN(hb, Math.round(mc.sport))} exercise credit` : ''}`;
+}
 const habKeyCfg = () => ATHLETE_ID + '_hab_cfg';
 const habKeyLog = () => ATHLETE_ID + '_hab_log';
 // Never in the coach's preview (a stray tap would land in that athlete's own log) and never before the
@@ -18118,10 +18272,12 @@ function habFacts(hb, k) {
   const mv = steps ? moveCreditOn(k) : null, raw = steps ? habRaw(k, hb.id) : val;
   const mvAll = mv ? Math.max(mv.steps, Number(mv.raw) || 0) : 0;
   const tg = steps ? stepsTargetOn(k) : 0, ownT = steps && tg !== stepsGlobal();
-  const shown = steps && (ownT || mv) ? raw + mvAll : val;
+  // stage169: from the switch-over the number that counts is outside steps + the capped exercise credit (mvcOn()); the device count stays on its line
+  const mc = steps ? mvcScoredOn(k) : null;
+  const shown = mc ? Math.round(mc.progress) : steps && (ownT || mv) ? raw + mvAll : val;
   const target = ownT ? tg : (Number(hb.target) || 0);
   const frac = done ? 1 : hb.kind === 'count' ? Math.max(0, Math.min(1, val / (Number(hb.target) || 1))) : 0;
-  return { val, done, mv, raw, mvAll, tg, ownT, shown, target, frac };
+  return { val, done, mv, raw, mvAll, tg, ownT, shown, target, frac, mc };
 }
 // A number in a narrow cell: 9,300 is 9.3k (a Latin k glued to its digits stays Latin in Farsi, as a code does); the sheet's well says it whole.
 function habCompact(hb, v) {
@@ -18316,14 +18472,16 @@ function habSheetHtml(id) {
   // The title is the habit's task (steps: against the athlete's own number, "Walk 7,000 steps"), the small line above it the day.
   const look = habLook(hb), nm = f.ownT ? 'Walk ' + habN(hb, Number(f.tg)) + ' steps' : (H.splitEmoji(hb.name)[1] || hb.name), c = habCounts(hb);
   // ONE TAP to the target for the big-number habits: the + and − and the typed number stay as they are (tapping + and earning is kept).
-  const hitN = f.ownT ? f.tg : Number(hb.target), hitOn = !closed && hb.kind === 'count' && !hb.locked && (hb.id === 'steps' || hb.id === 'sleep') && hitN > 0 && !H.isDone(hb, k);
+  // stage169: no Hit on a day exercise changes Steps: the box is the device's whole count, and typing the goal there would not reach it
+  const mvDay = hb.id === 'steps' && f.mc && (f.mc.captured > 0 || f.mc.sport > 0);
+  const hitN = f.ownT ? f.tg : Number(hb.target), hitOn = !closed && hb.kind === 'count' && !hb.locked && (hb.id === 'steps' || hb.id === 'sleep') && hitN > 0 && !H.isDone(hb, k) && !mvDay;
   const hit = hitOn ? `<button type="button" class="hbs-hit" onclick="habHit('${esc(id)}', ${hitN})">Hit ${hb.id === 'sleep' ? H.fmtVal(hb, hitN) + ' h' : Number(hitN).toLocaleString('en-US')}</button>` : '';
   const well = closed ? habPeekWellHtml(hb, k, f, nm) : `<div class="hbs-well hbs-log">${habRowHtml(hb, k)}${hit}</div>`;
   const counts = c && (c.line || c.yes.length || c.no.length)
     ? habDetHtml(id, 'counts', 'What counts?', `${c.line ? `<p class="hbs-line">${esc(c.line)}</p>` : ''}${habCountsHtml(c)}`) : '';
   return `<div id="hb-sheet" class="hbs hk-${look[1]}" data-h="${esc(id)}"><div class="hbs-head"><span class="hbs-ic" aria-hidden="true">${habObjSvg(look[0], 32)}</span>`
     + `<div class="hbs-hb"><p class="hbs-k">${esc((isToday ? 'Today · ' : '') + habDateWords(k))}</p><h2 class="readiness-title hbs-t">${esc(nm)}</h2></div></div>`
-    + `${well}${habSheetWeekHtml(hb)}${counts}${habHowHtml(hb, id)}`
+    + `${well}${habSheetWeekHtml(hb)}${hb.id === 'steps' && mvcOk() ? mvcStepsWeekHtml() : ''}${counts}${habHowHtml(hb, id)}`
     + `<button type="button" class="hbs-all2" onclick="habSheetToWeek()"><span>See all habits</span><i class="rd-chev" aria-hidden="true"></i></button>`
     + (hb.core ? '' : `<button type="button" class="hbs-list" onclick="habSheetToList('${esc(id)}')">${String(id).indexOf('c_') === 0 ? 'Stop or delete it on Daily habits' : 'Stop it on Daily habits'}</button>`)
     + `</div>`;
@@ -18554,7 +18712,9 @@ function habRowHtml(hb, k) {
   // ⚠️ ALL OF IT SHOWS, ONLY UP TO THE TARGET COUNTS (2026-11-24, Amir): the line and the big number show the activity's whole worth (mv.raw: four hours of
   // tennis is 46,800); the tick, the bar, the XP and every step total still read the scored number, the credit capped at the day's target (mv.steps).
   const mvFrom = mv ? (mv.kinds.length === 1 ? (ACT_LABEL[mv.kinds[0]] || 'Activity') : 'your activity') : '';
-  const mvLine = !mv ? ''
+  const mc = f.mc;   // stage169: the device count, what came off it for exercise, and the exercise credit, in one line
+  const mvLine = mc && (mc.captured > 0 || mc.sport > 0) ? mvcStepsLine(hb, mc, _habTyping === hb.id)
+    : !mv ? ''
     : _habTyping === hb.id ? `Type the steps you walked. ${mvFrom.charAt(0).toUpperCase() + mvFrom.slice(1)} adds ${habN(hb, mvAll)}.`
     : raw > 0 ? `${habN(hb, raw)} walked + ${habN(hb, mvAll)} from ${mvFrom}`
     : `+${habN(hb, mvAll)} from ${mvFrom}`;
@@ -18562,7 +18722,7 @@ function habRowHtml(hb, k) {
   // see the day scaled to everyone's target, H.valOf(), which would read 7,143 for 5,000 of 7,000)
   const name = ownT ? 'Walk ' + habN(hb, Number(tg)) + ' steps' : (H.splitEmoji(hb.name)[1] || hb.name);
   // WHAT IS LEFT, against the goal: "3,500 steps to go" is the half an athlete acts on, and Goal reached when it is done.
-  const left = hb.kind === 'count' && !done ? (hb.id === 'steps' ? Math.max(0, f.target - raw - (mv ? mv.steps : 0)) : Math.max(0, (Number(hb.target) || 0) - val)) : 0;
+  const left = hb.kind === 'count' && !done ? (hb.id === 'steps' ? Math.max(0, mc ? Math.round(f.target - mc.progress) : f.target - raw - (mv ? mv.steps : 0)) : Math.max(0, (Number(hb.target) || 0) - val)) : 0;
   const unit = String(hb.unit || ''), unit1 = unit.replace(/(ss)es$|s$/, '$1');
   const edit = _habEdit === hb.id ? `<div class="hb-edit">
       <label class="hb-field"><input id="hab-num-${hb.id}" type="number" inputmode="decimal" step="${hb.step || 1}" value="${H.fmtVal(hb, raw > 0 ? raw : mv ? Math.max(0, hb.target - mv.steps) : hb.target)}" aria-label="${esc(name)}"><span>${esc(unit)}</span></label>
@@ -18580,9 +18740,9 @@ function habRowHtml(hb, k) {
       <button type="button" class="hb-step" data-h="${hb.id}" data-d="-1"${raw <= 0 ? ' disabled' : ''} onpointerdown="habStepDown(event, this)" onclick="habStepClick(event, this)" aria-label="Take ${step} off ${esc(name)}">−</button>
       <span class="hb-num">${_habTyping === hb.id
         ? `<input class="hb-now hb-type" id="hab-type-${hb.id}" type="text" inputmode="${Number(hb.step || 1) % 1 ? 'decimal' : 'numeric'}" enterkeyhint="done" autocomplete="off" value="${H.fmtVal(hb, raw).replace(/,/g, '')}" aria-label="${esc(name)}: type the ${esc(unit || 'number')}" onkeydown="habTypeKey(event, '${hb.id}')" onblur="habTypeSave('${hb.id}')">`
-        : `<button type="button" class="hb-now${done ? ' is-done' : ''}" onclick="habTypeOpen('${hb.id}')" aria-label="${esc(name)}: ${H.fmtVal(hb, shown)} of ${H.fmtVal(hb, f.target)} ${esc(unit)}${mv ? ` (${esc(mvLine)})` : ''}. Tap to type a number.">${Number(shown) > 0 ? habN(hb, shown) : '0'}</button>`}<small class="hb-unit">${esc(Number(shown) === 1 && hb.id !== 'steps' ? unit1 : unit)}</small></span>
+        : `<button type="button" class="hb-now${done ? ' is-done' : ''}" onclick="habTypeOpen('${hb.id}')" aria-label="${esc(name)}: ${H.fmtVal(hb, shown)} of ${H.fmtVal(hb, f.target)} ${esc(unit)}${mvLine ? ` (${esc(mvLine)})` : ''}. Tap to type a number.">${Number(shown) > 0 ? habN(hb, shown) : '0'}</button>`}<small class="hb-unit">${esc(Number(shown) === 1 && hb.id !== 'steps' ? unit1 : unit)}</small></span>
       <button type="button" class="hb-step" data-h="${hb.id}" data-d="1"${raw >= cap ? ' disabled' : ''} onpointerdown="habStepDown(event, this)" onclick="habStepClick(event, this)" aria-label="Add ${step} to ${esc(name)}">+</button>
-    </span>${habBarHtml(hb, val)}${mv ? `<span class="hb-sub hb-mv">${esc(mvLine)}</span>` : ''}${hb.id === 'water' ? `<span class="hb-sub hb-ml">${esc(habN(hb, Math.round(shown * 250)) + ' ml today')}</span>` : ''}`;
+    </span>${habBarHtml(hb, val)}${mvLine ? `<span class="hb-sub hb-mv">${esc(mvLine)}</span>` : ''}${hb.id === 'water' ? `<span class="hb-sub hb-ml">${esc(habN(hb, Math.round(shown * 250)) + ' ml today')}</span>` : ''}`;
   } else if (hb.locked) {
     body = `<span class="hb-name">${esc(name)}</span>` + (done
       ? `<span class="hb-sub">Today</span><span class="hb-pill is-done">${HAB_TICK}<span>Done</span></span>`
@@ -27309,8 +27469,9 @@ function moveCreditMap() {
   _mvFor = FW; _mvLen = FW && Array.isArray(FW.acts) ? FW.acts.length : -1; _mvMap = {};
   if (!fwOk(FW)) return _mvMap;
   const H = window.AAHabits, sh = H && H.byId ? H.byId('steps') : null, target = (sh && sh.target) || 10000, by = {};
+  const mf = mvcFrom();   // stage169: from the switch-over a day's Steps is mvcOn()'s, never this credit
   moveActs().forEach(d => {
-    if (d && d.day && String(d.day) >= MOVE_FROM) (by[d.day] = by[d.day] || []).push(d);
+    if (d && d.day && String(d.day) >= MOVE_FROM && !(mf && String(d.day) >= mf)) (by[d.day] = by[d.day] || []).push(d);
   });
   Object.keys(by).forEach(day => {
     const c = moveCreditOf(by[day], stepsTargetOn(day) || target, day);   // #130: capped at that day's own target (70% before stage127)
@@ -27318,7 +27479,66 @@ function moveCreditMap() {
   });
   return _mvMap;
 }
-function moveCreditOn(day) { return moveCreditMap()[day] || null; }
+function moveCreditOn(day) { const f = mvcFrom(); return f && String(day) >= f ? null : moveCreditMap()[day] || null; }   // stage169: from the switch-over, mvcOn()
+// ── STEPS, EXERCISE AND TOTAL MOVEMENT — stage169 (Option C, Amir and Codex, 2026-12-16; docs/movement-section1-plan.md) ─────────────────────
+// From the switch-over (FW.mvc.from, the server's movement_from()) the Steps habit counts the steps OUTSIDE exercise plus a capped exercise
+// credit, and every day has two more numbers: Exercise (weighted minutes, the Move minutes of move_items()) and Total Movement (Exercise plus one
+// point per 100 outside steps). ⚠️ THE SERVER IS THE ENGINE (movement_day() in supabase/stage169_movement.sql); this is its twin for the steps the
+// athlete is typing right now, fed the server's own items (FW.mvc.items: each session's credit, Move minutes, device answer, rate and number).
+// scripts/movement-c/sql-check.mjs holds mvcDayOf() to the SQL and to the reference (scripts/movement-c/option-c.js), case by case. Before the
+// switch-over, and on a server without stage169 (no FW.mvc), nothing here runs and every day scores exactly as before (D20).
+//   captured = Σ (its number, else rate × minutes) over the sessions the phone or watch counted, never more than the recorded steps
+//   progress = (recorded − captured) + min(share × target, Σ credit)      ·  Total = Exercise + (recorded − captured) ÷ 100
+// A counted session with no number and no rate (an old Other row) counts once, through the device: its credit is withheld, its Total is the floor.
+function mvcDayOf(rec, items, target, share) {
+  const known = typeof rec === 'number' && isFinite(rec);
+  let cap = 0, cr = 0, ex = 0, est = false, unk = false;
+  (items || []).forEach(i => {
+    if (!i) return;
+    const on = !!i.on, num = typeof i.in === 'number', rate = i.rate == null ? null : Number(i.rate);
+    if (on) cap += num ? i.in : Math.round((rate || 0) * (Number(i.mins) || 0));
+    if (on && !num && rate > 0) est = true;
+    if (on && !num && rate == null) unk = true; else cr += Number(i.cr) || 0;
+    ex += Number(i.m) || 0;
+  });
+  const t = Number(target) || 10000, sh = share == null ? 0.5 : Number(share);
+  const captured = known ? Math.min(rec, cap) : 0, out = known ? rec - captured : null, sport = Math.min(sh * t, cr);
+  return { recorded: known ? rec : null, captured, outside: unk ? null : out, credit: cr, sport, progress: (out || 0) + sport, target: t,
+    exercise: ex, total: ex + (unk ? 0 : (out || 0) / 100), est: est && known, unk, over: known && cap > rec };
+}
+function mvcOk() { return !!(fwOk(FW) && FW.mvc && /^\d{4}-\d{2}-\d{2}$/.test(String(FW.mvc.from || '')) && Array.isArray(FW.mvc.items)); }
+function mvcFrom() { try { return mvcOk() ? String(FW.mvc.from) : ''; } catch (e) { return ''; } }   // a paint before FW is set up
+function mvcItems(day) { return mvcOk() ? FW.mvc.items.filter(i => i && String(i.day) === String(day)) : []; }
+function mvcServerDay(day) { return mvcOk() && Array.isArray(FW.mvc.days) ? FW.mvc.days.find(x => x && String(x.day) === String(day)) || null : null; }
+// One day as it stands on this phone: the typed steps (HAB_LOG, what the athlete may have just changed) and the server's sessions.
+function mvcOn(day) {
+  const f = mvcFrom();
+  if (!f) return null;
+  const d = HAB_LOG && HAB_LOG[day], rec = d && typeof d.steps === 'number' ? d.steps : null, items = mvcItems(day);
+  if (rec == null && !items.length) return null;
+  const r = mvcDayOf(rec, items, stepsTargetOn(day), FW.mvc.share);
+  r.scored = String(day) >= f;   // the Steps habit reads it only from the switch-over; Exercise and Total are shown for every day
+  r.kinds = [...new Set(items.filter(i => i.src === 'act').map(i => i.kind))];
+  return r;
+}
+// A session as an item the twin reads: what the sheet is about to save (or an edit), worked out with the same table and rules as the server.
+function mvcItemOf(a) {
+  const M = (FW && FW.mvc) || {}, per = Number(M.per) || 4, floor = Number(M.floor) || 3;
+  const mins = Math.round(Number(normDigits(a.mins))) || 0, met = Number(a.met) || moveMet(a.kind, a.effort);
+  const rate = M.rates && Object.prototype.hasOwnProperty.call(M.rates, a.kind) ? M.rates[a.kind] : (MOVE_RATE[a.kind] != null ? MOVE_RATE[a.kind] : null);
+  const elig = met >= floor;
+  return { day: a.day, src: a.src || 'act', ref: a.ref || a.id || '', kind: a.kind, mins, met, m: elig ? mins * met / per : 0,
+    cr: elig ? Math.round(mins * met / 3.5) * 100 : 0, on: elig && rate !== 0 && !!a.watch, rate, in: typeof a.steps_in === 'number' ? a.steps_in : null };
+}
+// The device's steps per minute of each kind: supabase/stage169_movement.sql overlap_rate() (Codex's trial rates; scripts/check_twins.js holds them
+// equal). The server sends its own table (FW.mvc.rates), which wins; this copy is for a phone whose copy of Your weeks is older.
+const MOVE_RATE = { tennis: 73, match: 73, padel: 60, beach_tennis: 50, pickleball: 50, squash: 75, badminton: 70, run: 165, football: 85, gym: 15, cycling: 0, swim: 0, other: null };
+function mvcRate(kind) { const M = (FW && FW.mvc) || {}; return M.rates && Object.prototype.hasOwnProperty.call(M.rates, kind) ? M.rates[kind] : MOVE_RATE[kind]; }
+// The estimate for a session the device counted: its minutes × the rate, never more than the day's recorded steps
+function mvcEstimate(kind, mins, rec) {
+  const r = mvcRate(kind), n = Math.round((Number(r) || 0) * (Math.round(Number(normDigits(mins))) || 0));
+  return typeof rec === 'number' ? Math.min(rec, n) : n;
+}
 // ── PLAYED TODAY? — #126 (round 12 'On the Move', 2026-11-22; Amir: "Build 126 first") ──────────────────────────────────────────
 // Court Log had 2 entries on its first day: the sheet sits four taps deep and the athlete has to remember. Garmin and Apple see a
 // workout and ask; a web app cannot see one, so it asks at the right time instead. After 5 pm, on a day with nothing logged, Home's
@@ -27908,6 +28128,8 @@ function fiveWeeksHTML() {
   const ses = p && p.planned ? `<span><b>${p.done}</b> <span>of ${p.planned} plan sessions</span></span>`
     : n.plan ? `<span><b>${n.plan}</b> <span>${n.plan === 1 ? 'plan session' : 'plan sessions'}</span></span>` : '';
   const foot = ses + (mins ? `<span class="fw-tr"><b>${fwMins(mins)}</b> <span>trained</span></span>` : '');
+  // stage169: on a server with movement (FW.mvc) one card takes the calendar's and Move minutes' place, the calendar opening inside it
+  if (mvcOk()) return mvcCardHtml(weeks, `<div class="fw-g">${head}${rows}</div><div class="fw-lg">${lg}</div>${held ? `<p class="fw-tip">${held} ${held === 1 ? 'full week' : 'full weeks'}</p>` : ''}<p class="fw-tip">Tap a day to see what you did.</p>`);
   return `<div class="fw-card fw-cal">
     <div class="fw-ch"><h3 class="fw-ct">Cycle calendar</h3>${held ? `<span class="fw-full">${held} ${held === 1 ? 'full week' : 'full weeks'}</span>` : ''}</div>
     <div class="fw-g">${head}${rows}</div>
@@ -28041,6 +28263,199 @@ function fwUsualHtml(weeks) {
     return lines.length ? `<p class="fw-usual">${lines.join('')}</p>` : '';
   } catch (e) { return ''; }
 }
+// ── YOUR WEEKS, MOVEMENT TOGETHER — stage169 (Amir and Codex, 2026-12-16: the approved movement-together design) ─────────────────────────
+// One card in place of the Move minutes card, on a server with stage169 (FW.mvc); without it the calendar and Move minutes stay as they were.
+// Plan sessions of planned (cycleProgress(), as before) and the cycle calendar on tap; the last 7 days as tiles; the daily step average of the
+// RECORDED steps (never a credit; a day with no number is left out and counted as missing, never as 0); Exercise this week against 150 weighted
+// minutes; Total Movement this week against the athlete's own target, their best week and the weeks before; Add activity. Every number is the
+// server's day (FW.mvc) with today's typed steps worked in by the twin (mvcOn()); the phone only adds days up.
+let _mvcCal = false;   // the cycle calendar opened in the card, this visit only
+const MVC_CAT = { plan: 'p', lib: 'l', court: 'c', other: 'o' };
+const MVC_CAT_WORD = { plan: 'Plan', lib: 'Library', court: 'Racket sports', other: 'Other' };   // Codex, 2026-12-16: the card's own word for court time
+function mvcCatOf(i) { return i.src === 'plan' ? 'plan' : i.src === 'lib' ? 'lib' : ACT_COURT.indexOf(i.kind) >= 0 ? 'court' : 'other'; }
+function mvcItemName(i) { return i.src === 'plan' ? 'Gym' : i.src === 'lib' ? 'Library' : (ACT_LABEL[i.kind] || 'Activity'); }
+function mvcItemIcon(i) { return i.src === 'plan' ? 'gym' : i.src === 'lib' ? (i.kind === 'run' ? 'run' : 'other') : i.kind; }
+// D9: full precision until the screen, rounded once here; in Farsi the thousands mark is «٬» (Codex, 2026-12-16; habN() does the same)
+function mvcNum(n) { const s = fwNum(n); return window.AAI18N && window.AAI18N.fa ? s.replace(/(\d),(?=\d)/g, '$1٬') : s; }
+// What a week's points are made of: an estimate (≈ steps during exercise) and an incomplete day (no count beside exercise) are said apart
+function mvcPtsWord(w, week) {
+  const base = week ? 'points this week' : 'points';
+  return w.est && w.gap ? base + ', estimated · some days incomplete' : w.est ? base + ', estimated' : w.gap ? base + ' · some days incomplete' : base;
+}
+// A run of days added up: Exercise, the walking part (outside steps ÷ 100), Total, the recorded steps and on how many days, and whether a number
+// in it is an estimate (est) or unknown (gap: no day count beside exercise, or an old row the device counted with no number).
+function mvcSpan(from, to) {
+  const today = ymdLocal(new Date()), end = String(to) < today ? String(to) : today;
+  const r = { ex: 0, walk: 0, total: 0, rec: 0, n: 0, days: 0, est: false, gap: false, done: String(to) < today, from: String(from), to: String(to) };
+  for (let d = String(from); d <= end; d = fwAdd(d, 1)) {
+    r.days++;
+    const m = mvcOn(d);
+    if (!m) continue;
+    r.ex += m.exercise;
+    if (!m.unk) r.walk += (m.outside || 0) / 100;
+    if (m.recorded != null) { r.rec += m.recorded; r.n++; }
+    if (m.est) r.est = true;
+    if (m.unk || (m.recorded == null && m.exercise > 0)) r.gap = true;
+  }
+  r.total = r.ex + r.walk;
+  return r;
+}
+// The weeks behind this one, as far back as the server's days go (12 weeks): each 7 days from this week's first day, so a week here is a plan week
+// on the card (D8). The oldest is the first week with any number.
+function mvcWeeks() {
+  if (!mvcOk()) return [];
+  const today = ymdLocal(new Date()), cur = FW.weeks.find(w => w && w.now);
+  const anchor = cur ? String(cur.from) : fwAdd(today, -((new Date().getDay() + 6) % 7));
+  const lo = fwAdd(today, -83), out = [];
+  for (let k = 0; k < 12; k++) {
+    const from = fwAdd(anchor, -7 * k);
+    if (from < lo) break;
+    out.unshift(Object.assign({ now: k === 0 }, mvcSpan(from, fwAdd(from, 6))));
+  }
+  while (out.length > 1 && !out[0].now && out[0].total === 0 && out[0].n === 0) out.shift();
+  return out;
+}
+// The athlete's own weekly target: the average of their last four complete weeks, to the nearest 50 (725 → 750). Fewer than four: none yet.
+function mvcTarget(weeks) {
+  const done = (weeks || []).filter(w => w.done);
+  if (done.length < 4) return { t: null, have: done.length };
+  const mean = done.slice(-4).reduce((n, w) => n + w.total, 0) / 4;
+  return { t: Math.floor(mean / 50 + 0.5) * 50, have: 4 };
+}
+// Their best complete week, and the first week it was looked for in (records are scoped to the history the server holds).
+function mvcBest(weeks) {
+  const done = (weeks || []).filter(w => w.done && w.total > 0);
+  if (done.length < 3) return null;   // a best needs weeks to beat: three, as Best week yet asked (#152)
+  const b = done.reduce((a, w) => (w.total > a.total ? w : a));
+  return { total: b.total, from: b.from, since: weeks[0].from };
+}
+// The dial fills only against a reference: their target or their best week. With neither yet it is a neutral track (Codex, 2026-12-16).
+function mvcDial(now, target, best) {
+  const ref = Math.max(target || 0, best || 0), top = Math.max(now, ref, 1), len = ref ? Math.max(0, Math.min(100, now / top * 100)) : 0;
+  const mark = v => { if (!v) return ''; const a = Math.PI * (1 - v / top), x = 150 + 124 * Math.cos(a), y = 145 - 124 * Math.sin(a); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" class="mvw-dm"/>`; };
+  return `<svg class="mvw-dial" viewBox="0 0 300 154" aria-hidden="true"><path d="M26 145 A124 124 0 0 1 274 145" class="mvw-dt" pathLength="100"/>`
+    + (len > 0 ? `<path d="M26 145 A124 124 0 0 1 274 145" class="mvw-dv" pathLength="100" stroke-dasharray="${len.toFixed(1)} 101"/>` : '') + `${mark(target)}</svg>`;   // nothing to fill: no round end
+}
+function mvcCardHtml(weeks, calHtml) {
+  const today = ymdLocal(new Date()), M = FW.mvc, wk = mvcWeeks(), cur = wk.length ? wk[wk.length - 1] : mvcSpan(today, today);
+  // 1. plan sessions of planned, and the cycle calendar on tap
+  let p = null;
+  try { p = cycleProgress(); } catch (e) { p = null; }
+  const nw = (weeks || []).length;
+  const planHead = p && p.planned ? `<span><b>${p.done}</b> <span>of ${p.planned} plan sessions</span></span>` : `<span><b>Cycle calendar</b></span>`;
+  const plan = `<button type="button" class="mvw-plan" aria-expanded="${_mvcCal}" aria-controls="mvw-cal" onclick="mvcCalToggle()">${planHead}<span class="mvw-go">${_mvcCal ? 'Close' : nw ? `All ${nw} weeks` : 'Calendar'}</span></button>`
+    + (p && p.planned ? `<div class="mvw-bar" aria-hidden="true"><i style="width:${Math.min(100, p.done / p.planned * 100).toFixed(1)}%"></i></div>` : '')
+    + `<div id="mvw-cal" class="mvw-cal"${_mvcCal ? '' : ' hidden'}>${_mvcCal ? calHtml : ''}</div>`;
+  // 2. the last 7 days: each day's longest session as its picture, its kind's colour, its name; +N when there were more
+  const days = [6, 5, 4, 3, 2, 1, 0].map(i => fwAdd(today, -i)), seen = {};
+  let mins = 0;
+  const tiles = days.map(d => {
+    const its = mvcItems(d), main = its.slice().sort((a, b) => (Number(b.mins) || 0) - (Number(a.mins) || 0))[0];
+    its.forEach(i => { mins += Number(i.mins) || 0; seen[mvcCatOf(i)] = 1; });
+    const mm = /^(\d{4})-(\d{2})-(\d{2})/.exec(d), lab = d === today ? 'Today' : PL_DOW[new Date(Date.UTC(+mm[1], +mm[2] - 1, +mm[3])).getUTCDay()];
+    const said = plDay(d) + ': ' + (its.length ? its.map(mvcItemName).join(', ') : 'nothing logged');
+    const inner = `<span class="mvw-tl">${esc(lab)}</span><span class="mvw-ti">${main ? actIconHtml(mvcItemIcon(main), 'mvw-ic') + `<i class="mvw-dot is-${MVC_CAT[mvcCatOf(main)]}"></i>` : '<span class="mvw-none">–</span>'}${its.length > 1 ? `<b class="mvw-more">+${its.length - 1}</b>` : ''}</span><span class="mvw-tn">${main ? esc(mvcItemName(main)) : ''}</span>`;
+    return `<button type="button" class="mvw-t${d === today ? ' is-now' : ''}" onclick="openFiveWeeksDay('${d}')" aria-label="${esc(said)}">${inner}</button>`;
+  }).join('');
+  const legend = ['plan', 'court', 'lib', 'other'].filter(k => seen[k]).map(k => `<span><i class="mvw-dot is-${MVC_CAT[k]}"></i>${MVC_CAT_WORD[k]}</span>`).join('');
+  // 4. Exercise this week against the goal (150 weighted minutes unless Amir set another)
+  const eg = Number(M.goal) || 150, ex = cur.ex, over = Math.round(ex - eg);
+  const exSt = ex >= eg ? `<span class="mvw-ok"><i aria-hidden="true"></i>Goal reached${over > 0 ? ` · ${mvcNum(over)} min over` : ''}</span>` : `<span class="mvw-left">${mvcNum(Math.ceil(eg - ex))} min to go</span>`;
+  const exercise = `<button type="button" class="mvw-row mvw-ex" onclick="openMvcExercise()"><span class="mvw-rl"><b>Exercise minutes</b><small>This week</small></span><span class="mvw-rv"><b>${mvcNum(ex)}</b> <small>/ ${mvcNum(eg)} min</small></span><i class="chv" aria-hidden="true">›</i></button>`
+    + `<div class="mvw-bar is-ex" aria-hidden="true"><i style="width:${Math.min(100, ex / eg * 100).toFixed(1)}%"></i></div><p class="mvw-st">${exSt}</p>`;
+  // 5. Total Movement: this week, their target, their best week and how far from it; the two parts
+  const tg = mvcTarget(wk), best = mvcBest(wk), now = cur.total;
+  const tLine = tg.t ? `<span><i class="mvw-dm-k" aria-hidden="true"></i>Your target ${mvcNum(tg.t)}</span>` : `<span>Your target comes after 4 full weeks · ${tg.have} of 4</span>`;
+  const bLine = !best ? '' : now > best.total ? `<b class="mvw-good">New best · ${mvcNum(now - best.total)} pts ahead</b>` : `<span>${mvcNum(Math.floor(best.total - now) + 1)} pts to beat your best (${mvcNum(best.total)})</span>`;
+  const parts = now > 0 ? `<div class="mvw-split" aria-hidden="true"><i class="is-ex" style="flex:${cur.ex.toFixed(2)}"></i><i class="is-wk" style="flex:${cur.walk.toFixed(2)}"></i></div>`
+    + `<div class="mvw-lg"><span><i class="mvw-dot is-ex"></i>Exercise ${mvcNum(cur.ex)}</span><span><i class="mvw-dot is-wk"></i>Walking ${mvcNum(cur.walk)}</span></div>` : '';
+  const total = `<div class="mvw-tot"><div class="mvw-th"><b>Total Movement</b><button type="button" class="mvw-link" onclick="openMvcHistory()">History</button></div>
+      <button type="button" class="mvw-dialb" onclick="openMvcHistory()" aria-label="${esc(`Total Movement this week: ${mvcNum(now)} points${tg.t ? `, target ${mvcNum(tg.t)}` : ''}. Open the history.`)}">${mvcDial(now, tg.t, best && best.total)}
+        <span class="mvw-dr"><small>This week</small><b>${mvcNum(now)}</b><small>${mvcPtsWord(cur)}</small></span></button>
+      <div class="mvw-tl2">${tLine}${bLine}</div>${parts}</div>`;
+  return `<div class="fw-card mvw">${plan}
+    <div class="mvw-h"><b>Last 7 days</b><span>${mins ? esc(fwMins(mins) + ' trained') : 'Nothing logged yet'}</span></div>
+    <div class="mvw-tiles">${tiles}</div>${legend ? `<div class="mvw-lg">${legend}</div>` : ''}
+    ${exercise}${total}
+    <button type="button" class="mvw-add" onclick="openActivitySheet()">+ Add activity</button></div>`;
+}
+function mvcCalToggle() { _mvcCal = !_mvcCal; paintFiveWeeks(); try { const b = document.querySelector('#fw-wrap .mvw-plan'); if (b) b.focus({ preventScroll: true }); } catch (e) { /* focus is a courtesy */ } }
+window.mvcCalToggle = mvcCalToggle;
+// ── The sheets behind the card ───────────────────────────────────────────────────────────────────────────────────────────────────
+function mvcSheet(eyebrow, title, body) {
+  const ov = document.getElementById('hist-overlay');
+  if (!ov) return;
+  ov.querySelector('.readiness-modal').innerHTML = `<div class="mvs"><div class="readiness-eyebrow">${esc(eyebrow)}</div><h2 class="readiness-title">${esc(title)}</h2>${body}</div>`;
+  ov.classList.add('visible');
+}
+// Exercise this week: every session with its own minutes and what it counts after weighting for effort
+function openMvcExercise() {
+  if (!mvcOk()) return;
+  const today = ymdLocal(new Date()), w = mvcWeeks().slice(-1)[0];
+  if (!w) return;
+  const eg = Number(FW.mvc.goal) || 150, rows = [];
+  let mins = 0;
+  for (let d = w.from; d <= today && d <= w.to; d = fwAdd(d, 1)) mvcItems(d).forEach(i => { rows.push([d, i]); mins += Number(i.mins) || 0; });
+  const list = rows.map(([d, i]) => `<button type="button" class="pl-row mvs-row" onclick="openFiveWeeksDay('${d}')">${actIconHtml(mvcItemIcon(i))}<div><span class="t">${esc(mvcItemName(i) + ' · ' + mvcNum(i.mins) + ' min')}</span><span class="q">${esc(MVC_CAT_WORD[mvcCatOf(i)] + ' · ' + plDay(d))}</span></div><b class="mvs-n">${Number(i.m) > 0 ? esc(mvcNum(i.m) + ' min') : 'Not counted'}</b></button>`).join('');
+  const ex = w.ex, over = Math.round(ex - eg);
+  mvcSheet('Your weeks', 'Exercise minutes', `<p class="mvs-big"><b>${mvcNum(ex)}</b> <span>/ ${mvcNum(eg)} min this week</span></p>
+    <p class="mvs-st">${ex >= eg ? `Goal reached${over > 0 ? ` · ${mvcNum(over)} minutes over` : ''}` : `${mvcNum(Math.ceil(eg - ex))} minutes to go`}</p>
+    ${rows.length ? `<div class="pl-list">${list}</div><p class="mvs-note">Your ${mvcNum(mins)} minutes of training count as ${mvcNum(ex)} Exercise minutes for how hard they were. Recovery, mobility and breathing are not in this number.</p>`
+      : '<p class="mvs-note">Nothing this week yet. Your plan sessions, Library workouts and activities count here.</p>'}
+    <button type="button" class="b-main mvs-go" onclick="openActivitySheet()">+ Add activity</button>`);
+}
+window.openMvcExercise = openMvcExercise;
+// Total Movement, week by week: this week, the target and the best, then the weeks before; Compare the last 7 full days.
+function openMvcHistory() {
+  if (!mvcOk()) return;
+  const wk = mvcWeeks(), tg = mvcTarget(wk), best = mvcBest(wk), cur = wk[wk.length - 1];
+  if (!cur) return;
+  const top = Math.max(1, ...wk.map(w => w.total));
+  const rows = wk.slice().reverse().map(w => `<div class="mvs-wk${w.now ? ' is-now' : ''}"><span class="mvs-wl">${esc(w.now ? 'This week' : plDay(w.from))}</span><span class="mvs-wb"><i style="width:${(w.total / top * 100).toFixed(1)}%"></i></span><b>${mvcNum(w.total)}</b></div>`).join('');
+  mvcSheet('Your weeks', 'Total Movement', `<p class="mvs-big"><b>${mvcNum(cur.total)}</b> <span>${mvcPtsWord(cur, true)}</span></p>
+    <div class="mvs-kv"><span>Exercise minutes</span><b>${mvcNum(cur.ex)}</b></div><div class="mvs-kv"><span>Walking outside exercise</span><b>${mvcNum(cur.walk)}</b></div>
+    <div class="mvs-kv"><span>Your target</span><b>${tg.t ? mvcNum(tg.t) : `After 4 full weeks (${tg.have} of 4)`}</b></div>
+    ${best ? `<div class="mvs-kv"><span>Best week since ${esc(plDay(best.since))}</span><b>${mvcNum(best.total)}</b></div>` : ''}
+    <div class="mvs-weeks">${rows}</div>
+    <p class="mvs-note">One point per Exercise Minute and one per 100 steps outside exercise. Your target is the average of your last 4 full weeks.</p>
+    <button type="button" class="b-second mvs-go" onclick="openMvcCompare()">Compare the last 7 full days</button>`);
+}
+window.openMvcHistory = openMvcHistory;
+// The last 7 full days against the 7 before them: Total, Exercise and daily steps, a pair of bars a day. A change in % only when the earlier
+// number is not 0; how many days have steps, so a missing day never reads as a lazy one.
+function openMvcCompare() {
+  if (!mvcOk()) return;
+  const today = ymdLocal(new Date()), a = mvcSpan(fwAdd(today, -14), fwAdd(today, -8)), b = mvcSpan(fwAdd(today, -7), fwAdd(today, -1));
+  const chg = (x, y) => { const d = y - x, s = (d >= 0 ? '+' : '−') + mvcNum(Math.abs(d)); return x > 0 ? `${s} · ${d >= 0 ? '+' : '−'}${mvcNum(Math.abs(d / x * 100))}%` : s; };
+  const per = [0, 1, 2, 3, 4, 5, 6].map(i => { const d0 = fwAdd(today, -14 + i), d1 = fwAdd(today, -7 + i), m0 = mvcOn(d0), m1 = mvcOn(d1); return [d1, m0 ? m0.total : 0, m1 ? m1.total : 0]; });
+  const top = Math.max(1, ...per.map(x => Math.max(x[1], x[2])));
+  const bars = per.map(([d, x, y]) => { const mm = /^(\d{4})-(\d{2})-(\d{2})/.exec(d); return `<span class="mvs-pr" aria-label="${esc(`${plDay(d)}: ${mvcNum(y)} points, a week before ${mvcNum(x)}`)}"><span class="mvs-pb"><i class="is-a" style="height:${Math.round(x / top * 80)}px"></i><i class="is-b" style="height:${Math.round(y / top * 80)}px"></i></span><small>${PL_DOW[new Date(Date.UTC(+mm[1], +mm[2] - 1, +mm[3])).getUTCDay()]}</small></span>`; }).join('');
+  mvcSheet('Total Movement', 'Last 7 full days', `<p class="mvs-big"><b>${mvcNum(b.total)}</b> <span>points · ${esc(chg(a.total, b.total))}</span></p>
+    <p class="mvs-note">${esc(plDay(fwAdd(today, -7)))} to ${esc(plDay(fwAdd(today, -1)))}, against the 7 days before. Today is still going, so it is not in either.</p>
+    <div class="mvs-pairs">${bars}</div><div class="mvw-lg"><span><i class="mvw-dot is-a"></i>7 days before</span><span><i class="mvw-dot is-b"></i>Last 7 days</span></div>
+    <div class="mvs-kv"><span>Exercise minutes</span><b>${mvcNum(b.ex)} <small>${esc(chg(a.ex, b.ex))}</small></b></div>
+
+    <button type="button" class="b-second mvs-go" onclick="openMvcHistory()">Weekly history</button>`);
+}
+window.openMvcCompare = openMvcCompare;
+// How it works: four short parts, each folded, every number read from the rules the server sent and the athlete's own target.
+function openMvcHow() {
+  if (!mvcOk()) return;
+  const M = FW.mvc, t = stepsTargetOn(ymdLocal(new Date())), half = Math.round(t * (Number(M.share) || 0.5)), eg = Number(M.goal) || 150;
+  const sec = (title, body, open) => `<details class="mvs-how"${open ? ' open' : ''}><summary><span>${esc(title)}</span><svg class="mvs-chv" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>${body.map(x => `<p>${esc(x)}</p>`).join('')}</details>`;
+  mvcSheet('Your weeks', 'How it works', [
+    sec('How much of your Steps goal can exercise fill?', [`Your daily goal is ${mvcNum(t)} steps. Steps you take apart from training add up with the steps your exercise counts as.`,
+      `Exercise can fill up to half of your goal: ${mvcNum(half)} steps a day. For the rest, walk apart from training too.`,
+      `Example: walk 7,000 steps apart from tennis, and tennis counts as ${mvcNum(Math.min(half, 5000))} steps: ${mvcNum(7000 + Math.min(half, 5000))} steps count in all.`], true),
+    sec('Exercise minutes', [`How long and how hard you train decides how many Exercise minutes you get. Your plan sessions, Library workouts and the activities you log count here.`,
+      `Your weekly goal is ${mvcNum(eg)} Exercise minutes. Everyday walking, recovery, mobility and breathing do not count here.`, `Example: an hour of normal tennis is 102 Exercise Minutes.`]),
+    sec('Total Movement', [`Every Exercise minute is a point. Every 100 steps you take apart from training adds a point to your Total Movement. There is no cap.`,
+      `Your target is based on the average of your last 4 full weeks. Beat your best week to set a new record.`, `Example: tennis (102) + 7,000 steps outside it (70) = 172 points.`]),
+    sec('Step estimates and corrections', [`If your phone or watch counted steps during exercise, the app estimates them from the activity and its minutes, and counts them once.`,
+      `Your device total never changes. Know the real number? Adjust it in Add activity or in the day's details.`, `≈ means the number is an estimate. It counts toward your Steps goal, your XP and your days in a row.`])
+  ].join(''));
+}
+window.openMvcHow = openMvcHow;
 function paintFiveWeeks() {
   const wrap = document.getElementById('fw-wrap'), head = document.getElementById('fw-title');
   if (!wrap) return;
@@ -28060,8 +28475,15 @@ function paintFiveWeeks() {
     } catch (e) { t = ''; }
     if (tm.textContent !== t) tm.textContent = t;
   }
+  // stage169: How it works beside the heading, on a server with movement
+  if (head) {
+    let how = document.getElementById('fw-how');
+    const want = !!h && mvcOk();
+    if (want && !how) { how = document.createElement('button'); how.type = 'button'; how.id = 'fw-how'; how.className = 'fw-how'; how.textContent = 'How it works'; how.onclick = () => openMvcHow(); head.appendChild(how); }
+    if (how) how.hidden = !want;
+  }
   // An activity added, deleted or newly loaded changes Steps (stage121): the habit card follows when the credit does.
-  const sig = JSON.stringify(moveCreditMap());
+  const sig = JSON.stringify(moveCreditMap()) + (mvcOk() ? JSON.stringify(FW.mvc.items) : '');   // stage169: a session added, changed or answered
   if (sig !== _mvPainted) { _mvPainted = sig; try { if (typeof paintTodayCard === 'function') paintTodayCard(); } catch (e) { /* the card paints itself next time */ } }
 }
 let _mvPainted = '{}';
@@ -28106,6 +28528,7 @@ function openFiveWeeksDay(day, keep) {
   const st = _fwDay;
   const items = [];
   FW.weeks.forEach(w => (Array.isArray(w && w.days) ? w.days : []).forEach(d => { if (d && d.day === day) items.push(d); }));
+  if (mvcOk()) { mvcDaySheet(day, items, st); return; }   // stage169
   const wk = fwWeekOf(day), walk = wk && Array.isArray(wk.walk) ? wk.walk.find(x => x && x.day === day) : null;
   if (!items.length && !walk) { ov.classList.remove('visible'); _fwDay = null; return; }
   const hasMv = items.some(d => typeof d.mv === 'number') || !!walk;
@@ -28165,6 +28588,120 @@ function openFiveWeeksDay(day, keep) {
   if (st.view === 'edit') fwEditPaint();
 }
 window.openFiveWeeksDay = openFiveWeeksDay;
+// ── THE DAY'S DETAILS, MOVEMENT TOGETHER — stage169 ───────────────────────────────────────────────────────────────────────────────────
+// The day's Steps (the device count, what came off it for exercise, the outside steps, the exercise credit and what counted), its Exercise and Total,
+// and each session with its own numbers. A session the device counted says its steps (≈ when estimated) and can be corrected: an activity through
+// Manage → Edit (edit_activity(), stage169), a programme or Library session through Adjust (set_overlap(): no activity row). The last 3 days.
+function mvcItemFor(d, its) {
+  const k = fwKindOf(d);
+  if (k === 'court' || k === 'other') return its.find(i => i.src === 'act' && String(i.ref) === String(d.id)) || null;
+  return its.find(i => i.src === (k === 'library' ? 'lib' : 'plan') && String(i.ref) === String(d.ref)) || null;
+}
+function mvcStepsOfItem(i, rec) {
+  if (!i || !i.on) return null;
+  if (typeof i.in === 'number') return { n: i.in, est: false };
+  if (i.rate == null) return { n: null, est: false };
+  const n = Math.round(Number(i.rate) * (Number(i.mins) || 0));
+  return { n: typeof rec === 'number' ? Math.min(rec, n) : n, est: true };
+}
+function mvcDayOpen(day) { return String(day) >= actDays()[3][0]; }
+function mvcDaySheet(day, entries, st) {
+  const ov = document.getElementById('hist-overlay'), its = mvcItems(day), m = mvcOn(day);
+  if (!entries.length && !m) { ov.classList.remove('visible'); _fwDay = null; return; }
+  const effort = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
+  const rec = m ? m.recorded : null, open = mvcDayOpen(day);
+  const row = d => {
+    const k = fwKindOf(d), i = mvcItemFor(d, its), act = k === 'court' || k === 'other', lib = k === 'library';
+    const kind = act ? d.kind : lib ? (i && i.kind === 'run' ? 'run' : 'other') : 'gym';
+    const title = act ? (fwTitle(d) || 'Activity') : (fwTitle(d) || (lib ? 'Workout' : 'Plan session'));
+    const q = [act ? '' : lib ? (FW_SHELF[d.shelf] ? FW_SHELF[d.shelf] + ' · Workout' : 'Workout') : 'Plan session', Number(d.mins) > 0 ? Math.round(Number(d.mins)) + ' min' : '', effort[d.effort] || ''].filter(Boolean).join(' · ');
+    const nums = i ? [Number(i.m) > 0 ? `+${mvcNum(i.m)} Exercise min` : 'No Exercise minutes', Number(i.cr) > 0 && !(i.on && typeof i.in !== 'number' && i.rate == null) ? `+${mvcNum(i.cr)} credits` : ''].filter(Boolean).join(' · ') : '';
+    const s = mvcStepsOfItem(i, rec), elig = i && Number(i.cr) > 0;
+    const stepLine = !i || !elig ? '' : !i.on ? (i.rate === 0 ? 'Not counted by a phone or watch' : 'Your phone or watch did not count these steps')
+      : s.n == null ? 'Counted by your device · no number' : `${s.est ? '≈' : ''}${mvcNum(s.n)} steps during it${s.est ? ' (estimated)' : ''}`;
+    const key = act ? String(d.id) : (lib ? 'l:' : 'p:') + String(d.ref || '');
+    const on = st.open != null && String(st.open) === key;
+    const btn = act ? (d.id ? `<button type="button" class="dy-man" aria-expanded="${on}" onclick="fwDayManage('${esc(key)}')">Manage</button>` : '')
+      : (elig && open && d.ref && i && i.rate !== 0 ? `<button type="button" class="dy-man" aria-expanded="${on}" onclick="fwDayManage('${esc(key)}')">Adjust</button>` : '');
+    const panel = !on ? '' : act ? fwDayPanel(d) : mvcOvlPanel(d, i, lib ? 'lib' : 'plan');
+    return `<div class="pl-row dy-row dy-k-${MV_CLS[k] || 'p'}">${actIconHtml(kind)}<div><span class="t" dir="auto">${esc(title)}</span>${q ? `<span class="q">${esc(q)}</span>` : ''}${nums ? `<span class="q">${esc(nums)}</span>` : ''}${stepLine ? `<span class="q">${esc(stepLine)}</span>` : ''}</div><span class="dy-end">${d.extra ? '<span class="pl-xt">Extra</span>' : ''}${btn}</span></div>${panel}`;
+  };
+  const rows = entries.map(row).join('');
+  // The Steps block: the device count is never changed; what came off it and what was added say why the number that counts differs
+  let steps = '';
+  if (m) {
+    const t = m.target, kv = (l, v, cls) => `<div class="mvs-kv${cls ? ' ' + cls : ''}"><span>${esc(l)}</span><b dir="ltr">${v}</b></div>`;
+    steps = `<div class="dy-sum mvd-steps"><div class="dy-sh"><b>Steps</b><span class="dy-n">${m.scored ? `${m.est ? '≈' : ''}${mvcNum(m.progress)} <small>/ ${mvcNum(t)}</small>` : esc(rec == null ? '–' : mvcNum(rec))}</span></div>`
+      + (rec == null ? `<p class="dy-note">Steps not entered yet. ${m.sport > 0 ? `Your exercise adds ${mvcNum(m.sport)} credits, up to half of your goal.` : ''}</p>`
+        : kv('Recorded by your phone or watch', mvcNum(rec))
+          + (m.captured > 0 ? kv('During exercise', `−${m.est ? '≈' : ''}${mvcNum(m.captured)}`) : '')
+          + (m.outside != null ? kv('Outside exercise', mvcNum(m.outside)) : '')
+          + (m.sport > 0 ? kv('Exercise credit', '+' + mvcNum(m.sport)) : '')
+          + (m.credit > m.sport ? `<p class="dy-note">${esc(`Exercise gives up to half your goal: ${mvcNum(m.sport)} of its ${mvcNum(m.credit)} credits count.`)}</p>` : ''))
+      + (m.over ? `<p class="dy-note">Your sessions' steps came to more than the day's count, so only ${mvcNum(m.captured)} were taken off.</p>` : '')
+      + (m.scored ? '' : `<p class="dy-note">${esc('This day was scored before the new Steps rules started.')}</p>`) + '</div>';
+  }
+  const wk = mvcWeeks().find(w => day >= w.from && day <= w.to), eg = Number(FW.mvc.goal) || 150;
+  const sums = m ? `<div class="dy-wk mvd-sum"><div class="mvs-kv"><span>Exercise minutes</span><b dir="ltr">${mvcNum(m.exercise)} min</b></div>
+      <div class="mvs-kv"><span>Total Movement</span><b dir="ltr">${m.est || m.unk || rec == null ? '≈' : ''}${mvcNum(m.total)} pts</b></div>
+      ${wk ? `<p>${esc(`${wk.now ? 'This week' : 'That week'}: ${mvcNum(wk.ex)} of ${mvcNum(eg)} Exercise min · ${mvcNum(wk.total)} pts`)}</p>` : ''}</div>` : '';
+  ov.querySelector('.readiness-modal').innerHTML = `
+    <div class="readiness-eyebrow">Your weeks</div>
+    <h2 class="readiness-title">${esc(plDay(day))}</h2>
+    ${steps}
+    ${rows ? `<div class="pl-list dy-list">${rows}</div>` : '<p class="dy-note">No exercise logged this day.</p>'}
+    ${sums}
+    ${day === ymdLocal(new Date()) ? '<button type="button" class="b-main mvs-go" onclick="openActivitySheet()">+ Add activity</button>' : ''}`;
+  ov.classList.add('visible');
+  if (st.view === 'edit') fwEditPaint();
+}
+// A programme or Library session's steps answer: Yes or No, and (Yes) the estimate or the athlete's own number. Saved through set_overlap().
+function mvcOvlPanel(d, i, src) {
+  const st = _fwDay;
+  if (!st.draft) st.draft = { watch: !!(i && i.on), num: i && typeof i.in === 'number' ? String(i.in) : '', src, ref: String(d.ref), mins: Number(d.mins) || (i && i.mins) || 0, kind: i && i.kind };
+  const x = st.draft, est = Math.round((Number(i && i.rate) || 0) * (Number(x.mins) || 0));
+  return `<div class="dy-panel" id="dy-ovl">
+    <div class="act-sec">Did your phone or watch count these steps?</div>
+    <div class="act-grp" role="group" aria-label="Steps">${[[true, 'Yes'], [false, 'No']].map(([v, l]) => `<button type="button" aria-pressed="${x.watch === v}" onclick="mvcOvlPick(${v})">${l}</button>`).join('')}</div>
+    ${x.watch ? `<div class="act-sec"><label for="dy-ovl-n">Steps during this session</label></div>
+      <div class="act-grp act-mins"><input id="dy-ovl-n" type="number" inputmode="numeric" min="0" max="100000" step="1" placeholder="${esc(String(est))}" value="${esc(x.num)}" oninput="mvcOvlInput(this.value)"></div>
+      <p class="act-hint">${esc(x.num === '' ? `Estimated · ${mvcNum(est)} steps. Type your own number if you know it.` : 'Your own number. Clear it to use the estimate.')}</p>` : ''}
+    <p class="act-err" role="alert">${esc(st.err || '')}</p>
+    <div class="dy-acts"><button type="button" class="b-second" onclick="fwDayManage('${esc(st.open)}')">Cancel</button><button type="button" class="b-main is-inline" onclick="mvcOvlSave()"${st.busy ? ' disabled' : ''}>${st.busy ? 'Saving…' : 'Save'}</button></div>
+  </div>`;
+}
+function mvcOvlPick(v) { const st = _fwDay; if (!st || !st.draft || st.busy) return; st.draft.watch = !!v; if (!v) st.draft.num = ''; st.err = ''; openFiveWeeksDay(st.day, true); }
+function mvcOvlInput(v) { const st = _fwDay; if (st && st.draft) { st.draft.num = String(v || '').trim(); st.err = ''; } }
+async function mvcOvlSave() {
+  const st = _fwDay;
+  if (!st || !st.draft || st.busy) return;
+  const x = st.draft, raw = normDigits(x.num), n = raw === '' ? null : Math.round(Number(raw));
+  if (x.watch && n === 0) { st.err = 'No steps recorded during training? Choose No above.'; openFiveWeeksDay(st.day, true); return; }
+  if (n != null && !(n >= 0 && n <= 100000)) { st.err = 'Enter 1 to 100,000 steps, or clear it to use the estimate.'; openFiveWeeksDay(st.day, true); return; }
+  st.busy = true; st.err = ''; openFiveWeeksDay(st.day, true);
+  try {
+    const sb = await _sbReady();
+    if (!sb) throw new Error('offline');
+    const res = await _withTimeout(sb.rpc('set_overlap', { p_athlete_id: ATHLETE_ID, p_src: x.src, p_ref: x.ref, p_day: st.day, p_watch: !!x.watch, p_steps_in: x.watch ? n : null }), 10000);
+    if (!res || res.error) throw (res && res.error) || new Error('no answer');
+    if (mvcOk()) FW.mvc.items.forEach(i => { if (i && i.src === x.src && String(i.ref) === x.ref && String(i.day) === st.day) { i.on = !!x.watch && Number(i.cr) > 0 && i.rate !== 0; i.in = x.watch ? n : null; } });
+    st.busy = false; st.open = null; st.view = ''; st.draft = null;
+    aaToast('Changes saved.');
+    paintFiveWeeks(); openFiveWeeksDay(st.day, true);
+    try { paintTodayCard(); } catch (e2) { /* the card paints itself next time */ }
+    await Promise.race([loadFiveWeeks(), new Promise(r2 => setTimeout(r2, 9000))]);
+    paintFiveWeeks();
+    const ov = document.getElementById('hist-overlay');
+    if (_fwDay === st && ov && ov.classList.contains('visible')) openFiveWeeksDay(st.day, true);
+  } catch (e) {
+    const m = String((e && e.message) || ''), code = String((e && e.code) || '');
+    st.busy = false;
+    st.err = /activity:day/.test(m) ? 'Only today and the last 3 days can be changed.' : (code === 'PGRST202' || /could not find the function/i.test(m)) ? 'Changing this is not available yet.'
+      : /offline|fetch|no answer|timed? ?out/i.test(m) ? 'No signal. Try again when you have one.' : 'That did not save. Try again.';
+    if (_fwDay === st) openFiveWeeksDay(st.day, true);
+  }
+}
+window.mvcOvlPick = mvcOvlPick; window.mvcOvlInput = mvcOvlInput; window.mvcOvlSave = mvcOvlSave;
 // What the day gave its week: the week's number against the line, and what is left to the XP (the server's numbers, as on the card).
 function fwDayWeekHtml(day, wk, dayTotal) {
   const mv = wk && wk.move, meta = (FW && FW.move) || {};
@@ -28192,7 +28729,8 @@ function fwDayPanel(d) {
       <div class="act-sec"><label for="dy-mins">Minutes</label></div>
       <div class="act-grp act-mins"><input id="dy-mins" type="number" inputmode="numeric" min="5" max="600" step="1" value="${esc(String(x.mins))}" oninput="fwEditInput(this.value)"></div>
       <div class="act-sec">How hard did it feel?</div><div class="act-grp act-eff" role="group" aria-label="How hard">${ACT_EFFORT.map(([v, l], i) => `<button type="button" aria-pressed="${x.effort === v}" onclick="fwEditPick('effort', '${v}')">${actBars(i)}<span>${esc(l)}</span></button>`).join('')}</div>
-      ${asks ? `<div class="act-sec">Did your phone or watch count these steps?</div><div class="act-grp" role="group" aria-label="Steps">${[[true, 'Yes, counted'], [false, 'No, add credit']].map(([v, l]) => `<button type="button" aria-pressed="${!!x.watch === v}" onclick="fwEditPick('watch', ${v})">${esc(l)}</button>`).join('')}</div>` : ''}
+      ${asks ? `<div class="act-sec">Did your phone or watch count these steps?</div><div class="act-grp" role="group" aria-label="Steps">${[[true, mvcOk() ? 'Yes' : 'Yes, counted'], [false, mvcOk() ? 'No' : 'No, add credit']].map(([v, l]) => `<button type="button" aria-pressed="${!!x.watch === v}" onclick="fwEditPick('watch', ${v})">${esc(l)}</button>`).join('')}</div>` : ''}
+      ${asks && x.watch && mvcOk() ? actStepsFieldHtml(x, 'dy') : ''}
       <div class="dy-est" id="dy-est" aria-live="polite"></div>
       <p class="act-err" role="alert">${esc(st.err || '')}</p>
       <div class="dy-acts"><button type="button" class="b-second" onclick="fwDayManage('${id}')">Cancel</button><button type="button" class="b-main is-inline" id="dy-save" onclick="saveActEdit('${id}')"${st.busy ? ' disabled' : ''}>${st.busy ? 'Saving…' : 'Save changes'}</button></div>
@@ -28209,7 +28747,7 @@ function fwDayEdit(id) {
   const a = fwDayAct(id);
   if (!_fwDay || !a) return;
   _fwDay.view = 'edit'; _fwDay.err = '';
-  _fwDay.draft = { kind: a.kind, day: String(a.day), mins: Math.round(Number(a.mins)), effort: a.effort, watch: !!a.watch };
+  _fwDay.draft = { kind: a.kind, day: String(a.day), mins: Math.round(Number(a.mins)), effort: a.effort, watch: !!a.watch, num: typeof a.steps_in === 'number' ? String(a.steps_in) : '' };   // stage169: num
   openFiveWeeksDay(_fwDay.day, true);
   try { document.getElementById('dy-mins').focus({ preventScroll: true }); } catch (e) { /* focus is a courtesy */ }
 }
@@ -28221,6 +28759,7 @@ function fwEditPaint() {
   const ok = actMinsOk(st.draft.mins);
   if (go) go.disabled = !ok || st.busy;
   if (!ok) { box.textContent = 'Enter 5 to 600 minutes.'; return; }
+  if (mvcOk()) { const z = actStepsErr(st.draft); if (go) go.disabled = !ok || st.busy || !!z; box.innerHTML = z ? `<span>${esc(z)}</span>` : actPreviewHtml(st.draft, st.open, true); return; }   // stage169
   const e = actEst(st.draft, st.open);
   box.innerHTML = `<span>${esc(`About ${fwNum(e.move)} Move minutes`)}</span> · <span>${esc(e.watch ? 'Already in your steps' : `+${fwNum(e.steps)} activity credits`)}</span>`;
 }
@@ -28245,12 +28784,14 @@ async function saveActEdit(id) {
   try {
     const sb = await _sbReady();
     if (!sb) throw new Error('offline');
-    const res = await _withTimeout(sb.rpc('edit_activity', { p_athlete_id: ATHLETE_ID, p_id: id, p_minutes: mins, p_effort: x.effort,
-      p_watch: actAsksWatch(x.kind) && !!x.watch }), 10000);
+    const args = { p_athlete_id: ATHLETE_ID, p_id: id, p_minutes: mins, p_effort: x.effort, p_watch: actAsksWatch(x.kind) && !!x.watch };
+    if (mvcOk()) args.p_steps_in = args.p_watch ? actStepsNum(x) : null;   // stage169: their own number, or null for the estimate
+    const res = await _withTimeout(sb.rpc('edit_activity', args), 10000);
     if (!res || res.error) throw (res && res.error) || new Error('no answer');
     const r = res.data || {};
     if (FW && fwOk(FW)) {   // shown at once; the read below brings the server's Move minutes
-      const put = a => { if (a && String(a.id) === String(id)) { a.mins = r.minutes || mins; a.effort = r.effort || x.effort; a.watch = !!r.watch; } };
+      const put = a => { if (a && String(a.id) === String(id)) { a.mins = r.minutes || mins; a.effort = r.effort || x.effort; a.watch = !!r.watch; a.steps_in = typeof r.steps_in === 'number' ? r.steps_in : null; } };
+      if (mvcOk()) FW.mvc.items = FW.mvc.items.map(i => (i && i.src === 'act' && String(i.ref) === String(id)) ? mvcItemOf({ day: i.day, kind: x.kind, mins: r.minutes || mins, effort: r.effort || x.effort, watch: !!r.watch, steps_in: r.steps_in, ref: i.ref }) : i);   // stage169
       FW.weeks.forEach(w => (Array.isArray(w && w.days) ? w.days : []).forEach(put));
       if (Array.isArray(FW.acts)) FW.acts.forEach(put);
     }
@@ -28351,10 +28892,108 @@ function actHintText(a) {
   if (!actAsksWatch(a.kind)) return 'This activity gets estimated activity credits automatically, up to your daily step goal.';   // cycling, swimming
   return 'Adds estimated steps toward your daily step goal.';
 }
+// ── ADD ACTIVITY, MOVEMENT TOGETHER — stage169 (the approved activity-log design, Amir and Codex, 2026-12-16) ────────────────────────────
+// When the phone or watch counted the activity, the steps it counted during it are ESTIMATED by default (its minutes × the kind's rate, never more
+// than the day's count) and the athlete may type their own number (Adjust · Use estimate). Other has no rate, so its number is typed. A 0 asks once
+// whether the device counted anything (No above). Before saving: Steps after saving against their own goal, what replaced what, and what the
+// activity adds to Exercise and Total; after saving, the same on the receipt with the week. The twin (mvcDayOf()) works it out from the day's items.
+function actDraft(pfx) { return pfx === 'act' ? _act : (_fwDay && _fwDay.draft); }
+function mvcRec(day) { const d = HAB_LOG && HAB_LOG[day]; return d && typeof d.steps === 'number' ? d.steps : null; }
+function actStepsNum(x) { const v = normDigits(String(x && x.num != null ? x.num : '')).trim(); return v === '' ? null : Math.round(Number(v)); }
+function actStepsOn(x) { return !!(x && mvcOk() && actAsksWatch(x.kind) && x.watch && mvcRate(x.kind) !== 0); }
+function actStepsErr(x) {
+  if (!actStepsOn(x)) return '';
+  const n = actStepsNum(x), rec = mvcRec(x.day);
+  if (n == null) return mvcRate(x.kind) == null ? 'Enter the steps counted during this activity.' : '';
+  if (!Number.isFinite(n) || n < 0 || n > 100000) return 'Enter up to 100,000 steps.';
+  if (n === 0) return 'No steps recorded during training? Choose No above.';
+  if (rec != null && n > rec) return `Enter up to ${mvcNum(rec)} steps.`;
+  return '';
+}
+function actStepsFieldHtml(x, pfx) {
+  const rate = mvcRate(x.kind), own = actStepsNum(x) != null, est = mvcEstimate(x.kind, x.mins, mvcRec(x.day));
+  const box = `<input id="${pfx}-steps" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="${rate == null ? 'Steps' : esc(String(est))}" value="${esc(String(x.num || ''))}" oninput="actStepsInput('${pfx}', this.value)" aria-label="Steps during the activity">`;
+  if (rate == null) return `<div class="act-sec"><label for="${pfx}-steps">Steps during the activity</label></div><div class="act-grp act-mins">${box}</div>`;
+  const line = own ? `Recorded in session · ${mvcNum(actStepsNum(x))} steps` : `Estimated in session · ≈${mvcNum(est)} steps`;
+  return `<div class="act-est"><span id="${pfx}-estl">${esc(line)}</span><button type="button" class="act-adj" onclick="actStepsAdjust('${pfx}')">${x.adj || own ? 'Use estimate' : 'Adjust'}</button></div>`
+    + (x.adj || own ? `<div class="act-grp act-mins">${box}</div>` : '');
+}
+function actStepsAdjust(pfx) {
+  const x = actDraft(pfx);
+  if (!x || x.busy) return;
+  if (x.adj || actStepsNum(x) != null) { x.adj = false; x.num = ''; } else x.adj = true;
+  x.err = '';
+  if (pfx === 'act') paintActivitySheet(); else if (_fwDay) openFiveWeeksDay(_fwDay.day, true);
+  try { const el = document.getElementById(pfx + '-steps'); if (el) el.focus({ preventScroll: true }); } catch (e) { /* focus is a courtesy */ }
+}
+// Typing a number redraws only the line, the preview and Save, so the box keeps its focus and caret.
+function actStepsInput(pfx, v) {
+  const x = actDraft(pfx);
+  if (!x) return;
+  x.num = String(v || ''); x.err = '';
+  const l = document.getElementById(pfx + '-estl');
+  if (l) l.textContent = actStepsNum(x) != null ? `Recorded in session · ${mvcNum(actStepsNum(x))} steps` : `Estimated in session · ≈${mvcNum(mvcEstimate(x.kind, x.mins, mvcRec(x.day)))} steps`;
+  if (pfx === 'act') actFootRefresh(); else fwEditPaint();
+}
+window.actStepsAdjust = actStepsAdjust; window.actStepsInput = actStepsInput;
+// The day as it would be with this activity (an edit replaces its own row), next to the day as it is now.
+function actDayAfter(a, skipId) {
+  const me = mvcItemOf({ day: a.day, kind: a.kind, mins: a.mins, effort: a.effort, watch: actAsksWatch(a.kind) && !!a.watch, steps_in: actStepsOn(a) ? actStepsNum(a) : null, ref: skipId || 'new' });
+  const items = mvcItems(a.day).filter(i => !(skipId != null && i.src === 'act' && String(i.ref) === String(skipId))).concat([me]);
+  const rec = mvcRec(a.day), t = stepsTargetOn(a.day);
+  return { me, before: mvcOn(a.day) || mvcDayOf(rec, [], t, FW.mvc.share), after: mvcDayOf(rec, items, t, FW.mvc.share), rec, t, auto: actStepsOn(a) && actStepsNum(a) == null };
+}
+// Steps after saving, against their own goal: the bar (outside steps, then credits), what replaced what, and what the activity adds.
+function actStepsHtml(x, heading) {
+  const a = x.after, t = x.t, tag = x.auto ? '≈ ' : '', w = v => Math.max(0, Math.min(100, v / Math.max(t, a.progress) * 100)).toFixed(1);
+  if (x.rec == null) return `<div class="act-pv"><div class="act-pvh"><b>${esc(heading)}</b><b>+${mvcNum(a.sport)} <small>credits</small></b></div><p class="act-pvn">${esc(`Steps not entered yet for this day. Exercise can give up to ${mvcNum(Math.round(t * (Number(FW.mvc.share) || 0.5)))} toward your goal of ${mvcNum(t)}.`)}</p></div>`;
+  const gap = Math.round(t - a.progress);
+  const took = a.captured - (x.before.captured || 0), gave = a.sport - (x.before.sport || 0), about = x.auto ? 'about ' : '';
+  const why = x.me.on && gave > 0 ? `Your device count stays at ${mvcNum(x.rec)}. We count the workout once by replacing ${about}${mvcNum(took)} session steps with ${mvcNum(gave)} credits.`
+    : x.me.on ? `Your device count stays at ${mvcNum(x.rec)}. ${about ? 'About' : 'All'} ${mvcNum(took)} of its steps were during this workout, so they come off. Exercise already gives this day its most: ${mvcNum(a.sport)} credits.`
+    : gave > 0 ? 'Your activity adds credits to your Steps goal.' : `Exercise already gives this day its most: ${mvcNum(a.sport)} credits.`;
+  return `<div class="act-pv"><div class="act-pvh"><b>${esc(heading)}</b><b>${tag}${mvcNum(a.progress)} <small>/ ${mvcNum(t)}</small></b></div>
+    <div class="act-pvb" aria-hidden="true"><i class="is-out" style="width:${w(a.outside || 0)}%"></i><i class="is-cr" style="width:${w(a.sport)}%"></i></div>
+    <div class="act-pvl"><span>${mvcNum(a.outside || 0)} outside exercise</span><span><i class="mvw-dot is-cr"></i>${mvcNum(a.sport)} credits</span></div>
+    <p class="act-pvn"><b>${gap > 0 ? `${mvcNum(gap)} steps to go.` : 'Daily goal reached.'}</b> ${esc(why)}</p></div>`;
+}
+function actPreviewHtml(a, skipId, compact) {
+  if (!actMinsOk(a.mins)) return '<p>Enter 5 to 600 minutes.</p>';
+  const x = actDayAfter(a, skipId), dEx = x.after.exercise - x.before.exercise, dTot = x.after.total - x.before.total;
+  const stats = `<div class="act-tot"><div><b dir="ltr">+${mvcNum(dEx)}</b><span>Exercise min</span></div><div><b dir="ltr">${x.auto ? '≈' : ''}${dTot >= 0 ? '+' : '−'}${mvcNum(Math.abs(dTot))}</b><span>Total Movement</span></div></div>`;
+  return compact ? stats : actStepsHtml(x, 'Steps after saving') + stats;
+}
+function actFootRefresh() {
+  const foot = document.getElementById('act-foot');
+  if (!foot || !_act) return;
+  const pv = document.getElementById('act-pvw'), go = foot.querySelector('.act-go'), err = actStepsErr(_act);
+  if (pv) pv.innerHTML = err ? `<p class="act-warn">${esc(err)}</p>` : actPreviewHtml(_act);
+  if (go) go.disabled = !!_act.busy || !actMinsOk(_act.mins) || !!err;
+}
+// The receipt, in the sheet, after a save: the activity, Steps as they are now, and the week's Exercise and Total before → after.
+let _actSaved = null;   // { day, id, kind, mins, effort, wB: { ex, total } }
+function paintActSaved() {
+  const ov = document.getElementById('hist-overlay'), s = _actSaved;
+  if (!ov || !s || !mvcOk()) return;
+  const m = mvcOn(s.day), w = mvcWeeks().find(x => s.day >= x.from && s.day <= x.to), eg = Number(FW.mvc.goal) || 150;
+  const steps = m && m.scored ? actStepsHtml({ after: m, before: m, t: m.target, rec: m.recorded, auto: m.est, me: { on: false } }, 'Steps') : '';
+  const wkHtml = w ? `<div class="act-rc-wk"><div class="readiness-eyebrow">This week</div>
+      <div class="mvs-kv"><span>Exercise minutes</span><b dir="ltr">${mvcNum(s.wB.ex)} → ${mvcNum(w.ex)} <small>/ ${mvcNum(eg)} min</small></b></div>
+      <div class="mvs-kv"><span>Total Movement</span><b dir="ltr">${mvcNum(s.wB.total)} → ${w.est ? '≈' : ''}${mvcNum(w.total)} pts</b></div>
+      <p class="act-pvn">${esc(w.ex >= eg ? `${mvcNum(eg)} min goal reached` : `${mvcNum(Math.ceil(eg - w.ex))} min to go`)}</p></div>` : '';
+  ov.querySelector('.readiness-modal').innerHTML = `<div class="act-sheet act-rc">
+    <div class="readiness-eyebrow">Your weeks</div><h2 class="readiness-title">Activity saved</h2>
+    <div class="act-rc-a">${actIconHtml(s.kind)}<div><b>${esc((ACT_LABEL[s.kind] || 'Activity') + ' · ' + s.mins + ' min')}</b><span>${esc(plDay(s.day) + ' · ' + ({ easy: 'Easy', normal: 'Normal', hard: 'Hard' }[s.effort] || ''))}</span></div></div>
+    ${steps}${wkHtml}
+    <div class="dy-acts"><button type="button" class="b-second" onclick="actSavedEdit()">Edit activity</button><button type="button" class="b-main is-inline" onclick="actSavedDone()">Done</button></div></div>`;
+}
+function actSavedDone() { _actSaved = null; document.getElementById('hist-overlay').classList.remove('visible'); }
+function actSavedEdit() { const s = _actSaved; _actSaved = null; if (!s) return; openFiveWeeksDay(s.day); if (s.id && actEditable({ id: s.id, day: s.day })) { _fwDay.open = s.id; fwDayEdit(s.id); } }
+window.actSavedDone = actSavedDone; window.actSavedEdit = actSavedEdit;
 function paintActivitySheet() {
   const ov = document.getElementById('hist-overlay');
   if (!ov || !_act) return;
-  const a = _act, pressed = (g, v) => `aria-pressed="${a[g] === v}"`;
+  const a = _act, pressed = (g, v) => `aria-pressed="${a[g] === v}"`, mv = mvcOk(), stErr = mv ? actStepsErr(a) : '';   // stage169
   const kinds = ACT_KINDS.map(([v, l]) => `<button type="button" class="act-opt" ${pressed('kind', v)} onclick="actPick('kind', '${v}')">${actIconHtml(v)}<span>${esc(l)}</span></button>`).join('');
   const ok = actMinsOk(a.mins);
   ov.querySelector('.readiness-modal').innerHTML = `
@@ -28369,13 +29008,15 @@ function paintActivitySheet() {
     <div class="act-grp act-mins"><input id="act-mins" type="number" inputmode="numeric" min="5" max="600" step="1" value="${esc(String(a.mins == null ? '' : a.mins))}" oninput="actMinsInput(this.value)">
       ${[30, 60, 90, 120].map(v => `<button type="button" data-min="${v}" aria-pressed="${Number(a.mins) === v}" onclick="actPick('mins', ${v})">${v}</button>`).join('')}</div>
     <div class="act-sec">How hard did it feel?</div><div class="act-grp act-eff" role="group" aria-label="How hard">${ACT_EFFORT.map(([v, l], i) => `<button type="button" ${pressed('effort', v)} onclick="actPick('effort', '${v}')">${actBars(i)}<span>${esc(l)}</span></button>`).join('')}</div>
-    ${actAsksWatch(a.kind) ? `<div class="act-sec">Did your phone or watch count these steps?</div><div class="act-grp" role="group" aria-label="Steps">${[[true, 'Yes, counted'], [false, 'No, add credit']].map(([v, l]) => `<button type="button" aria-pressed="${!!a.watch === v}" onclick="actPick('watch', ${v})">${esc(l)}</button>`).join('')}</div>` : ''}
-    <p class="act-hint" id="act-hint">${esc(actHintText(a))}</p>
+    ${actAsksWatch(a.kind) ? `<div class="act-sec">Did your phone or watch count these steps?</div><div class="act-grp" role="group" aria-label="Steps">${[[true, mv ? 'Yes' : 'Yes, counted'], [false, mv ? 'No' : 'No, add credit']].map(([v, l]) => `<button type="button" aria-pressed="${!!a.watch === v}" onclick="actPick('watch', ${v})">${esc(l)}</button>`).join('')}</div>` : ''}
+    ${mv && actAsksWatch(a.kind) ? '<p class="act-hint">If your phone or watch also counted the steps during training, tap Yes so they are not counted twice.</p>' : ''}
+    ${mv ? (actStepsOn(a) ? actStepsFieldHtml(a, 'act') : '') : `<p class="act-hint" id="act-hint">${esc(actHintText(a))}</p>
     <details class="act-how"><summary>How estimates work</summary>
       <p>Move minutes come from the activity, the minutes and how hard it felt. Your week can go up by less: if your phone or watch counted steps during this activity, an estimate of them comes off your walking first.</p>
-      <p>Activity credits count toward your daily step goal only, up to that goal on any day. They are not walking minutes.</p></details>
+      <p>Activity credits count toward your daily step goal only, up to that goal on any day. They are not walking minutes.</p></details>`}
+    ${mv ? `<div class="act-pvw" id="act-pvw" aria-live="polite">${stErr ? `<p class="act-warn">${esc(stErr)}</p>` : actPreviewHtml(a)}</div>` : ''}
     <p class="act-err" role="alert">${esc(a.err || '')}</p>
-    <div class="act-foot" id="act-foot">${actFootHtml(a)}<button type="button" class="b-main act-go" onclick="saveActivity()"${a.busy || !ok ? ' disabled' : ''}>${a.busy ? 'Saving…' : 'Save activity'}</button></div>
+    <div class="act-foot" id="act-foot">${mv ? '' : actFootHtml(a)}<button type="button" class="b-main act-go" onclick="saveActivity()"${a.busy || !ok || stErr ? ' disabled' : ''}>${a.busy ? 'Saving…' : 'Save activity'}</button></div>
     </div>`;
 }
 function actToggleKinds() {
@@ -28389,6 +29030,7 @@ window.actToggleKinds = actToggleKinds;
 function actMinsInput(v) {
   if (!_act) return;
   _act.mins = v; _act.err = '';
+  if (mvcOk()) { actStepsInput('act', _act.num); document.querySelectorAll('#hist-overlay .act-mins button').forEach(b => b.setAttribute('aria-pressed', String(Number(normDigits(v)) === Number(b.dataset.min)))); return; }   // stage169
   const foot = document.getElementById('act-foot'), hint = document.getElementById('act-hint');
   if (foot) { foot.querySelector('.act-tot').outerHTML = actFootHtml(_act); const go = foot.querySelector('.act-go'); if (go) go.disabled = !!_act.busy || !actMinsOk(v); }
   if (hint) hint.textContent = actHintText(_act);
@@ -28398,8 +29040,9 @@ window.actMinsInput = actMinsInput;
 function actPick(group, v) {
   if (!_act || _act.busy) return;
   _act[group] = group === 'mins' ? Number(v) : group === 'watch' ? !!v : v;
-  if (group === 'watch') _act.watchSet = true;                          // stage154: their own choice stays
-  else if (group === 'kind') { if (!_act.watchSet) _act.watch = actWatchOf(v); _act.open = false; }
+  if (group === 'watch') { _act.watchSet = true; if (!v) { _act.num = ''; _act.adj = false; } }   // stage154: their own choice stays
+  else if (group === 'kind') { if (!_act.watchSet) _act.watch = actWatchOf(v); _act.open = false; _act.num = ''; _act.adj = false; }
+  else if (group === 'mins' || group === 'day') { if (actStepsNum(_act) == null) _act.adj = false; }
   _act.err = '';
   paintActivitySheet();
   if (group === 'kind') { try { document.querySelector('#hist-overlay .act-kind').focus({ preventScroll: true }); } catch (e) { /* focus is a courtesy */ } }
@@ -28409,19 +29052,25 @@ async function saveActivity() {
   if (!_act || _act.busy) return;
   const mins = Math.round(Number(normDigits(_act.mins)));
   if (!(mins >= 5 && mins <= 600)) { _act.err = 'Minutes: a number from 5 to 600.'; paintActivitySheet(); return; }
+  const mv = mvcOk(), stErr = mv ? actStepsErr(Object.assign({}, _act, { mins })) : '';   // stage169
+  if (stErr) { _act.err = stErr; paintActivitySheet(); return; }
   _act.mins = mins; _act.busy = true; _act.err = ''; paintActivitySheet();
   const MSG = { 'activity:full': 'That day already has 8 activities.', 'activity:day': 'Only today and the last 3 days can be added.' };
   try {
     const sb = await _sbReady();
     if (!sb) throw new Error('offline');
-    const res = await _withTimeout(sb.rpc('log_activity', { p_athlete_id: ATHLETE_ID, p_id: _act.key, p_day: _act.day, p_kind: _act.kind, p_minutes: mins, p_effort: _act.effort,
-      p_watch: ACT_NO_WATCH.indexOf(_act.kind) < 0 && !!_act.watch }), 10000);   // stage154
+    const args = { p_athlete_id: ATHLETE_ID, p_id: _act.key, p_day: _act.day, p_kind: _act.kind, p_minutes: mins, p_effort: _act.effort,
+      p_watch: ACT_NO_WATCH.indexOf(_act.kind) < 0 && !!_act.watch };   // stage154
+    if (mv) args.p_steps_in = actStepsOn(_act) ? actStepsNum(_act) : null;   // stage169: their own number, or null for the estimate
+    const wk0 = mv ? mvcWeeks().find(x => _act.day >= x.from && _act.day <= x.to) : null, wB = wk0 ? { ex: wk0.ex, total: wk0.total } : null;
+    const res = await _withTimeout(sb.rpc('log_activity', args), 10000);
     if (!res || res.error) throw (res && res.error) || new Error('no answer');
-    const day = _act.day, quick = !!_act.quick, mvB = mvBefore(day);   // #150: the week as the server last said, before this row
+    const day = _act.day, quick = !!_act.quick, mvB = mv ? null : mvBefore(day);   // #150: the week as the server last said, before this row
+    const sent = _act;
     _act = null;
-    if (!quick) document.getElementById('hist-overlay').classList.remove('visible');
+    if (!quick && !mv) document.getElementById('hist-overlay').classList.remove('visible');
     const r0 = res.data || {}, told = r0.told === true;   // stage126: log_activity() told the crew as it saved
-    aaToast(told ? 'Added. The crew sees it.' : 'Added to your weeks.');
+    if (!(mv && !quick)) aaToast(told ? 'Added. The crew sees it.' : 'Added to your weeks.');   // stage169: the receipt says it
     mvCountUp(day, mvB).then(mv => coolDownCall(r0, day, mv).then(cool => {   // #150 first (the fresh read, which also repaints Your weeks); then #128: a hard hour or more offers the day-after session instead (#142: two hard days, a match)
       if (cool || !r0.id) return;
       if (told) { if (crewCanTell()) aaToast('Added. The crew sees it.', { move: mv, action: 'Add a photo', run: () => tellActivity(r0.id, true) }); else if (mv) aaToast('Added. The crew sees it.', { move: mv }); }   // stage126
@@ -28432,10 +29081,17 @@ async function saveActivity() {
     if (FW && fwOk(FW)) {   // shown at once, before the server's own answer replaces it
       const r = r0, wk = FW.weeks.find(w => w && day >= String(w.from) && day <= String(w.to));
       if (wk) (wk.days = wk.days || []).push({ day, k: ACT_COURT.indexOf(r.kind) >= 0 ? 'court' : 'other', kind: r.kind, title: plCap(String(r.kind || 'activity')), mins: r.minutes, effort: r.effort, id: r.id, watch: !!r.watch });
-      if (Array.isArray(FW.acts) && r.id && !FW.acts.some(a => a && String(a.id) === String(r.id))) FW.acts = FW.acts.concat([{ day, kind: r.kind, mins: r.minutes, effort: r.effort, id: r.id, told, watch: !!r.watch }]);   // stage122: Steps follows at once
+      if (Array.isArray(FW.acts) && r.id && !FW.acts.some(a => a && String(a.id) === String(r.id))) FW.acts = FW.acts.concat([{ day, kind: r.kind, mins: r.minutes, effort: r.effort, id: r.id, told, watch: !!r.watch, steps_in: typeof r.steps_in === 'number' ? r.steps_in : null }]);   // stage122: Steps follows at once
+      if (mv && r.id && !FW.mvc.items.some(i => i && i.src === 'act' && String(i.ref) === String(r.id)))   // stage169: the day's numbers follow at once
+        FW.mvc.items = FW.mvc.items.concat([mvcItemOf({ day, kind: r.kind, mins: r.minutes, effort: r.effort, watch: !!r.watch, steps_in: r.steps_in, ref: String(r.id) })]);
       paintFiveWeeks();
     }
-    if (mvB == null) loadFiveWeeks();   // with a count-up, mvCountUp() above is the read
+    if (mv && !quick && wB) {   // stage169: the receipt in the sheet, then again with the server's own numbers
+      _actSaved = { day, id: r0.id, kind: r0.kind || sent.kind, mins: r0.minutes || mins, effort: r0.effort || sent.effort, wB };
+      paintActSaved();
+      Promise.race([loadFiveWeeks(), new Promise(r2 => setTimeout(r2, 9000))]).then(() => { const ov = document.getElementById('hist-overlay'); if (_actSaved && _actSaved.id === r0.id && ov && ov.classList.contains('visible')) paintActSaved(); });
+    } else if (mv && !quick) document.getElementById('hist-overlay').classList.remove('visible');
+    if (mvB == null && !(mv && !quick && wB)) loadFiveWeeks();   // with a count-up, mvCountUp() above is the read; with a receipt, its own read
     try { paintTodayCard(); } catch (e2) { /* the card paints itself next time */ }   // #126: Played today? goes once the day has one
   } catch (e) {
     const m = String((e && e.message) || '');
