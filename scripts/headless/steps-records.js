@@ -207,6 +207,50 @@ const noSideways = p => p.evaluate(() => { const m = document.querySelector('#hi
       await ctx.close();
     }
 
+    // ── 6b. every message and every trend, in Farsi: no English left, Persian digits ─────────────────────────────────────────────
+    {
+      const english = t => { const m = t.match(/[A-Za-z]{3,}/g); return m && m.filter(w => !/^(Barlow)$/.test(w)); };
+      const log = longLog(), hist = histFor(log, 119);
+      const { ctx, p } = await open(browser, { log, hist, fa: true });
+      await openSteps(p);
+      for (const [label, v] of [['the usual', 12000], ['close to the best', 20500], ['level with the best', 21000], ['a new best', 22000]]) {
+        await p.evaluate(n => habSetVal('steps', n), v);
+        await settle(p);
+        const msg = await p.evaluate(() => document.querySelector('#hb-sheet .sr-msg') && document.querySelector('#hb-sheet .sr-msg').innerText.replace(/\s+/g, ' ').trim());
+        yes(`Farsi message, ${label}: said in Farsi, no English, no Latin digit`, !!msg && !english(msg) && !/[0-9]/.test(msg), msg);
+      }
+      await p.evaluate(() => openStepsRecords());
+      await H.until(p, () => !!document.querySelector('.sr-sheet'), 3000);
+      for (const k of ['d7', 'w4', 'm3']) {
+        await p.evaluate(x => srTrendPick(x), k);
+        await settle(p);
+        const t = await sheetText(p);
+        yes(`Farsi trend ${k}: no English, Persian digits`, !english(t) && !/[0-9]/.test(t), (english(t) || []).join(',') + ' ' + (t.match(/[0-9]+/g) || []).join(','));
+      }
+      await ctx.close();
+      // a streak milestone and a big day, with the athlete's own goal of 8,000 from long ago
+      const run12 = {};
+      for (let i = 60; i >= 1; i--) run12[at(-i)] = { steps: i === 40 ? 15000 : i <= 12 ? 10100 : 9900 };
+      const m1 = await open(browser, { log: run12, hist: histFor(run12, 59), fa: true });
+      await openSteps(m1.p);
+      await m1.p.evaluate(() => habSetVal('steps', 10100));
+      await settle(m1.p);
+      const ms = await m1.p.evaluate(() => document.querySelector('#hb-sheet .sr-msg') && document.querySelector('#hb-sheet .sr-msg').innerText.replace(/\s+/g, ' ').trim());
+      yes('Farsi message, a streak milestone (13 days in a row, 14 next)', !!ms && !english(ms) && !/[0-9]/.test(ms) && /پشت‌سرهم/.test(ms), ms);
+      await m1.ctx.close();
+      const big = {};
+      for (let i = 60; i >= 1; i--) big[at(-i)] = { steps: i === 20 ? 30000 : 6000 };
+      const b1 = await H.openProgram(browser, { w: 390, h: 844, tz: 'UTC', init: "localStorage.setItem('aa_lang','fa');", stub: { stepsHist: histFor(big, 59) },
+        seed: { _hab_cfg: CFG, _hab_log: big, _steps_tgt: { global: 10000, rows: [{ from: at(-200), steps: 8000 }] } } });
+      await b1.p.evaluate(() => openHabSheet('steps'));
+      await H.until(b1.p, () => !!document.querySelector('#hb-sheet .sr-card'), 4000);
+      await b1.p.evaluate(() => habSetVal('steps', 11000));
+      await settle(b1.p);
+      const bm = await b1.p.evaluate(() => document.querySelector('#hb-sheet .sr-msg') && document.querySelector('#hb-sheet .sr-msg').innerText.replace(/\s+/g, ' ').trim());
+      yes('Farsi message, a big day', !!bm && !english(bm) && /پرقدم/.test(bm), bm);
+      await b1.ctx.close();
+    }
+
     // ── 7. 320 and 390 px, light and dark: nothing runs off the side; screenshots for review ─────────────────────────────────────
     for (const w of [320, 390]) for (const dark of [false, true]) for (const fa of [false, true]) {
       const log = longLog(), hist = histFor(log, 119);

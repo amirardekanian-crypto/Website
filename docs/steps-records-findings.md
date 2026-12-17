@@ -105,12 +105,12 @@ One function, **no table, no column, no policy**: `public.get_steps_history(p_at
 |---|---|
 | `node scripts/steps-records/test.js` (the arithmetic: short and long histories, missing vs 0, target changes, month/week boundaries and Feb, ties, edits and deletions, overlap and zero-base rules, coaching start known / unknown / late / thin, the message ladder, the record moment) | **80/80** |
 | `scripts/steps-records/sql-check.mjs` (PGlite: stage applies twice, read only, recorded vs scored, own goal per day, credit-only day, weeks, coach, access) | **24/24** |
-| `node scripts/headless/steps-records.js` (the screens, 320/390 × light/dark × English/Farsi, a server without stage172, the record moment, no sideways scroll, button heights, no English left on the Farsi sheets, Persian digits) | **88/88** |
+| `node scripts/headless/steps-records.js` (the screens, 320/390 × light/dark × English/Farsi, a server without stage172, the record moment, no sideways scroll, button heights, no English left on the Farsi sheets, Persian digits) | **97/97** |
 | `scripts/check_twins.js` | all 74,025 agree |
 | `check_sw_cache.py` | cache aap-v496 |
-| Area suites (`progress`, `home`, `farsi`, `sheets`) | see the release note below |
+| Area suites `progress`, `home`, `farsi`, `sheets` (18 suites: smoke, progress-road, why-quick-scan, cycle-goals, five-weeks, body-weight, records-identity, cabinet, trophy-room, movement, steps-records, habits-list, week-notes, farsi-words, sheets-notices, history-door …) | all pass **except** `records-weight` (141 pass, 6 fail) and `home-progress` (135 pass, 1 fail), which fail **identically on untouched main** (fixtures with dates that have gone stale, "a record 3 days ago"): not caused by this work |
 
-Screenshots (16): `docs/steps-records-shots/` — `steps-sheet-*` and `steps-records-*`, 320 and 390 px × light/dark × en/fa (not committed).
+Screenshots (16 + 3 montages): `docs/steps-records-shots/` — `steps-sheet-*` and `steps-records-*`, 320 and 390 px × light/dark × en/fa (not committed; `_montage-*.png` are the review sheets).
 
 ---
 
