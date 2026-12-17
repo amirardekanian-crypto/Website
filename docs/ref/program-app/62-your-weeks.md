@@ -158,3 +158,30 @@ The board `weeks-revised` (Amir and Codex). The heading says the cycle and the w
   A tap on a week's bar chooses it in the chart and the calendar (`fwPick()`, phone-only, this visit); *Back to this week* returns, *How it works*
   (`openMoveSheet()`) is there on this week. The 150 health-minimum mark is said in How it works and no longer drawn.
 - Check: `node scripts/headless/results-redesign.js` (made-up data; screenshots at 390 and 320 px, English and Farsi, light and dark).
+
+## Activity history (stage173, 2026-12-17; Amir and Codex; stage173 APPLIED to the live project 2026-12-17, read-only functions, no row written)
+
+One sheet per self-logged activity behind a small **History** link on that activity's row in the day's sheet (`ahLinkHtml()`, drawn by `mvcDaySheet()`). Plan sessions
+and Library workouts have no link and are not in the function (Codex, 2026-12-17: for now). Nothing on Home, Progress or the Your weeks card itself changed. It opens in
+the shared sheet with ‹ Back to the day (`openActHistory()`).
+
+- **What it shows**: this week so far (actual minutes, sessions), last week to the same day, the average of the last four completed weeks, the last 12 weeks as a chart,
+  the best completed week and calendar month with their exact dates, the total since tracking began and where it starts, and a folded *How this is counted*. Actual
+  minutes the athlete logged; never Exercise minutes or Total Movement points. Neutral: no goal, no XP, no up or down colour, no popup.
+- **The kinds**: every kind of `activity_kinds()` (tennis, padel, match, beach tennis, pickleball, squash, badminton, running, cycling, swimming, football, other, and a
+  legacy gym row). `match` stays its own series and is never tennis or padel.
+- **The data**: `get_activity_history(athlete, kind, today, week_from)` (`supabase/stage173_activity_history.sql`, read-only, no table, nothing to back up or erase). The
+  phone sends its own day and this week's first day, so weeks are 7 days from that weekday exactly as `mvcWeeks()` draws them. It is read on the tap, kept for the visit
+  (`_ahCache`, cleared when the day's items change) and never on a paint. `get_five_weeks()` is unchanged.
+- **Tracking start**: the athlete's first record anywhere (an activity, plan session or Library workout) from 2026-11-21 on, the same for every kind. An activity dated BEFORE
+  Court Log existed (a coach's, an import) is an exceptional entry: its minutes stay in its own kind's total (the Lifetime line then says "Since" its date, and a folded
+  note says so), but it never backdates coverage for any kind, never makes the weeks around it zeros and never makes a period eligible for a record. An athlete whose only
+  record is such an entry is tracked from today.
+- **What is never guessed**: a week before the start is *not tracked*, never a zero. A week or calendar month that began before the start is PART-TRACKED: its minutes stay
+  in the lifetime, this week, last week and the chart (hatched), but it is never in the average and never a best week or best month. A record month is shown as its first
+  and last day, never a month name (a Gregorian month is not one Shamsi month). A `match` is never counted as tennis or padel; a legacy gym row on a plan day is left out as
+  `move_items()` does; a row dated after the phone's day is not counted yet.
+- **Limits, said in the sheet**: an edit keeps only the latest minutes and a delete is gone for good, so a history can shrink; the kind of a logged activity cannot be changed.
+- **Checks**: `scripts/activity-history/sql-check.mjs` (PGlite, synthetic athletes held to a brute-force model; `--write-fixtures` writes the answers the phone test draws) and
+  `scripts/headless/activity-history.js`. Farsi words: `scripts/i18n/fa/99-activity-history.json` (four lines polished by Codex, the rest a draft).
+- **Reports**: [`../../activity-history-feasibility.md`](../../activity-history-feasibility.md) and [`../../activity-achievements-feasibility.md`](../../activity-achievements-feasibility.md).

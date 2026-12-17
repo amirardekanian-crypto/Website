@@ -8,7 +8,7 @@
 -- schemas is here: Supabase makes the first four itself, and `backup` held one-off rollback copies, not part of the product.
 -- The extensions the live project has: pg_cron (pg_catalog), pg_net (extensions), pg_stat_statements (extensions), pgcrypto (extensions), plpgsql (pg_catalog), supabase_vault (vault), uuid-ossp (extensions).
 -- A new Supabase project already has all of them (plpgsql, pgcrypto, uuid-ossp, pg_stat_statements, supabase_vault).
--- 86 tables, 479 functions, 12 sequences.
+-- 86 tables, 486 functions, 12 sequences.
 
 set check_function_bodies = off;
 set search_path = public;
@@ -954,6 +954,25 @@ alter sequence public.seasons_id_seq owned by public.seasons.id;
 alter sequence public.spine_versions_id_seq owned by public.spine_versions.id;
 
 -- ── 3. functions ────────────────────────────────────────────────────────────
+CREATE OR REPLACE FUNCTION public.activity_history_from()
+ RETURNS date
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$ select date '2026-11-21' $function$;
+
+CREATE OR REPLACE FUNCTION public.activity_history_rows(p_athlete text, p_kind text, p_today date)
+ RETURNS TABLE(d date, mins integer)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select a.day, a.minutes::integer
+    from public.activity_log a
+   where a.athlete_id = p_athlete and a.kind = p_kind and a.day <= p_today
+     and not (a.kind = 'gym' and exists (select 1 from public.session_history s
+                                          where s.athlete_id = a.athlete_id and s.completed_on = a.day and s.hidden_at is null))
+$function$;
+
 CREATE OR REPLACE FUNCTION public.activity_kinds()
  RETURNS text[]
  LANGUAGE sql
@@ -10489,6 +10508,87 @@ begin
   return v_out;
 end; $function$;
 
+CREATE OR REPLACE FUNCTION public.exercise_records(p_athlete_id text, p_today date DEFAULT NULL::date)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  v_today date; v_through date; v_since date; v_first date; v_goal numeric := public.movement_goal(); v_out jsonb;
+begin
+  if p_athlete_id is null or (not public.is_coach() and p_athlete_id is distinct from public.current_athlete_id()) then
+    raise exception 'not your athlete record';
+  end if;
+  v_today := case when p_today is not null and p_today between current_date - 1 and current_date + 1 then p_today else current_date end;
+  v_through := v_today - 1;
+
+  select min(x.d) into v_first from (
+    select min(f.day) as d from public.career_facts f
+     where f.athlete_id = p_athlete_id and f.void_at is null and f.kind in ('session_finished', 'session_finished_early')
+    union all select min(l.completed_on) from public.library_sessions l where l.athlete_id = p_athlete_id
+    union all select min(a.day) from public.activity_log a where a.athlete_id = p_athlete_id) x;
+  v_since := least(greatest(public.exercise_records_from(), coalesce(v_first, v_today)), v_today);
+
+  with cw as (select c.wfrom, c.wto, c.cstart from public.career_weeks(p_athlete_id) c),
+  s as (select g.d::date as d from generate_series(v_since, v_today, interval '1 day') g(d)),
+  dv0 as (
+    select s.d,
+           coalesce((select c.wfrom from cw c where s.d between c.wfrom and c.wto order by c.cstart desc, c.wfrom desc limit 1),
+                    (select a.cs + (floor((s.d - a.cs)::numeric / 7) * 7)::int
+                       from (select coalesce((select max(x.cstart) from cw x where x.cstart <= s.d), (select min(x.cstart) from cw x)) as cs) a where a.cs is not null),
+                    s.d - (extract(isodow from s.d)::int - 1)) as wk
+      from s),
+  dv as (
+    select dv0.d, dv0.wk, least(dv0.wk + 6, coalesce((select min(c.wfrom) from cw c where c.wfrom > dv0.wk) - 1, dv0.wk + 6)) as wend,
+           date_trunc('month', dv0.d)::date as mo,
+           case when dv0.d <= v_through then coalesce(m.exercise, 0) else 0 end as v
+      from dv0 left join public.movement_day(p_athlete_id, v_since, greatest(v_through, v_since - 1)) m on m.day = dv0.d),
+  hist as (select * from dv where dv.d <= v_through),
+  wk as (
+    select h.wk as wfrom, max(h.wend) as wto, sum(h.v) as v from hist h
+     group by h.wk having h.wk >= v_since and max(h.wend) - h.wk = 6 and max(h.wend) <= v_through),
+  mo as (
+    select h.mo as mfrom, sum(h.v) as v from hist h
+     group by h.mo having h.mo >= v_since and (h.mo + interval '1 month' - interval '1 day')::date <= v_through),
+  wq as (select wk.*, (wk.v >= v_goal) as q, lag(wk.wto) over (order by wk.wfrom) as pto, lag(wk.v >= v_goal) over (order by wk.wfrom) as pq from wk),
+  wg as (
+    select wq.*, sum(case when wq.q and coalesce(wq.pq, false) and wq.pto + 1 = wq.wfrom then 0 else 1 end) over (order by wq.wfrom) as g from wq),
+  isl as (select min(wg.wfrom) as rf, max(wg.wto) as rt, count(*) as n from wg where wg.q group by wg.g),
+  cur as (select dv.wk as cfrom, dv.wend as cto from dv where dv.d = v_today),
+  est_d as (
+    select distinct f.day from public.career_facts f
+     where f.athlete_id = p_athlete_id and f.void_at is null and f.kind in ('session_finished', 'session_finished_early') and f.day between v_since and v_today
+       and not (case when (f.value ->> 'minutes') ~ '^\d{1,4}$' then (f.value ->> 'minutes')::int > 0 else false end)),
+  bd as (select h.d, h.v from hist h where h.v > 0 order by h.v desc, h.d limit 1),
+  bw as (select wk.wfrom, wk.v from wk where wk.v > 0 order by wk.v desc, wk.wfrom limit 1),
+  bm as (select mo.mfrom, mo.v from mo where mo.v > 0 order by mo.v desc, mo.mfrom limit 1),
+  br as (select isl.* from isl order by isl.n desc, isl.rf limit 1)
+  select jsonb_build_object(
+      'v', 2, 'start', public.exercise_records_from(), 'since', v_since, 'through', v_through, 'goal', v_goal,
+      'cur', (select jsonb_build_object('from', cur.cfrom, 'to', cur.cto) from cur),
+      'days', (select count(*) from hist), 'life', (select round(coalesce(sum(h.v), 0), 4) from hist h),
+      'day', (select jsonb_build_object('v', round(bd.v, 4), 'd', bd.d) from bd),
+      'week', (select jsonb_build_object('v', round(bw.v, 4), 'd', bw.wfrom, 'n', (select count(*) from wk)) from bw),
+      'month', (select jsonb_build_object('v', round(bm.v, 4), 'd', bm.mfrom, 'n', (select count(*) from mo)) from bm),
+      'weeks', (select count(*) from wk), 'months', (select count(*) from mo),
+      'wk', (select coalesce(jsonb_agg(jsonb_build_object('d', z.wfrom, 'v', round(z.v, 4)) order by z.wfrom), '[]'::jsonb) from (select * from wk order by wk.wfrom desc limit 16) z),
+      'est', (select coalesce(jsonb_agg(e.day order by e.day), '[]'::jsonb) from est_d e),
+      'qual_est', exists (select 1 from wq join est_d e on e.day between wq.wfrom and wq.wto where wq.q),
+      'qual', (select count(*) from wq where wq.q),
+      'run', (select jsonb_build_object('n', br.n, 'from', br.rf, 'to', br.rt) from br),
+      'run_now', coalesce((select i.n from isl i, cur where i.rt = cur.cfrom - 1), 0))
+    into v_out;
+  return v_out;
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.exercise_records_from()
+ RETURNS date
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$ select date '2026-11-24' $function$;
+
 CREATE OR REPLACE FUNCTION public.five_week_windows(p_athlete text)
  RETURNS TABLE(cycle_num integer, week integer, cweek integer, wfrom date, wto date, plan text[], is_current boolean)
  LANGUAGE sql
@@ -10679,6 +10779,75 @@ begin
   return jsonb_build_object('athlete_id', v_id, 'ready', true, 'items', v_items, 'next', v_next,
                             'month', jsonb_build_object('weeks', v_mw, 'held', v_mh, 'spoilt', v_spoilt));
 end $function$;
+
+CREATE OR REPLACE FUNCTION public.get_activity_history(p_athlete_id text, p_series text, p_today date DEFAULT NULL::date, p_week_from date DEFAULT NULL::date)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  v_ser text := lower(btrim(coalesce(p_series, '')));
+  v_today date; v_wd integer; v_wk0 date; v_el integer;
+  v_any date; v_act date; v_floor date; v_from date; v_sfirst date; v_slast date; v_wfirst date;
+  v_out jsonb;
+begin
+  if p_athlete_id is null or (not public.is_coach() and p_athlete_id is distinct from public.current_athlete_id()) then
+    raise exception 'not your athlete record';
+  end if;
+  if not (v_ser = any (public.activity_kinds())) then raise exception 'history:series'; end if;
+
+  v_today := case when p_today is not null and p_today between current_date - 1 and current_date + 1 then p_today else current_date end;
+  v_wd := case when p_week_from is not null and p_week_from <= v_today and p_week_from >= v_today - 400 then extract(dow from p_week_from)::integer
+               else 1 end;
+  v_wk0 := v_today - ((extract(dow from v_today)::integer - v_wd + 7) % 7);
+  v_el := v_today - v_wk0;
+
+  v_floor := public.activity_history_from();
+  select min(a.day) into v_act from public.activity_log a where a.athlete_id = p_athlete_id and a.day <= v_today;
+  select min(x.d) into v_any from (
+    select min(a.day) as d from public.activity_log a where a.athlete_id = p_athlete_id and a.day >= v_floor and a.day <= v_today
+    union all select min(l.completed_on) from public.library_sessions l where l.athlete_id = p_athlete_id and l.completed_on <= v_today
+    union all select min(s.completed_on) from public.session_history s where s.athlete_id = p_athlete_id and s.hidden_at is null and s.completed_on <= v_today) x;
+  if v_any is null and v_act is null then
+    return jsonb_build_object('series', v_ser, 'today', v_today, 'week_from', v_wk0, 'empty', true);
+  end if;
+  v_from := case when v_any is null then v_today else greatest(v_any, v_floor) end;
+  v_wfirst := v_wk0 - 7 * ((v_wk0 - v_from + 6) / 7);
+
+  select min(r.d), max(r.d) into v_sfirst, v_slast from public.activity_history_rows(p_athlete_id, v_ser, v_today) r;
+
+  with dd as (select r.d, count(*)::integer as n, sum(r.mins)::integer as mins
+                from public.activity_history_rows(p_athlete_id, v_ser, v_today) r group by r.d),
+  wk as (select v_wk0 - 7 * ((v_wk0 - dd.d + 6) / 7) as w, sum(dd.n)::integer as n, sum(dd.mins)::integer as mins from dd group by 1),
+  mo as (select date_trunc('month', dd.d)::date as m, sum(dd.n)::integer as n, sum(dd.mins)::integer as mins from dd group by 1),
+  cur as (select coalesce(sum(dd.n), 0)::integer as n, coalesce(sum(dd.mins), 0)::integer as mins from dd where dd.d between v_wk0 and v_today),
+  prv as (select coalesce(sum(dd.n), 0)::integer as n, coalesce(sum(dd.mins), 0)::integer as mins from dd where dd.d between v_wk0 - 7 and v_wk0 - 7 + v_el),
+  av as (select count(*)::integer as have, coalesce(sum(coalesce(wk.mins, 0)), 0)::integer as mins, coalesce(sum(coalesce(wk.n, 0)), 0)::integer as n
+           from generate_series(1, 4) k left join wk on wk.w = v_wk0 - 7 * k where v_wk0 - 7 * k >= v_from),
+  bw as (select wk.w, wk.mins, wk.n from wk where wk.w < v_wk0 and wk.w >= v_from and wk.mins > 0 order by wk.mins desc, wk.w desc limit 1),
+  bm as (select mo.m, mo.mins, mo.n from mo where mo.m >= v_from and (mo.m + interval '1 month')::date <= v_today and mo.mins > 0 order by mo.mins desc, mo.m desc limit 1),
+  life as (select coalesce(sum(dd.n), 0)::integer as n, coalesce(sum(dd.mins), 0)::integer as mins from dd),
+  ch as (select jsonb_agg(jsonb_build_object('from', g.w, 'mins', coalesce(wk.mins, 0), 'n', coalesce(wk.n, 0),
+                                              'cov', g.w + 6 >= v_from, 'full', g.w >= v_from) order by g.w) as j
+           from (select v_wk0 - 7 * k as w from generate_series(0, 11) k) g left join wk on wk.w = g.w)
+  select jsonb_build_object(
+      'series', v_ser, 'today', v_today, 'week_from', v_wk0, 'elapsed', v_el,
+      'since', v_from, 'first', v_sfirst, 'last', v_slast, 'floor', v_floor,
+      'now', (select jsonb_build_object('from', v_wk0, 'to', v_today, 'mins', cur.mins, 'n', cur.n) from cur),
+      'prev', case when v_wk0 - 7 >= v_from
+                   then (select jsonb_build_object('from', v_wk0 - 7, 'to', v_wk0 - 7 + v_el, 'mins', prv.mins, 'n', prv.n) from prv) end,
+      'avg4', (select jsonb_build_object('have', av.have, 'mins', case when av.have = 4 then round(av.mins / 4.0)::integer end,
+                                         'n', case when av.have = 4 then round(av.n / 4.0, 1) end) from av),
+      'best_week', (select jsonb_build_object('from', bw.w, 'to', bw.w + 6, 'mins', bw.mins, 'n', bw.n) from bw),
+      'best_month', (select jsonb_build_object('from', bm.m, 'to', (bm.m + interval '1 month')::date - 1, 'mins', bm.mins, 'n', bm.n) from bm),
+      'life', (select jsonb_build_object('mins', life.mins, 'n', life.n) from life),
+      'weeks', (select ch.j from ch),
+      'nweeks', (v_wk0 - v_wfirst) / 7 + 1)
+    into v_out;
+  return v_out;
+end
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_answer_book()
  RETURNS jsonb
@@ -11759,6 +11928,49 @@ begin
   end if;
   return query select * from public.current_season();
 end; $function$;
+
+CREATE OR REPLACE FUNCTION public.get_steps_history(p_athlete_id text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  v_raw jsonb; v_sc jsonb; v_days jsonb; v_weeks jsonb; v_coach date; v_gfrom date;
+begin
+  if p_athlete_id is null or (not public.is_coach() and p_athlete_id is distinct from public.current_athlete_id()) then
+    raise exception 'not your athlete record';
+  end if;
+  select public.hab_log_of(ap.data, ap.athlete_id) into v_raw from public.athlete_progress ap where ap.athlete_id = p_athlete_id;
+  if jsonb_typeof(v_raw) is distinct from 'object' then v_raw := '{}'::jsonb; end if;
+  v_sc := public.hab_log_credited(p_athlete_id, v_raw);   -- the log as every scorer reads it; it starts from v_raw, so it holds every day v_raw does
+  if jsonb_typeof(v_sc) is distinct from 'object' then v_sc := v_raw; end if;
+
+  select coalesce(jsonb_agg(jsonb_build_array(d.day, d.rec, d.sc, d.goal) order by d.day), '[]'::jsonb) into v_days
+    from (
+      select k.key as day,
+             case when jsonb_typeof(v_raw -> k.key -> 'steps') = 'number' then (v_raw -> k.key ->> 'steps')::numeric end as rec,
+             case when jsonb_typeof(v_sc -> k.key -> 'steps') = 'number' then (v_sc -> k.key ->> 'steps')::numeric end as sc,
+             public.steps_target_on(p_athlete_id, k.key::date) as goal
+        from (select jk.key from jsonb_object_keys(v_sc) jk(key) where jk.key ~ '^\d{4}-\d{2}-\d{2}$') k
+    ) d
+   where d.rec is not null or d.sc is not null;
+
+  select coalesce(jsonb_agg(jsonb_build_array(w.wfrom, w.wto) order by w.wfrom), '[]'::jsonb) into v_weeks
+    from (select distinct cw.wfrom, cw.wto from public.career_weeks(p_athlete_id) cw
+           where cw.wto - cw.wfrom = 6 and cw.wto < current_date) w;
+
+  select min(coalesce(r.starts_on, r.loaded_at::date)) into v_gfrom from public.career_rules r
+   where r.version > coalesce((select max(x.version) from public.career_rules x
+                                where public.career_num(x.rules #> '{habits,targets,steps}') is distinct from public.steps_global_target()), 0);
+
+  select min(cf.day) into v_coach from public.career_facts cf
+   where cf.athlete_id = p_athlete_id and cf.void_at is null and cf.kind in ('session_finished', 'session_finished_early');
+
+  return jsonb_build_object('v', 1, 'g', public.steps_global_target(), 'gfrom', v_gfrom, 'from', public.movement_from(), 'coach', v_coach,
+                            'weeks', v_weeks, 'days', v_days);
+end
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_steps_targets(p_athlete_id text)
  RETURNS jsonb
@@ -13055,6 +13267,12 @@ CREATE OR REPLACE FUNCTION public.movement_from()
  IMMUTABLE
 AS $function$ select '2026-12-17'::date $function$;
 
+CREATE OR REPLACE FUNCTION public.movement_goal()
+ RETURNS numeric
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$ select 150::numeric $function$;
+
 CREATE OR REPLACE FUNCTION public.movement_items(p_athlete text, p_from date, p_to date)
  RETURNS TABLE(day date, src text, ref text, kind text, mins numeric, met numeric, m numeric, credit integer, counted boolean, rate numeric, steps_in integer)
  LANGUAGE sql
@@ -13095,7 +13313,7 @@ CREATE OR REPLACE FUNCTION public.movement_json(p_athlete text)
  SET search_path TO 'public'
 AS $function$
   select jsonb_build_object(
-    'from', public.movement_from(), 'share', public.movement_share(), 'goal', 150,
+    'from', public.movement_from(), 'share', public.movement_share(), 'goal', public.movement_goal(),
     'per', public.move_rule('per', 4), 'floor', public.move_rule('met_floor', 3), 'pref', public.movement_pref(p_athlete),
     'rates', (select jsonb_object_agg(k.k, public.overlap_rate(k.k)) from unnest(public.activity_kinds() || array['gym']) k(k)),
     'days', coalesce((select jsonb_agg(jsonb_build_object('day', m.day, 'rec', m.recorded, 'cap', m.captured, 'out', m.outside, 'cr', m.credit,
@@ -16321,6 +16539,10 @@ grant select, insert, update, delete, truncate, references, trigger, maintain on
 grant select, insert, update, delete, truncate, references, trigger, maintain on table public.xp_rules to authenticated;
 grant select, insert, update, delete, truncate, references, trigger, maintain on table public.xp_rules to service_role;
 
+revoke all on function public.activity_history_from() from public, anon, authenticated, service_role;
+grant execute on function public.activity_history_from() to authenticated, service_role;
+revoke all on function public.activity_history_rows(p_athlete text, p_kind text, p_today date) from public, anon, authenticated, service_role;
+grant execute on function public.activity_history_rows(p_athlete text, p_kind text, p_today date) to service_role;
 revoke all on function public.activity_kinds() from public, anon, authenticated, service_role;
 grant execute on function public.activity_kinds() to anon, authenticated, service_role, public;
 revoke all on function public.activity_met(p_kind text, p_effort text) from public, anon, authenticated, service_role;
@@ -16943,12 +17165,18 @@ revoke all on function public.edit_activity(p_athlete_id text, p_id uuid, p_minu
 grant execute on function public.edit_activity(p_athlete_id text, p_id uuid, p_minutes integer, p_effort text, p_watch boolean, p_steps_in integer) to authenticated, service_role;
 revoke all on function public.end_quests(p_start date, p_end date) from public, anon, authenticated, service_role;
 grant execute on function public.end_quests(p_start date, p_end date) to authenticated, service_role;
+revoke all on function public.exercise_records(p_athlete_id text, p_today date) from public, anon, authenticated, service_role;
+grant execute on function public.exercise_records(p_athlete_id text, p_today date) to authenticated, service_role;
+revoke all on function public.exercise_records_from() from public, anon, authenticated, service_role;
+grant execute on function public.exercise_records_from() to authenticated, service_role;
 revoke all on function public.five_week_windows(p_athlete text) from public, anon, authenticated, service_role;
 grant execute on function public.five_week_windows(p_athlete text) to service_role;
 revoke all on function public.forget_contact(p_athlete_id text) from public, anon, authenticated, service_role;
 grant execute on function public.forget_contact(p_athlete_id text) to authenticated, service_role;
 revoke all on function public.get_achievements(p_athlete_id text) from public, anon, authenticated, service_role;
 grant execute on function public.get_achievements(p_athlete_id text) to authenticated, service_role;
+revoke all on function public.get_activity_history(p_athlete_id text, p_series text, p_today date, p_week_from date) from public, anon, authenticated, service_role;
+grant execute on function public.get_activity_history(p_athlete_id text, p_series text, p_today date, p_week_from date) to authenticated, service_role;
 revoke all on function public.get_answer_book() from public, anon, authenticated, service_role;
 grant execute on function public.get_answer_book() to authenticated, service_role;
 revoke all on function public.get_awards(p_athlete_id text) from public, anon, authenticated, service_role;
@@ -16995,6 +17223,8 @@ revoke all on function public.get_quests(p_athlete_id text, p_key text) from pub
 grant execute on function public.get_quests(p_athlete_id text, p_key text) to anon, authenticated, service_role;
 revoke all on function public.get_season(p_athlete_id text, p_key text) from public, anon, authenticated, service_role;
 grant execute on function public.get_season(p_athlete_id text, p_key text) to anon, authenticated, service_role;
+revoke all on function public.get_steps_history(p_athlete_id text) from public, anon, authenticated, service_role;
+grant execute on function public.get_steps_history(p_athlete_id text) to authenticated, service_role;
 revoke all on function public.get_steps_targets(p_athlete_id text) from public, anon, authenticated, service_role;
 grant execute on function public.get_steps_targets(p_athlete_id text) to authenticated, service_role;
 revoke all on function public.get_workout_days(p_athlete_id text, p_key text, p_since date) from public, anon, authenticated, service_role;
@@ -17087,6 +17317,8 @@ revoke all on function public.movement_day(p_athlete text, p_from date, p_to dat
 grant execute on function public.movement_day(p_athlete text, p_from date, p_to date, p_log jsonb) to service_role;
 revoke all on function public.movement_from() from public, anon, authenticated, service_role;
 grant execute on function public.movement_from() to anon, authenticated, service_role, public;
+revoke all on function public.movement_goal() from public, anon, authenticated, service_role;
+grant execute on function public.movement_goal() to authenticated, service_role;
 revoke all on function public.movement_items(p_athlete text, p_from date, p_to date) from public, anon, authenticated, service_role;
 grant execute on function public.movement_items(p_athlete text, p_from date, p_to date) to service_role;
 revoke all on function public.movement_json(p_athlete text) from public, anon, authenticated, service_role;

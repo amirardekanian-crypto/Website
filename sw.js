@@ -889,8 +889,10 @@
 // v495: program.html, i18n.js and i18n-fa.js changed (2026-12-17): Why your plan looks like this as a Quick scan (Amir and Codex): the cycle's or the day's picture with the title and count under it, sticky All and day filters, the reason cut to two lines, Back to the same filter and scroll; the drawn chevron, casual Farsi body labels. i18n.js ?v=25, i18n-fa ?v=158.
 // v496: app files changed (2026-12-17): Within reach and the achievement details (Amir and Codex, the approved within-reach mockup): a streak or a month shows its figure now and its best apart, a run one day short with today open leads, the sheet's days, Best, what counts and Open Steps; needs stage170 (not applied). program.html, i18n-fa ?v=158. [no news]
 // v497: app files changed (2026-12-17): Within reach, Codex's second round: every monthly target says its unit (steps, days, minutes, sessions, records, weeks) and every month rides in one translation pattern per Gregorian month (no Shamsi month beside a Gregorian one); Full Month in plain words; weekly and cycle streaks restart in their own words; yesterday is a calendar day; a run last counted before yesterday is over and no fallback or older list brings it back; Farsi lines as Codex wrote them. program.html, i18n.js ?v=26 ({g1}, the Persian thousands separator), i18n-fa ?v=160. [no news]
-// v498: program.html, assets/js/sharecard.js and i18n-fa ?v=161 changed (2026-12-17, Amir and Codex): the finish card's optional 'How long did your workout take?' when there is no trustworthy clock, and Exercise personal records and self-comparison (stage171, Amir and Codex): the Exercise row's lines after the goal, the Exercise sheet's comparison, week-by-week chart and records, the New record moment and its share card. Display only: no XP, no scoring change.
-const CACHE = 'aap-v498';
+// v498: program.html and i18n-fa.js changed (2026-12-17): Activity history by sport (stage173, Amir and Codex): a small History link in an activity's row on the day's sheet opens one sheet per activity (this week, last week to the same day, the average of four completed weeks, a weekly chart, the best completed week and month, the lifetime), neutral, actual minutes, read on the tap. i18n-fa ?v=159.
+// v499: program.html, sharecard.js, steps-records.js (new, ?v=1) and i18n-fa.js changed (2026-12-17): Steps records, comparisons and progress since the first recorded session (stage172, Amir and Codex): the Steps sheet keeps its own card and gains one quiet line after the goal and the door Records and progress; the records sheet holds the comparisons, the records with dates, coverage and Share, and progress since the first recorded session; no popup, no XP. [no news]
+// v500: program.html, assets/js/sharecard.js and i18n-fa ?v=163 changed (2026-12-17, Amir and Codex): Exercise records and the finish card's optional 'How long did your workout take?' when there is no trustworthy clock, and Exercise personal records and self-comparison (stage171, Amir and Codex): the Exercise row's lines after the goal, the Exercise sheet's comparison, week-by-week chart and records, the New record moment and its share card. Display only: no XP, no scoring change.
+const CACHE = 'aap-v500';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -925,6 +927,8 @@ const SHELL = [
   '/assets/js/habits-core.js?v=8',
   // The cycle goals' evidence (v476): one copy for the app and coach.html, by the exact URL the page asks for.
   '/assets/js/goals-core.js?v=1',
+  // Steps records and comparisons (v496): the arithmetic, by the exact URL the page asks for.
+  '/assets/js/steps-records.js?v=1',
   // The emblem cabinet's art (v226): the achievements, the marks and the level medals, drawn in code. By the exact URL the page asks for.
   '/assets/js/emblems.js?v=9',
   // The face the emblems' numbers are drawn in (the training day's title uses the 900 one above).
@@ -940,7 +944,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=26',
-  '/assets/js/i18n-fa.js?v=161',
+  '/assets/js/i18n-fa.js?v=163',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

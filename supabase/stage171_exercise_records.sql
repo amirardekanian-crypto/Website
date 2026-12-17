@@ -1,4 +1,6 @@
--- stage171_exercise_records.sql — Exercise personal records (Amir and Codex, 2026-12-17). LOCAL ONLY: not applied to any live project.
+-- stage171_exercise_records.sql — Exercise personal records (Amir and Codex, 2026-12-17). APPLIED to the live project 2026-12-17 ("go live"), after the complete backup aa-backup-2026-12-16.json
+-- (66 tables, 17,219 rows; live had only grown since) and with an exact rollback, scripts/career/rollback_stage171.sql, written from the live function text read just before. Rehearsed first on PGlite
+-- (scripts/exercise-records/sql-check.mjs, 148 checks). It changes no row and adds no table; the only existing function it replaces is movement_json().
 --
 -- What it adds: ONE read-only function, exercise_records(athlete, today), and two one-line constants. No table, no column, no trigger, no XP.
 -- The numbers are movement_day().exercise, the same Exercise the Your weeks card adds up (min × MET ÷ 4 for a session at 3 MET or more); nothing is

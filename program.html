@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=26" data-fa="/assets/js/i18n-fa.js?v=161"></script>
+<script src="/assets/js/i18n.js?v=26" data-fa="/assets/js/i18n-fa.js?v=163"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -209,6 +209,8 @@
      from habits.html by scripts/build_habits_core.js while AA Proof is being retired into this app. -->
 <script defer src="/assets/js/habits-core.js?v=8"></script>
 <script defer src="/assets/js/goals-core.js?v=1"></script>
+<!-- Steps records and comparisons (2026-12-17): pure arithmetic, no screen; window.AASteps. -->
+<script defer src="/assets/js/steps-records.js?v=1"></script>
 <!-- The emblem cabinet's art (2026-10-25, Amir: direction A of the Emblem Cabinet): every achievement, mark tier and level medal is drawn in
      code (window.AAEmblem), no pictures. `defer`, like the habit engine, so boot() can get here first: every caller asks for it only when it
      draws (cabEmblem()) and the page repaints itself once it has loaded (emblemsReady()). -->
@@ -8440,7 +8442,9 @@
   #hb-sheet .hbs-list { color: var(--grey); font-weight: 500; }
   #hb-sheet .hbs-all:focus-visible, #hb-sheet .hbs-list:focus-visible, #hb-sheet .hbs-all2:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   #hb-sheet .hbs-all2 { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; margin-top: 12px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--sand); color: var(--ink); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; text-align: start; cursor: pointer; }
+  #hb-sheet .sr-door { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; margin-top: 12px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--sand); color: var(--ink); font: 600 var(--fs-body)/1.2 'Barlow', sans-serif; text-align: start; cursor: pointer; }
   #hb-sheet .hbs-all2 .rd-chev { color: var(--grey); }
+  #hb-sheet .sr-door .rd-chev { color: var(--grey); }
   /* 2026-12-12: the habit's last 7 days, How it works (three short lines about THIS habit, numbered in its colour) and the way to the list. */
   /* The sheet's title already names the habit: the row shows what is left (or its goal) as its label, then the meter. */
   /* Between cycles: the finished cycle, Up next, the one ask with ONE black button, the day trained least, Repeat a session */
@@ -9175,6 +9179,63 @@
   .exr-k { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--k-str-f) 50%, var(--row)); }
   .exr-k.is-goal { height: 0; width: 14px; border-radius: 0; border-top: 2px dashed var(--k-acc-t); background: none; } .exr-k.is-best { background: var(--ink); } .exr-k.is-now { background: var(--k-str-t); }
 
+  /* ACTIVITY HISTORY (2026-12-17, stage173): one sheet per activity, behind the small History link in a day's rows. Neutral: no up and down colours, no goal. */
+  .dy-hist { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0 -12px; padding: 0; text-align: start; }
+  .dy-hist::after { margin-inline-start: 4px; }   /* the shared ' ›' loses its space in a flex box */
+  .ah.dy-k-p { --ah: var(--k-str-f); } .ah.dy-k-l { --ah: var(--k-hab-f); } .ah.dy-k-c { --ah: var(--k-cond-f); } .ah.dy-k-o { --ah: var(--k-rec-f); }
+  .ah-now { display: flex; align-items: center; gap: 12px; margin: 4px 0 2px; }
+  .ah-now .mvs-big { margin: 0; }
+  .ah-now .mvs-big span { display: block; margin-top: 4px; }
+  html.is-fa .ah-now .mvs-big b, html[dir="rtl"] .ah-now .mvs-big b { font-size: var(--fs-title); line-height: 1.2; }   /* «۱ ساعت و ۳۰ دقیقه» is long: the title size, not the display size */
+  .ah-lbl { margin: 14px 0 0; font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .ah-ch { display: flex; align-items: flex-end; gap: 4px; height: 92px; margin-top: 10px; padding-bottom: 1px; border-bottom: 1px solid var(--hair); }
+  .ah-c { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; justify-content: center; height: 100%; }
+  .ah-c i { display: block; width: 100%; max-width: 24px; min-height: 2px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--ah) 60%, var(--row)); }
+  .ah-c.is-now i { background: var(--ah); }
+  .ah-c.is-part i { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ah) 60%, var(--row)) 0 4px, var(--row) 4px 7px); }
+  .ah-c.is-off i { background: none; border-top: 2px dotted var(--hair); border-radius: 0; }
+  .ah-ax { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font: 500 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .ah-rec > span { display: grid; gap: 2px; min-width: 0; } .ah-rec small { display: block; font-weight: 500; color: var(--grey); }
+  .ah-rec b { display: grid; justify-items: end; gap: 2px; } .ah-rec b small { font-size: var(--fs-small); }
+  .ah-ret { margin-top: 12px; }
+  .ah-recs { margin-top: 12px; }
+  /* Steps records, comparisons and progress (2026-12-17; Amir and Codex). The habit blue is the accent; a fall is grey, never a warning colour. */
+  .sr-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 4px; }
+  .sr-t { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--paper); }
+  .sr-t span { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .sr-t b { font: 800 var(--fs-title)/1.1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .sr-r { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
+  .sr-card .sr-r:last-of-type { border-bottom: 0; }
+  .sr-l { min-width: 0; display: grid; gap: 2px; font: 600 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--ink); }
+  .sr-l small { display: block; font: 500 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }
+  .sr-l small b { font-weight: 700; color: var(--grey); font-variant-numeric: tabular-nums; }
+  .sr-l small.sr-pg { display: block; margin-top: 4px; }
+  .sr-l small .sr-pgv small { display: inline; }
+  .sr-l small .sr-flag { display: block; }
+  .sr-l small.is-up b { color: var(--k-hab-t); }
+  .sr-v { flex: none; max-width: 52%; text-align: end; font: 800 var(--fs-title)/1.1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .sr-v small { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .sr-vn { display: block; }
+  .sr-none { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .sr-h { margin: 22px 0 4px; font: 800 var(--fs-body)/1.2 'Barlow', sans-serif; color: var(--ink); }
+  .sr-pg b { font-weight: 700; color: var(--ink); }
+  .sr-pgv { white-space: nowrap; }
+  .sr-bar { display: block; width: 100%; margin-top: 4px; height: 6px; border-radius: 99px; background: var(--sand); overflow: hidden; }
+  .sr-bar > i { display: block; height: 100%; border-radius: 99px; background: color-mix(in srgb, var(--k-hab-f) 60%, var(--row)); }
+  .sr-sh { display: flex; align-items: center; justify-content: flex-end; width: 100%; min-height: 44px; margin-block: -12px -12px; margin-inline: 0; padding: 0 8px; border: 0; background: transparent; color: var(--k-hab-t); font: 600 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; }
+  .sr-sh:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+  .sr-msg { margin: 10px 4px 0; font: 500 var(--fs-small)/1.4 'Barlow', sans-serif; color: var(--grey); }   /* one quiet line: no box, no colour */
+  .sr-since { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .sr-col { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 12px; border-radius: 14px; background: var(--row); }
+  .sr-col > span { font: 600 var(--fs-small)/1.25 'Barlow', sans-serif; color: var(--grey); }
+  .sr-col > b { font: 800 var(--fs-display)/1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .sr-col > small { font: 500 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
+  @media (max-width: 359px) { .sr-col > b { font-size: var(--fs-title); } .sr-col { padding: 10px; } }   /* five-digit averages, wider in Persian digits, fit two to a row */
+  .sr-chg { margin: 10px 0 0; font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .sr-chg b { color: var(--grey); font-variant-numeric: tabular-nums; } .sr-chg.is-up b { color: var(--k-hab-t); }
+  .sr-seg { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8px; }
+  .sr-seg button[aria-checked="true"] { background: var(--btn); color: var(--act-on); }
+  .sr-seg button { padding: 0 6px; }
   .act-est { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   .act-adj { flex: none; min-height: 36px; padding: 0 12px; border: 1px solid var(--hair); border-radius: 999px; background: var(--row); color: var(--ink); font: 600 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; }
   .act-pvw { margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: var(--paper); }
@@ -10720,6 +10781,8 @@ function _snapshot() {
     if (k === prefix + 'fwcache') continue;
     // Exercise records (2026-12-17): a cache of exercise_records(), the server's own history, never progress.
     if (k === prefix + 'exrec') continue;
+    // Steps records (2026-12-17): a cache of get_steps_history(), the server's own answer, never progress.
+    if (k === prefix + 'stepshist') continue;
     // Footprint (#139): what this phone worked out about the days it finished, for the next morning (Day Two). A view, never progress.
     if (k === prefix + 'fpdays') continue;
     // When a day was last touched (markTouched(), 2026-11-02): this phone's clock for its own reminder and rescue, never progress.
@@ -18027,6 +18090,225 @@ function mvcStepsWeekHtml() {
     ${vsGoal ? `<p class="hbs-swl">${esc(vsGoal)}</p>` : ''}${chg ? `<p class="hbs-swl">${esc(chg)}</p>` : ''}
     <p class="mvs-note">${esc(`In the last 7 days you recorded your steps on ${now.n} days, and on ${was.n} in the 7 days before. Only days you entered a number count in the average.`)}</p></div>`;
 }
+// ── STEPS RECORDS, COMPARISONS AND PROGRESS SINCE STARTING (2026-12-17; Amir and Codex; docs/steps-records-findings.md) ──────────────────────────────────
+// assets/js/steps-records.js is the arithmetic (window.AASteps, held to synthetic athletes by scripts/steps-records/test.js); this is what it is fed and what
+// is drawn. TWO KINDS OF NUMBER, never mixed: VOLUME (averages, trends, best day / training week / month / 7 days, the lifetime total, progress since starting
+// coaching) is the steps the athlete typed (HAB_LOG, never a credit); GOAL DAYS (the longest run, the most in a month, the total) are the server's verdict per day
+// (get_steps_history(), stage172: hab_log_credited() with that day's own goal and credit), and are LEFT OUT, never guessed, when the phone has not got it.
+// No XP, no award, no database write: the only things kept are the server's answer (<id>_stepshist, never synced) and "already told" marks in <id>_hl_seen.
+var STEPS_HIST = null, _shBusy = false, _shAt = 0, _srMemo = null, _srTrend = 'w4';   // var: the sheet can be drawn before this line has run
+function stepsHistKey() { return ATHLETE_ID + '_stepshist'; }
+function stepsHistOk(h) { return !!h && h.v === 1 && Array.isArray(h.days) && Array.isArray(h.weeks) && Number(h.g) > 0; }
+function stepsHistFromCache() {
+  if (STEPS_HIST || !ATHLETE_ID || window.IS_DEMO || window.IS_PREVIEW) return;
+  try { const o = JSON.parse(localStorage.getItem(stepsHistKey()) || 'null'); if (stepsHistOk(o)) STEPS_HIST = o; } catch (e) { /* none yet */ }
+}
+// Asked for when the Steps sheet or the records open (not at boot): one call, kept ten minutes, the phone's copy used while it is on its way.
+async function loadStepsHistory(force) {
+  if (!ATHLETE_ID || window.IS_DEMO || window.IS_PREVIEW || _shBusy) return;
+  stepsHistFromCache();
+  if (!force && STEPS_HIST && Date.now() - _shAt < 600000) return;
+  _shBusy = true;
+  try {
+    const sb = await _sbReady();
+    if (!sb) return;
+    const res = await _withTimeout(sb.rpc('get_steps_history', { p_athlete_id: ATHLETE_ID }), 8000);
+    if (!res || res.error || !stepsHistOk(res.data)) return;   // a server without stage172: the volume records stand, the goal-day ones are left out
+    STEPS_HIST = res.data; _shAt = Date.now(); _srMemo = null;
+    try { _lsRawSet(stepsHistKey(), JSON.stringify(STEPS_HIST)); } catch (e) { /* shown this visit */ }
+    try { paintStepsRecords(); paintHabSheet(); } catch (e) { /* next paint */ }
+  } catch (e) { /* the copy stays */ } finally { _shBusy = false; }
+}
+function stepsRec() {
+  if (!window.AASteps || !habOn() || !HAB_LOG) return null;
+  stepsHistFromCache();
+  const H = window.AAHabits, hb = H && H.byId ? H.byId('steps') : null, today = ymdLocal(new Date()), rec = {};
+  let n = 0, sum = 0;
+  Object.keys(HAB_LOG).forEach(d => { const e = HAB_LOG[d]; if (e && typeof e.steps === 'number') { rec[d] = e.steps; n++; sum += e.steps; } });
+  let weekStart = ''; try { weekStart = weekWindow().from; } catch (e) { /* no week */ }
+  const live = fwAdd(today, -((Number(H && H.BACKFILL_DAYS) || 3) + 1)), met = {};
+  if (hb) for (let d = live; d <= today; d = fwAdd(d, 1)) { try { met[d] = H.isDone(hb, d); } catch (e) { /* unknown */ } }
+  const sig = [today, n, sum, weekStart, STEPS_HIST ? STEPS_HIST.days.length + ':' + _shAt : '-', JSON.stringify(met), stepsTargetOn(today)].join('|');
+  if (_srMemo && _srMemo.sig === sig) return _srMemo.r;
+  const r = window.AASteps.compute({ today, rec, hist: STEPS_HIST, metNow: d => (typeof met[d] === 'boolean' ? met[d] : null), liveFrom: live, weekStart });
+  _srMemo = { sig, r };
+  return r;
+}
+const srN = n => mvcNum(Math.round(Number(n) || 0));
+const srDate = (iso, year) => fmtCeilDate(iso) + (year ? ' ' + String(iso).slice(0, 4) : '');   // "17 Dec" or "17 Dec 2026": a whole text node, so Farsi turns it into its Shamsi date
+const srSign = x => (x >= 0 ? '+' : '−');
+// A change as one number-only node: "+1,200 · +14%" (no percentage on a base under 1,000: the engine leaves it null)
+// Two bidi-isolated nodes, no "·" between them (the Farsi engine's dot rule leaves a sign and a % in Latin digits). A change under 50 steps or under 1% is "About the same".
+const srSame = d => !d || Math.abs(d.abs) < 50 || (d.pct != null && Math.abs(d.pct) < 1);
+function srChgHtml(d) {
+  if (!d) return '';
+  if (srSame(d)) return `<span>${esc('About the same')}</span>`;
+  const iso = t => '\u2066' + t + '\u2069';   // left-to-right isolates: a sign stays in front of its number in Farsi too (a dir attribute did not hold it)
+  return `<b>${iso(srSign(d.abs) + srN(Math.abs(d.abs)))}</b>${d.pct != null ? ` <b>${iso('(' + srSign(d.pct) + srN(Math.abs(d.pct)) + '%)')}</b>` : ''}`;
+}
+const srUp = d => d && !srSame(d) ? (d.abs > 0 ? 'is-up' : 'is-down') : '';
+function srLine(label, valueHtml, subHtml) { return `<div class="sr-r"><div class="sr-l"><span>${esc(label)}</span>${subHtml ? `<small>${subHtml}</small>` : ''}</div><div class="sr-v">${valueHtml}</div></div>`; }
+const srV = (n, unit) => `<span class="sr-vn"><b dir="ltr">${srN(n)}</b>${unit ? ` <small>${esc(unit)}</small>` : ''}</span>`;
+const srRange = (a, b, both) => `<span>${esc(srDate(a, both))}</span> – <span>${esc(srDate(b, true))}</span>`;   // both: a year on each date (a month, in Farsi its exact Shamsi days)
+
+// ── the Steps sheet keeps its own card, chart and shortcuts; this adds ONE quiet line after the goal and the door to the records ───────────────────────────
+function stepsDoorHtml() {
+  return `<button type="button" class="sr-door" onclick="openStepsRecords()"><span>${esc('Records and progress')}</span><i class="rd-chev" aria-hidden="true"></i></button>`;
+}
+// The comparisons (Codex, 2026-12-17: none on the main sheet): today and yesterday, the 28 days, this week and month so far against the same elapsed days.
+function stepsCompareHtml(R) {
+  const a = R.avg, N = srN, D28 = R.cmp.w28, wk = R.weekToDate, mo = R.monthToDate;
+  const tile = (label, v) => `<div class="sr-t"><span>${esc(label)}</span><b dir="ltr">${v == null ? '–' : N(v)}</b></div>`;
+  const row = (label, now, d, vs, cover) => `<div class="sr-r"><div class="sr-l"><span>${esc(label)}</span>${d ? `<small class="${srUp(d)}">${srChgHtml(d)} <span>${esc(vs)}</span></small>` : ''}${cover ? `<small>${esc(cover)}</small>` : ''}</div><div class="sr-v"><span class="sr-vn"><b dir="ltr">${N(now)}</b> <small>${esc('steps a day')}</small></span></div></div>`;
+  let h = `<h3 class="sr-h">${esc('Compared with before')}</h3><section class="hbs-sw sr-card"><div class="sr-tiles">${tile('Today so far', R.todayV)}${tile('Yesterday', R.yesterdayV)}</div>`;
+  if (a.d28.n >= window.AASteps.MIN.d28) h += row('Daily average · last 28 full days', a.d28.avg, D28, 'on the 28 days before', `${a.d28.n} of 28 days recorded`);
+  else h += `<p class="mvs-note">${esc('The 28-day average needs 14 days with steps.')}</p>`;
+  if (wk && wk.ok) h += row('This week so far', wk.now.avg, wk.delta, 'on the same days last week', `${wk.now.n} of ${wk.k} days recorded`);
+  if (mo && mo.ok) h += row('This month so far', mo.now.avg, mo.delta, 'on the same days last month', `${mo.now.n} of ${mo.k} days recorded`);
+  return h + `<p class="mvs-note">${esc('Only days you entered steps count. A day with no number is never a zero. Exercise credit is not in these numbers.')}</p></section>`;
+}
+
+// ── the one quiet line after the goal is reached (or none) ─────────────────────────────────────────────────────────────────────────────────────────────
+function stepsMotivationHtml(k, done) {
+  const R = stepsRec(), H = window.AAHabits;
+  if (!R || !done || k !== H.TKEY() || R.todayV == null) return '';
+  const hb = H.byId('steps'), f = habFacts(hb, k), N = srN;
+  const m = window.AASteps.motivation({ done: true, value: R.todayV, goal: f.target, r: R, run: habRunNow(hb) });
+  if (!m) return '';
+  const T = {
+    record: `New best day: ${N(m.value)} steps. Your last best was ${N(m.prev)}.`,
+    tie: `Level with your best day: ${N(m.value)} steps.`,
+    near: `Your best day is ${N(m.best)} steps. Today is ${N(m.gap)} short.`,
+    exceptional: `A big day: ${N(m.value)} steps, well above your usual ${N(m.avg)} a day.`,
+    avg: `${N(m.diff)} more than your 28-day average`,
+    milestone: m.left === 1 ? `1 more day makes ${m.next} in a row.` : `${m.left} more days make ${m.next} in a row.`
+  }[m.kind];
+  return `<p class="sr-msg" role="status">${esc(T)}</p>`;
+}
+
+// ── the records sheet ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+function openStepsRecords() {
+  if (!habOn() || !window.AASteps) return;
+  mvcSheet('Steps', 'Records and progress', `<div class="sr-sheet">${stepsRecordsHtml()}</div>`);
+  loadStepsHistory();
+}
+window.openStepsRecords = openStepsRecords;
+function paintStepsRecords() {
+  const el = document.querySelector('#hist-overlay.visible .sr-sheet');
+  if (!el) return;
+  el.innerHTML = stepsRecordsHtml();
+}
+function srTrendPick(k) { _srTrend = k; paintStepsRecords(); }
+window.srTrendPick = srTrendPick;
+function srShare(what) {
+  const R = stepsRec();
+  if (!R) return;
+  const first = hlFirst(), o = { day: R.bestDay && { n: R.bestDay.v, date: R.bestDay.d }, roll7: R.bestRoll7 && { n: Math.round(R.bestRoll7.avg), date: R.bestRoll7.to },
+    week: R.bestWeek && { n: Math.round(R.bestWeek.avg), date: R.bestWeek.to }, month: R.bestMonth && { n: Math.round(R.bestMonth.avg), date: A_END(R.bestMonth.month) },
+    streak: R.goal && R.goal.best > 0 && { n: R.goal.best, date: R.goal.bestEnd }, goalmonth: R.goal && R.goal.monthBest && { n: R.goal.monthBest.n, date: A_END(R.goal.monthBest.month) } }[what];
+  if (!o) return;
+  openShareSheet([{ kind: 'steps', what, n: o.n, date: o.date, first }], 0);
+}
+window.srShare = srShare;
+const A_END = m => { const d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)); return d.toISOString().slice(0, 10); };   // the last day of a month 'YYYY-MM'
+const srShareBtn = what => `<button type="button" class="sr-sh" onclick="srShare('${what}')">${esc('Share')}</button>`;
+
+function stepsRecordsHtml() {
+  const R = stepsRec();
+  if (!R || !R.first) return `<p class="mvs-note">${esc('Enter your steps on a few days and your records start here.')}</p>`;
+  const A = window.AASteps, N = srN, today = R.today, hist = !!R.hasHist, G = R.goal;
+  const need = (text) => `<span class="sr-none">${esc(text)}</span>`;
+  const prog = (label, valueHtml, pct) => `<small class="sr-pg"><span>${esc(label)}</span> <span class="sr-pgv">${valueHtml}</span>${pct != null ? `<i class="sr-bar" aria-hidden="true"><i style="width:${Math.max(2, Math.min(100, Math.round(pct)))}%"></i></i>` : ''}</small>`;
+  // coverage: where the records start and how many of those days hold a number
+  let h = `<div class="mvs-kv"><span>${esc('Steps recorded since')}</span><b><span>${esc(srDate(R.first, true))}</span></b></div>`
+    + `<div class="mvs-kv"><span>${esc('Days with steps, through yesterday')}</span><b>${esc(`${R.cov.recorded} of ${R.cov.days}`)}</b></div>`
+    + `<p class="mvs-note">${esc('A day with no number is never counted as a zero.')}</p>`
+    + `<p class="mvs-note">${esc('Averages and comparisons use full days up to yesterday. The best day and the totals include today so far.')}</p>`;
+  h += stepsCompareHtml(R);
+  // ── Records
+  h += `<h3 class="sr-h">${esc('Records')}</h3><div class="sr-list">`;
+  // best day
+  if (R.bestDay) {
+    const t = R.todayV;
+    h += srLine('Best day', srV(R.bestDay.v, 'steps') + srShareBtn('day'), `<span>${esc(srDate(R.bestDay.d, true))}</span>`
+      + (R.bestDay.ties > 1 ? ` <span>${esc(`Reached ${R.bestDay.ties} times`)}</span>` : '')
+      + (R.highDay ? `<span class="sr-flag">${esc('This is above the 30,000 steps one day can hold now. Worth checking.')}</span>` : '')
+      + (t != null && R.bestDay.d !== today ? prog('Today so far', `<b dir="ltr">${N(t)}</b>`, t / R.bestDay.v * 100) : ''));
+  } else h += srLine('Best day', need('Needs 14 days with steps'));
+  // best 7 days in a row
+  h += R.bestRoll7 ? srLine('Best daily average over 7 days in a row', srV(R.bestRoll7.avg, 'steps a day') + srShareBtn('roll7'), srRange(R.bestRoll7.from, R.bestRoll7.to)
+    + `<span class="sr-flag">${esc('7 of 7 days recorded')}</span>`
+    + (R.avg.d7.n >= A.MIN.d7 ? prog('Last 7 full days', `<b dir="ltr">${N(R.avg.d7.avg)}</b>`, R.avg.d7.avg / R.bestRoll7.avg * 100) : ''))
+    : srLine('Best daily average over 7 days in a row', need('Needs 7 days in a row with steps'));
+  // best training week (the server's weeks)
+  h += !hist ? srLine('Best daily average in a training week', need('Not available yet'))
+    : R.bestWeek ? srLine('Best daily average in a training week', srV(R.bestWeek.avg, 'steps a day') + srShareBtn('week'), srRange(R.bestWeek.from, R.bestWeek.to)
+      + `<span class="sr-flag">${esc('7 of 7 days recorded')}</span>`
+      + (R.weekToDate && R.weekToDate.full ? prog('This week so far', `<b dir="ltr">${N(R.weekToDate.now.avg)}</b>`, R.weekToDate.now.avg / R.bestWeek.avg * 100) : ''))
+    : srLine('Best daily average in a training week', need('Needs a finished training week with all 7 days recorded'));
+  // best calendar month
+  h += R.bestMonth ? srLine('Best daily average in a month', srV(R.bestMonth.avg, 'steps a day') + srShareBtn('month'), srRange(R.bestMonth.month + '-01', A_END(R.bestMonth.month), true)
+    + `<span class="sr-flag">${esc(`${R.bestMonth.n} of ${R.bestMonth.len} days recorded`)}</span>`
+    + (R.monthToDate && R.monthToDate.ok ? prog('This month so far', `<b dir="ltr">${N(R.monthToDate.now.avg)}</b>`, R.monthToDate.now.avg / R.bestMonth.avg * 100) : ''))
+    : srLine('Best daily average in a month', need('Needs a finished month with most days recorded'));
+  // goal days: the server's verdict per day
+  if (G) {
+    h += srLine('Longest run of days you reached your goal', srV(G.best, G.best === 1 ? 'day in a row' : 'days in a row') + (G.best > 1 ? srShareBtn('streak') : ''),
+      (G.best > 1 && G.bestFrom ? srRange(G.bestFrom, G.bestEnd) : '') + prog('Now', `<b dir="ltr">${G.now}</b> <small>${esc(G.now === 1 ? 'day in a row' : 'days in a row')}</small>`, G.best ? G.now / G.best * 100 : null));
+    h += srLine('Most days you reached your goal in a month', G.monthBest ? srV(G.monthBest.n, G.monthBest.n === 1 ? 'goal day' : 'goal days') + srShareBtn('goalmonth') : need('None yet'),
+      (G.monthBest ? srRange(G.monthBest.month + '-01', A_END(G.monthBest.month), true) : '') + (G.monthBest ? prog('This month', `<b dir="ltr">${G.monthNow}</b> <small>${esc(G.monthNow === 1 ? 'goal day' : 'goal days')}</small>`, G.monthNow / G.monthBest.n * 100) : ''));
+    h += srLine('Days you reached your goal', srV(G.total, G.total === 1 ? 'goal day' : 'goal days'), `<span>${esc('Counted from')}</span> <span>${esc(srDate(G.from, true))}</span>`);
+  } else h += srLine('Records for days you reached your goal', need(hist ? 'Not available yet: your goal cannot be checked for these days' : 'Not available yet'));
+  if (R.lifetime) h += srLine('Total steps recorded', srV(R.lifetime.steps, 'steps'), `<span>${esc('Since')}</span> <span>${esc(srDate(R.lifetime.from, true))}</span> <span class="sr-flag">${esc(`${R.lifetime.days} days recorded`)}</span>` + (R.todayV != null ? `<span class="sr-flag">${esc('Includes today so far')}</span>` : ''));
+  h += `</div><p class="mvs-note">${esc('Averages and totals use the steps you typed. Days you reached your goal follow the goal you had each day, with exercise credit as it counted then.')}</p>`;
+  // ── Progress since you started
+  h += stepsSinceHtml(R);
+  // ── Trends
+  h += stepsTrendsHtml(R);
+  h += `<button type="button" class="b-second mvs-go" onclick="openHabSheet('steps')">${esc('Back to Steps')}</button>`;
+  return h;
+}
+
+function stepsSinceHtml(R) {
+  const S = R.since, N = srN;
+  if (!S || S.status === 'none') return '';
+  const head = S.kind === 'coaching' ? 'Since your first recorded session' : 'Your first 28 days with steps';
+  let h = `<h3 class="sr-h">${esc(head)}</h3>`;
+  const col = (title, w) => `<div class="sr-col"><span>${esc(title)}</span><b dir="ltr">${N(w.avg)}</b><small>${esc('steps a day')}</small><small class="sr-rg">${srRange(w.from, w.to)}</small><small>${esc(`${w.n} of 28 days recorded`)}</small></div>`;
+  if (S.status === 'ok') {
+    h += `<div class="sr-since">${col(S.kind === 'coaching' ? 'First 28 days from that session' : 'Earliest 28 days', S.base)}${col('Latest 28 full days', S.latest)}</div>`
+      + `<p class="sr-chg ${srUp({ abs: S.abs })}">${srChgHtml({ abs: S.abs, pct: S.pct })}${srSame({ abs: S.abs, pct: S.pct }) ? '' : ` <span>${esc('steps a day')}</span>`}</p>`;
+    if (S.kind === 'earliest') h += `<p class="mvs-note">${esc({
+      'no-date': 'We could not read your first recorded session, so this starts with your earliest 28 days that hold enough steps.',
+      'logged-late': 'You began entering steps after your first recorded session, so this starts with your earliest 28 days that hold enough steps.',
+      thin: 'Few days were recorded in the first 28 days after your first session, so this starts with the earliest 28 days that hold enough steps.'
+    }[S.reason] || 'This starts with your earliest 28 days that hold enough steps.')}</p>`;
+    h += `<p class="mvs-note">${esc('Both periods use the steps you typed and the same 28 days each. They never overlap.')}</p>`;
+  } else if (S.status === 'soon') {
+    h += `<p class="mvs-note">${esc('Your first 28 days and your latest 28 days cannot overlap, so this opens once you have more days.')}</p>`
+      + (S.availableOn ? `<p class="mvs-note"><span>${esc('Ready on')}</span> <span>${esc(srDate(S.availableOn, true))}</span></p>` : '');
+  } else {
+    h += `<p class="mvs-note">${esc(S.status === 'thin-latest' ? 'The latest 28 days need at least 14 days with steps.' : 'There are not yet 14 days with steps in a first 28-day period.')}</p>`;
+  }
+  return h;
+}
+
+function stepsTrendsHtml(R) {
+  const T = R.trends, N = srN, pick = k => `<button type="button" role="radio" aria-checked="${_srTrend === k}" onclick="srTrendPick('${k}')">${esc({ d7: '7 days', w4: '4 weeks', m3: '3 months' }[k])}</button>`;
+  let rows = [], d = null, vs = '';
+  if (_srTrend === 'd7') { rows = [['7 days before', T.d7.prev], ['Last 7 days', T.d7.now]]; d = T.d7.delta; vs = 'on the 7 days before'; }
+  else if (_srTrend === 'w4') { rows = T.w4.map((w, i) => [['3 weeks before', '2 weeks before', 'The week before', 'Last 7 days'][i], w.avg != null ? w : null]); d = T.w4d; vs = 'on the first week'; }
+  else { rows = T.m3.map((w, i) => [['60 days before', '30 days before', 'Last 30 days'][i], w.avg != null ? w : null]); d = T.m3d; vs = 'on the first 30 days'; }
+  rows = rows.map(([l, w]) => [l, w && w.avg != null ? w : null]);
+  const top = Math.max(1, ...rows.map(([, w]) => (w ? w.avg : 0)));
+  const body = rows.map(([l, w]) => `<div class="mvs-wk${l === 'Last 7 days' || l === 'Last 30 days' ? ' is-now' : ''}"><span class="mvs-wl">${esc(l)}</span><span class="mvs-wb"><i style="width:${w ? (w.avg / top * 100).toFixed(1) : 0}%"></i></span><b dir="ltr">${w ? N(w.avg) : '–'}</b></div>`).join('');
+  const gap = rows.some(([, w]) => !w);
+  return `<h3 class="sr-h">${esc('Trends')}</h3><div class="hl-seg sr-seg" role="radiogroup" aria-label="${esc('Trend period')}">${pick('d7')}${pick('w4')}${pick('m3')}</div>`
+    + `<div class="mvs-weeks">${body}</div>`
+    + (d ? `<p class="sr-chg ${srUp(d)}">${srChgHtml(d)}${srSame(d) ? '' : ` <span>${esc('steps a day ' + vs)}</span>`}</p>` : '')
+    + `<p class="mvs-note">${esc(gap ? 'A dash means fewer than half of those days have steps. It is not a zero.' : 'Each bar is the daily average of the days you entered.')}</p>`;
+}
+
 function mvcStepsLine(hb, mc, typing) {
   if (typing) return 'Type the whole day\'s number from your phone or watch.';
   const est = mc.est ? '≈' : '';
@@ -18563,7 +18845,7 @@ function habSheetHtml(id) {
     ? habDetHtml(id, 'counts', 'What counts?', `${c.line ? `<p class="hbs-line">${esc(c.line)}</p>` : ''}${habCountsHtml(c)}`) : '';
   return `<div id="hb-sheet" class="hbs hk-${look[1]}" data-h="${esc(id)}"><div class="hbs-head"><span class="hbs-ic" aria-hidden="true">${habObjSvg(look[0], 32)}</span>`
     + `<div class="hbs-hb"><p class="hbs-k">${esc((isToday ? 'Today · ' : '') + habDateWords(k))}</p><h2 class="readiness-title hbs-t">${esc(nm)}</h2></div></div>`
-    + `${well}${habSheetWeekHtml(hb)}${hb.id === 'steps' && mvcOk() ? mvcStepsWeekHtml() : ''}${counts}${habHowHtml(hb, id)}`
+    + `${well}${hb.id === 'steps' ? stepsMotivationHtml(k, f.done) : ''}${habSheetWeekHtml(hb)}${hb.id === 'steps' && mvcOk() ? mvcStepsWeekHtml() : ''}${hb.id === 'steps' ? stepsDoorHtml() : ''}${counts}${habHowHtml(hb, id)}`
     + `<button type="button" class="hbs-all2" onclick="habSheetToWeek()"><span>See all habits</span><i class="rd-chev" aria-hidden="true"></i></button>`
     + (hb.core ? '' : `<button type="button" class="hbs-list" onclick="habSheetToList('${esc(id)}')">${String(id).indexOf('c_') === 0 ? 'Stop or delete it on Daily habits' : 'Stop it on Daily habits'}</button>`)
     + `</div>`;
@@ -18706,6 +18988,7 @@ function openHabSheet(id) {
   sheetPlain(m);
   ov.classList.add('visible');
   m.scrollTop = 0;
+  if (id === 'steps') loadStepsHistory();   // Steps records (2026-12-17): the server's goal-day answer, once, in the background
 }
 window.openHabSheet = openHabSheet;
 // "Hit 10,000": the target, through habSetVal(), the one door the + and the typed number use (cap, XP and the day's window are the same).
@@ -28854,6 +29137,118 @@ function openMvcHow() {
   ].join(''));
 }
 window.openMvcHow = openMvcHow;
+// ── ACTIVITY HISTORY — stage173 (Amir and Codex, 2026-12-17: "Activity history by sport") ──────────────────────────────────────────────
+// One sheet per activity, behind the small History link in a day's rows: this week and last week to the same day, the average of the last four
+// completed weeks, a weekly chart, the best completed week and calendar month with their dates, and the lifetime. ACTUAL minutes and sessions
+// of that one activity (not Exercise minutes, not Total Movement points), read on the tap from get_activity_history() and kept for the visit;
+// the server works every number out (the phone only draws), and says where its record starts, so a week before tracking is never a zero.
+// Neutral on purpose: no goal, no target, no up or down colour, no record to beat, no XP and no popup.
+const AH_LABEL = ACT_LABEL;   // self-logged activities only for now (Codex, 2026-12-17): never a plan session or a Library workout
+let _ahCache = {};   // series -> { at, j }: this visit only, never stored; a changed day (a session added, edited, deleted) clears it
+function ahSeriesOf(d) {
+  const k = fwKindOf(d);
+  return (k === 'court' || k === 'other') && d && AH_LABEL[d.kind] ? d.kind : null;
+}
+function ahLinkHtml(series, day) {
+  if (!series || !AH_LABEL[series]) return '';
+  return `<button type="button" class="mvw-link dy-hist" onclick="openActHistory('${esc(series)}', '${esc(day)}')" aria-label="${esc(AH_LABEL[series] + ' history')}">History</button>`;
+}
+function ahWeekFrom() {
+  const today = ymdLocal(new Date()), cur = fwOk(FW) ? FW.weeks.find(w => w && w.now) : null;
+  return cur ? String(cur.from) : fwAdd(today, -((new Date().getDay() + 6) % 7));
+}
+function ahCatOf(series) { return ACT_COURT.indexOf(series) >= 0 ? 'c' : 'o'; }
+function ahSess(n) { n = Number(n) || 0; return n === 1 ? '1 session' : `${Math.round(n * 10) / 10} sessions`; }   // an average can be 1.5
+function ahRange(a, b) { return `<span>${esc(plDay(a))}</span> – <span>${esc(plDay(b))}</span>`; }
+function ahYear(iso) { return plDay(iso) + ' ' + String(iso).slice(0, 4); }
+// A record's dates, exact: a calendar month is its first and last day, never a month name (a Gregorian month is not one Shamsi month in Farsi)
+function ahRangeY(a, b) { return `<span>${esc(plDay(a))}</span> – <span>${esc(ahYear(b))}</span>`; }
+// "1h 30m · 2 sessions": each part its own text node, so the Farsi engine swaps each by itself
+function ahVal(mins, n) { return `<span>${esc(fwMins(mins))}</span> · <span>${esc(ahSess(n))}</span>`; }
+// a record's value: the time, and the sessions under it
+function ahVal2(mins, n) { return `<span>${esc(fwMins(mins))}</span><small>${esc(ahSess(n))}</small>`; }
+async function ahLoad(series) {
+  const hit = _ahCache[series];
+  if (hit && Date.now() - hit.at < 300000) return hit.j;
+  const sb = await _sbReady();
+  if (!sb) throw new Error('offline');
+  const res = await _withTimeout(sb.rpc('get_activity_history', { p_athlete_id: ATHLETE_ID, p_series: series, p_today: ymdLocal(new Date()), p_week_from: ahWeekFrom() }), 12000);
+  if (!res || res.error) throw (res && res.error) || new Error('no answer');
+  _ahCache[series] = { at: Date.now(), j: res.data };
+  return res.data;
+}
+function ahHtml(series, j) {
+  const cat = ahCatOf(series), label = AH_LABEL[series];
+  if (!j || j.empty || !j.life || !j.life.n) return { body: `<p class="mvs-note">Nothing logged yet.</p>`, cat };
+  const nw = j.now, pv = j.prev, av = j.avg4, life = j.life;
+  // 1. this week so far
+  const now = `<div class="ah-now">${actIconHtml(series)}<p class="mvs-big"><b>${esc(fwMins(nw.mins))}</b><span>${nw.n ? esc(ahSess(nw.n)) : 'No sessions yet this week'}</span></p></div>
+    <p class="mvs-note ah-sofar">This week so far · ${ahRange(nw.from, nw.to)}</p>`;
+  // 2. last week to the same day, and the average of the last four completed weeks
+  const prev = `<div class="mvs-kv"><span>Last week, same days</span><b>${pv ? ahVal(pv.mins, pv.n) : '<span>Not tracked yet</span>'}</b></div>`;
+  const avg = av && av.have === 4 ? `<div class="mvs-kv"><span>Average week, last 4 completed</span><b>${ahVal(av.mins, av.n)}</b></div>`
+    : `<div class="mvs-kv"><span>Average week, last 4 completed</span><b><span>${esc(`After 4 full weeks (${av ? av.have : 0} of 4)`)}</span></b></div>`;
+  // 3. the weekly chart: the weeks that were tracked (at least 4 columns; a week before tracking is a dotted line, never a zero)
+  const wk = (j.weeks || []).slice(), lo = wk.findIndex(w => w.cov), keep = Math.max(4, lo < 0 ? 4 : wk.length - lo), shown = wk.slice(-Math.min(wk.length, keep));
+  const top = Math.max(1, ...shown.map(w => w.mins));
+  const cols = shown.map((w, i) => {
+    const h = !w.cov ? 2 : w.mins > 0 ? Math.max(4, Math.round(w.mins / top * 84)) : 2, last = i === shown.length - 1;
+    const said = `${plDay(w.from)}: ${w.cov ? (w.mins > 0 ? fwMins(w.mins) : 'no time logged') : 'before tracking'}${last ? ' (this week so far)' : ''}`;
+    return `<span class="ah-c${last ? ' is-now' : ''}${w.cov && !w.full ? ' is-part' : ''}${!w.cov ? ' is-off' : ''}" role="listitem" aria-label="${esc(said)}"><i style="height:${h}px"></i></span>`;
+  }).join('');
+  const chart = `<p class="ah-lbl">Minutes a week</p><div class="ah-ch" role="list" aria-label="Minutes a week">${cols}</div>
+    <div class="ah-ax" aria-hidden="true"><span>${esc(plDay(shown[0].from))}</span><span>This week</span></div>`;
+  // 4. the records: completed weeks and months only, with their dates
+  const bw = j.best_week, bm = j.best_month;
+  const bwk = bw ? `<div class="mvs-kv ah-rec"><span>Best week<small>${ahRangeY(bw.from, bw.to)}</small></span><b>${ahVal2(bw.mins, bw.n)}</b></div>`
+    : `<div class="mvs-kv ah-rec"><span>Best week</span><b><span>No completed week yet</span></b></div>`;
+  const bmo = bm ? `<div class="mvs-kv ah-rec"><span>Best month<small>${ahRangeY(bm.from, bm.to)}</small></span><b>${ahVal2(bm.mins, bm.n)}</b></div>`
+    : `<div class="mvs-kv ah-rec"><span>Best month</span><b><span>No completed month yet</span></b></div>`;
+  const early = !!(j.first && String(j.first) < String(j.since));   // an exceptional entry from before tracking: in the total, never in the coverage
+  const life2 = `<div class="mvs-kv ah-rec"><span>Lifetime<small>Since ${esc(ahYear(early ? j.first : j.since))}</small></span><b>${ahVal2(life.mins, life.n)}</b></div>`;
+  // 5. coverage, said plainly; and how it is counted, folded
+  const cov = early ? `An earlier entry from ${ahYear(j.first)} is in your total. Weeks before ${ahYear(j.since)} are not tracked.`
+    : j.floor && String(j.since) === String(j.floor) ? `Activities could be logged from ${ahYear(j.floor)}, so nothing earlier is here.`
+    : `Counted from your first record, ${ahYear(j.since)}. Weeks before it are not shown as zero.`;
+  const how = [cov].concat(
+    series === 'match' ? ['A match does not say if it was tennis or padel, so it is kept on its own.'] : [],
+    ['Minutes are what you logged.', 'Records only count whole weeks and months. Earlier activity is still in your total.',
+      'Not weighted for how hard it was. Editing or deleting an activity changes this history.', 'A record of what you did, not a target.']);
+  const notes = `<details class="mvs-how"><summary><span>How this is counted</span><svg class="mvs-chv" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>${how.map(x => `<p>${esc(x)}</p>`).join('')}</details>`;
+  return { body: `${now}${prev}${avg}${chart}<div class="ah-recs">${bwk}${bmo}${life2}</div>${notes}`, cat, label };
+}
+function ahPaint(series, state, j) {
+  const cat = ahCatOf(series);
+  if (state === 'load') { mvcSheet('History', AH_LABEL[series], '<p class="mvs-note">Loading…</p>'); return; }
+  if (state === 'err') {
+    mvcSheet('History', AH_LABEL[series], `<p class="mvs-note">${esc(j)}</p><button type="button" class="b-second mvs-go ah-ret" onclick="openActHistory('${esc(series)}')">Try again</button>`);
+    return;
+  }
+  const h = ahHtml(series, j);
+  mvcSheet('History', AH_LABEL[series], `<div class="ah dy-k-${cat}">${h.body}</div>`);
+}
+async function openActHistory(series, day) {
+  const ov = document.getElementById('hist-overlay');
+  if (!ov || !AH_LABEL[series]) return;
+  // ‹ Back to the day it was opened from (the day's own redraw), when the sheet is up and a day opened it
+  if (day && ov.classList.contains('visible') && !_SHEET.restoring) {
+    const m = ov.querySelector('.readiness-modal'), back = () => openFiveWeeksDay(day, true);
+    back.y = m ? m.scrollTop : 0;
+    _SHEET.stack.push(back);
+  }
+  _SHEET.cur = () => openActHistory(series);
+  const cached = _ahCache[series] && Date.now() - _ahCache[series].at < 300000;
+  if (!cached) ahPaint(series, 'load');
+  try {
+    const j = await ahLoad(series);
+    if (_SHEET.cur && ov.classList.contains('visible')) ahPaint(series, 'ok', j);
+  } catch (e) {
+    const m = String((e && e.message) || ''), code = String((e && e.code) || '');
+    ahPaint(series, 'err', code === 'PGRST202' || /could not find the function/i.test(m) ? 'History is not available yet.'
+      : /offline|fetch|no answer|timed? ?out/i.test(m) ? 'No signal. Try again when you have one.' : 'That did not load. Try again.');
+  }
+}
+window.openActHistory = openActHistory;
 function paintFiveWeeks() {
   const wrap = document.getElementById('fw-wrap'), head = document.getElementById('fw-title');
   if (!wrap) return;
@@ -28882,7 +29277,7 @@ function paintFiveWeeks() {
   }
   // An activity added, deleted or newly loaded changes Steps (stage121): the habit card follows when the credit does.
   const sig = JSON.stringify(moveCreditMap()) + (mvcOk() ? JSON.stringify(FW.mvc.items) : '');   // stage169: a session added, changed or answered
-  if (sig !== _mvPainted) { _mvPainted = sig; try { if (typeof paintTodayCard === 'function') paintTodayCard(); } catch (e) { /* the card paints itself next time */ } }
+  if (sig !== _mvPainted) { _mvPainted = sig; _ahCache = {}; try { if (typeof paintTodayCard === 'function') paintTodayCard(); } catch (e) { /* the card paints itself next time */ } }
   try { if (mvcOk() && typeof loadExRecords === 'function') loadExRecords(); } catch (e) { /* the records are a courtesy */ }
 }
 let _mvPainted = '{}';
@@ -29025,7 +29420,7 @@ function mvcDaySheet(day, entries, st) {
     const btn = act ? (d.id ? `<button type="button" class="dy-man" aria-expanded="${on}" onclick="fwDayManage('${esc(key)}')">Manage</button>` : '')
       : (elig && open && d.ref && i && i.rate !== 0 ? `<button type="button" class="dy-man" aria-expanded="${on}" onclick="fwDayManage('${esc(key)}')">Adjust</button>` : '');
     const panel = !on ? '' : act ? fwDayPanel(d) : mvcOvlPanel(d, i, lib ? 'lib' : 'plan');
-    return `<div class="pl-row dy-row dy-k-${MV_CLS[k] || 'p'}">${actIconHtml(kind)}<div><span class="t" dir="auto">${esc(title)}</span>${q ? `<span class="q">${esc(q)}</span>` : ''}${nums ? `<span class="q">${esc(nums)}</span>` : ''}${stepLine ? `<span class="q">${esc(stepLine)}</span>` : ''}</div><span class="dy-end">${d.extra ? '<span class="pl-xt">Extra</span>' : ''}${btn}</span></div>${panel}`;
+    return `<div class="pl-row dy-row dy-k-${MV_CLS[k] || 'p'}">${actIconHtml(kind)}<div><span class="t" dir="auto">${esc(title)}</span>${q ? `<span class="q">${esc(q)}</span>` : ''}${nums ? `<span class="q">${esc(nums)}</span>` : ''}${stepLine ? `<span class="q">${esc(stepLine)}</span>` : ''}${ahLinkHtml(ahSeriesOf(d), day)}</div><span class="dy-end">${d.extra ? '<span class="pl-xt">Extra</span>' : ''}${btn}</span></div>${panel}`;
   };
   const rows = entries.map(row).join('');
   // The Steps block: the device count is never changed; what came off it and what was added say why the number that counts differs
@@ -41563,7 +41958,7 @@ function hlSetPref(k, v) {
 }
 const HL_TITLE = { best: 'Share your best', effort: 'Share a win', retest: 'Share your retest', cycle: 'Share your cycle', roadmap: 'Share the whole road',
   achievement: 'Share it', mark: 'Share your mark', honour: 'Share your honour', open: 'Share your result',
-  player: 'Share your card', level: 'Share your level', goal: 'Share the goal', session: 'Share your session', exrec: 'Share your record' };
+  player: 'Share your card', level: 'Share your level', goal: 'Share the goal', session: 'Share your session', steps: 'Share your record', exrec: 'Share your record' };
 function hlLabel(s) {
   return s.kind === 'roadmap' ? 'The whole road' : s.kind === 'cycle' ? (s.cycle && s.cycle.name) || 'This cycle'
     : s.kind === 'retest' ? s.lift + ' retest' : s.kind === 'mark' ? careerMarkWords(s.key, s.n) : s.kind === 'player' ? 'Your card'
