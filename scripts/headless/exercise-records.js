@@ -115,7 +115,7 @@ const cardLines = p => p.evaluate(() => [...document.querySelectorAll('#fw-wrap 
       const rows = await texts(p, '#hist-overlay .exr-row');
       ok('last week, same days: what it was and where this week stands', rows[0], `Last week, same days ${dn(add(A.curFrom, -7))} to ${dn(add(A.curFrom, -5))} 80 min 140 min more than last week`);
       ok('the four-week average row', rows[1], 'Your 4-week average Complete weeks only 143 min 77 min above your average');
-      ok('the best complete week row: the earlier of the two tied weeks', rows[2], `Best complete week Week of ${dm(add(A.curFrom, -35))} 210 min New best`);
+      ok('the best complete week row: the earlier of the two tied weeks', rows[2], `Best complete week Week of ${dm(add(A.curFrom, -35))} 210 min This week: 10 min more`);
       ok('the chart: 12 weeks and the goal line, this week in the Exercise colour', await p.evaluate(() => [document.querySelectorAll('#hist-overlay .exr-b').length, document.querySelectorAll('#hist-overlay .exr-gl').length, document.querySelectorAll('#hist-overlay .exr-b.is-now').length]), [12, 1, 1]);
       ok('the chart is hidden from a screen reader and has a list instead', await p.evaluate(() => [document.querySelectorAll('#hist-overlay .exr-sec .sr-only li').length, document.querySelector('#hist-overlay .exr-ch').getAttribute('aria-hidden')]), [12, 'true']);
       const rec = await texts(p, '#hist-overlay .exr-sec:nth-of-type(3) .mvs-kv');
@@ -247,6 +247,7 @@ const cardLines = p => p.evaluate(() => [...document.querySelectorAll('#fw-wrap 
       const fr = (await texts(p, '#hist-overlay .exr-row')).concat(await texts(p, '#hist-overlay .exr-sec:nth-of-type(3) .mvs-kv'));
       ok('Farsi: Codex\'s comparison words', [fr[0], fr[1]].map(x => x.replace(/^.*?دقیقه /, '')), ['۱۴۰ دقیقه بیشتر از هفتهٔ پیش', '۷۷ دقیقه بیشتر از میانگین']);
       ok('Farsi: Codex\'s two record labels', [fr.find(x => /^هفته‌هایی که/.test(x)).replace(/\s+\S+$/, ''), /^بیشترین هفته‌های متوالی با رسیدن به هدف/.test(fr.find(x => /^بیشترین/.test(x)))], ['هفته‌هایی که به هدف ۱۵۰ دقیقه‌ای رسیدی', true]);
+      ok('Farsi: the best-week row says how far ahead this week is', /این هفته ۱۰ دقیقه بیشتر$/.test(fr[2]), true);
       const fm = fr.find(x => /^بهترین ماه/.test(x));
       ok('Farsi: the best month is dated by its exact days (two Shamsi months), never named with a year', [/ تا /.test(fm), /[۰-۹]{4}/.test(fm)], [true, false]);
       ok('Farsi records: grouped numbers use the Persian separator, never a Latin comma', /,/.test(all), false);

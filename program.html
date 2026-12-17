@@ -28562,7 +28562,7 @@ function exrCompareHtml(V) {
   } else rows.push(exrRow('Your average', 'After 2 full weeks', '–', ''));
   if (V.best) {
     const d = Math.round(ex) - Math.round(V.best.v), ok = V.nWeeks >= EXR_BASE;
-    rows.push(exrRow('Best complete week', `Week of ${exrDM(V.best.from)}`, `${mvcNum(V.best.v)} min`, !ok ? '' : d > 0 ? 'New best' : d === 0 ? 'Matched your best' : `${mvcNum(-d)} min to your best`, ok && d > 0 ? 'is-up' : ''));
+    rows.push(exrRow('Best complete week', `Week of ${exrDM(V.best.from)}`, `${mvcNum(V.best.v)} min`, !ok ? '' : d > 0 ? `This week: ${mvcNum(d)} min more` : d === 0 ? 'Matched your best' : `${mvcNum(-d)} min to your best`, ok && d > 0 ? 'is-up' : ''));
   } else rows.push(exrRow('Best complete week', 'After your first full week', '–', ''));
   return `<section class="exr-sec"><h3>Compared with</h3>${rows.join('')}</section>`;
 }

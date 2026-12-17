@@ -13,7 +13,6 @@
     "After your first full week": "بعد از اولین هفتهٔ کامل",
     "After your first full month": "بعد از اولین ماه کامل",
     "Once you have trained": "بعد از اولین تمرین",
-    "New best": "رکورد جدید",
     "Your chart starts after your first full week.": "نمودارت بعد از اولین هفتهٔ کامل شروع می‌شه.",
     "Best week": "بهترین هفته",
     "Best day": "بهترین روز",
@@ -126,6 +125,10 @@
     [
       "^Weeks you reached ([\\d,٬]+)$",
       "هفته‌هایی که به هدف {n1} دقیقه‌ای رسیدی"
+    ],
+    [
+      "^This week: ([\\d,٬]+) min more$",
+      "این هفته {n1} دقیقه بیشتر"
     ]
   ]
 }
