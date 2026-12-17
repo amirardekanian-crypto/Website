@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=25" data-fa="/assets/js/i18n-fa.js?v=158"></script>
+<script src="/assets/js/i18n.js?v=25" data-fa="/assets/js/i18n-fa.js?v=159"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -9145,6 +9145,26 @@
   .hbs-swl { margin: 6px 0 0; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--ink); }
   .mvs-n { flex: none; font: 700 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--k-str-t); white-space: nowrap; }
   .mvs-go { width: 100%; margin-top: 16px; }
+  /* ACTIVITY HISTORY (2026-12-17, stage173): one sheet per activity, behind the small History link in a day's rows. Neutral: no up and down colours, no goal. */
+  .dy-hist { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0 -12px; padding: 0; text-align: start; }
+  .dy-hist::after { margin-inline-start: 4px; }   /* the shared ' ›' loses its space in a flex box */
+  .ah.dy-k-p { --ah: var(--k-str-f); } .ah.dy-k-l { --ah: var(--k-hab-f); } .ah.dy-k-c { --ah: var(--k-cond-f); } .ah.dy-k-o { --ah: var(--k-rec-f); }
+  .ah-now { display: flex; align-items: center; gap: 12px; margin: 4px 0 2px; }
+  .ah-now .mvs-big { margin: 0; }
+  .ah-now .mvs-big span { display: block; margin-top: 4px; }
+  html.is-fa .ah-now .mvs-big b, html[dir="rtl"] .ah-now .mvs-big b { font-size: var(--fs-title); line-height: 1.2; }   /* «۱ ساعت و ۳۰ دقیقه» is long: the title size, not the display size */
+  .ah-lbl { margin: 14px 0 0; font: 600 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
+  .ah-ch { display: flex; align-items: flex-end; gap: 4px; height: 92px; margin-top: 10px; padding-bottom: 1px; border-bottom: 1px solid var(--hair); }
+  .ah-c { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; justify-content: center; height: 100%; }
+  .ah-c i { display: block; width: 100%; max-width: 24px; min-height: 2px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--ah) 60%, var(--row)); }
+  .ah-c.is-now i { background: var(--ah); }
+  .ah-c.is-part i { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ah) 60%, var(--row)) 0 4px, var(--row) 4px 7px); }
+  .ah-c.is-off i { background: none; border-top: 2px dotted var(--hair); border-radius: 0; }
+  .ah-ax { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font: 500 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); }
+  .ah-rec > span { display: grid; gap: 2px; min-width: 0; } .ah-rec small { display: block; font-weight: 500; color: var(--grey); }
+  .ah-rec b { display: grid; justify-items: end; gap: 2px; } .ah-rec b small { font-size: var(--fs-small); }
+  .ah-ret { margin-top: 12px; }
+  .ah-recs { margin-top: 12px; }
   .act-est { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); }
   .act-adj { flex: none; min-height: 36px; padding: 0 12px; border: 1px solid var(--hair); border-radius: 999px; background: var(--row); color: var(--ink); font: 600 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; }
   .act-pvw { margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: var(--paper); }
@@ -28491,6 +28511,116 @@ function openMvcHow() {
   ].join(''));
 }
 window.openMvcHow = openMvcHow;
+// ── ACTIVITY HISTORY — stage173 (Amir and Codex, 2026-12-17: "Activity history by sport") ──────────────────────────────────────────────
+// One sheet per activity, behind the small History link in a day's rows: this week and last week to the same day, the average of the last four
+// completed weeks, a weekly chart, the best completed week and calendar month with their dates, and the lifetime. ACTUAL minutes and sessions
+// of that one activity (not Exercise minutes, not Total Movement points), read on the tap from get_activity_history() and kept for the visit;
+// the server works every number out (the phone only draws), and says where its record starts, so a week before tracking is never a zero.
+// Neutral on purpose: no goal, no target, no up or down colour, no record to beat, no XP and no popup.
+const AH_LABEL = ACT_LABEL;   // self-logged activities only for now (Codex, 2026-12-17): never a plan session or a Library workout
+let _ahCache = {};   // series -> { at, j }: this visit only, never stored; a changed day (a session added, edited, deleted) clears it
+function ahSeriesOf(d) {
+  const k = fwKindOf(d);
+  return (k === 'court' || k === 'other') && d && AH_LABEL[d.kind] ? d.kind : null;
+}
+function ahLinkHtml(series, day) {
+  if (!series || !AH_LABEL[series]) return '';
+  return `<button type="button" class="mvw-link dy-hist" onclick="openActHistory('${esc(series)}', '${esc(day)}')" aria-label="${esc(AH_LABEL[series] + ' history')}">History</button>`;
+}
+function ahWeekFrom() {
+  const today = ymdLocal(new Date()), cur = fwOk(FW) ? FW.weeks.find(w => w && w.now) : null;
+  return cur ? String(cur.from) : fwAdd(today, -((new Date().getDay() + 6) % 7));
+}
+function ahCatOf(series) { return ACT_COURT.indexOf(series) >= 0 ? 'c' : 'o'; }
+function ahSess(n) { n = Number(n) || 0; return n === 1 ? '1 session' : `${Math.round(n * 10) / 10} sessions`; }   // an average can be 1.5
+function ahRange(a, b) { return `<span>${esc(plDay(a))}</span> – <span>${esc(plDay(b))}</span>`; }
+function ahYear(iso) { return plDay(iso) + ' ' + String(iso).slice(0, 4); }
+// A record's dates, exact: a calendar month is its first and last day, never a month name (a Gregorian month is not one Shamsi month in Farsi)
+function ahRangeY(a, b) { return `<span>${esc(plDay(a))}</span> – <span>${esc(ahYear(b))}</span>`; }
+// "1h 30m · 2 sessions": each part its own text node, so the Farsi engine swaps each by itself
+function ahVal(mins, n) { return `<span>${esc(fwMins(mins))}</span> · <span>${esc(ahSess(n))}</span>`; }
+// a record's value: the time, and the sessions under it
+function ahVal2(mins, n) { return `<span>${esc(fwMins(mins))}</span><small>${esc(ahSess(n))}</small>`; }
+async function ahLoad(series) {
+  const hit = _ahCache[series];
+  if (hit && Date.now() - hit.at < 300000) return hit.j;
+  const sb = await _sbReady();
+  if (!sb) throw new Error('offline');
+  const res = await _withTimeout(sb.rpc('get_activity_history', { p_athlete_id: ATHLETE_ID, p_series: series, p_today: ymdLocal(new Date()), p_week_from: ahWeekFrom() }), 12000);
+  if (!res || res.error) throw (res && res.error) || new Error('no answer');
+  _ahCache[series] = { at: Date.now(), j: res.data };
+  return res.data;
+}
+function ahHtml(series, j) {
+  const cat = ahCatOf(series), label = AH_LABEL[series];
+  if (!j || j.empty || !j.life || !j.life.n) return { body: `<p class="mvs-note">Nothing logged yet.</p>`, cat };
+  const nw = j.now, pv = j.prev, av = j.avg4, life = j.life;
+  // 1. this week so far
+  const now = `<div class="ah-now">${actIconHtml(series)}<p class="mvs-big"><b>${esc(fwMins(nw.mins))}</b><span>${nw.n ? esc(ahSess(nw.n)) : 'No sessions yet this week'}</span></p></div>
+    <p class="mvs-note ah-sofar">This week so far · ${ahRange(nw.from, nw.to)}</p>`;
+  // 2. last week to the same day, and the average of the last four completed weeks
+  const prev = `<div class="mvs-kv"><span>Last week, same days</span><b>${pv ? ahVal(pv.mins, pv.n) : '<span>Not tracked yet</span>'}</b></div>`;
+  const avg = av && av.have === 4 ? `<div class="mvs-kv"><span>Average week, last 4 completed</span><b>${ahVal(av.mins, av.n)}</b></div>`
+    : `<div class="mvs-kv"><span>Average week, last 4 completed</span><b><span>${esc(`After 4 full weeks (${av ? av.have : 0} of 4)`)}</span></b></div>`;
+  // 3. the weekly chart: the weeks that were tracked (at least 4 columns; a week before tracking is a dotted line, never a zero)
+  const wk = (j.weeks || []).slice(), lo = wk.findIndex(w => w.cov), keep = Math.max(4, lo < 0 ? 4 : wk.length - lo), shown = wk.slice(-Math.min(wk.length, keep));
+  const top = Math.max(1, ...shown.map(w => w.mins));
+  const cols = shown.map((w, i) => {
+    const h = !w.cov ? 2 : w.mins > 0 ? Math.max(4, Math.round(w.mins / top * 84)) : 2, last = i === shown.length - 1;
+    const said = `${plDay(w.from)}: ${w.cov ? (w.mins > 0 ? fwMins(w.mins) : 'no time logged') : 'before tracking'}${last ? ' (this week so far)' : ''}`;
+    return `<span class="ah-c${last ? ' is-now' : ''}${w.cov && !w.full ? ' is-part' : ''}${!w.cov ? ' is-off' : ''}" role="listitem" aria-label="${esc(said)}"><i style="height:${h}px"></i></span>`;
+  }).join('');
+  const chart = `<p class="ah-lbl">Minutes a week</p><div class="ah-ch" role="list" aria-label="Minutes a week">${cols}</div>
+    <div class="ah-ax" aria-hidden="true"><span>${esc(plDay(shown[0].from))}</span><span>This week</span></div>`;
+  // 4. the records: completed weeks and months only, with their dates
+  const bw = j.best_week, bm = j.best_month;
+  const bwk = bw ? `<div class="mvs-kv ah-rec"><span>Best week<small>${ahRangeY(bw.from, bw.to)}</small></span><b>${ahVal2(bw.mins, bw.n)}</b></div>`
+    : `<div class="mvs-kv ah-rec"><span>Best week</span><b><span>No completed week yet</span></b></div>`;
+  const bmo = bm ? `<div class="mvs-kv ah-rec"><span>Best month<small>${ahRangeY(bm.from, bm.to)}</small></span><b>${ahVal2(bm.mins, bm.n)}</b></div>`
+    : `<div class="mvs-kv ah-rec"><span>Best month</span><b><span>No completed month yet</span></b></div>`;
+  const life2 = `<div class="mvs-kv ah-rec"><span>Lifetime<small>Since ${esc(ahYear(j.since))}</small></span><b>${ahVal2(life.mins, life.n)}</b></div>`;
+  // 5. coverage, said plainly; and how it is counted, folded
+  const cov = j.floor && String(j.since) === String(j.floor) ? `Activities could be logged from ${ahYear(j.floor)}, so nothing earlier is here.`
+    : `Counted from your first record, ${ahYear(j.since)}. Weeks before it are not shown as zero.`;
+  const how = [cov].concat(
+    series === 'match' ? ['A match does not say if it was tennis or padel, so it is kept on its own.'] : [],
+    ['Minutes are what you logged.', 'Best week and best month only count whole weeks and months that were tracked from their first day. A part-tracked one stays in your totals.',
+      'Not weighted for how hard it was. Editing or deleting an activity changes this history.', 'A record of what you did, not a target.']);
+  const notes = `<details class="mvs-how"><summary><span>How this is counted</span><svg class="mvs-chv" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>${how.map(x => `<p>${esc(x)}</p>`).join('')}</details>`;
+  return { body: `${now}${prev}${avg}${chart}<div class="ah-recs">${bwk}${bmo}${life2}</div>${notes}`, cat, label };
+}
+function ahPaint(series, state, j) {
+  const cat = ahCatOf(series);
+  if (state === 'load') { mvcSheet('History', AH_LABEL[series], '<p class="mvs-note">Loading…</p>'); return; }
+  if (state === 'err') {
+    mvcSheet('History', AH_LABEL[series], `<p class="mvs-note">${esc(j)}</p><button type="button" class="b-second mvs-go ah-ret" onclick="openActHistory('${esc(series)}')">Try again</button>`);
+    return;
+  }
+  const h = ahHtml(series, j);
+  mvcSheet('History', AH_LABEL[series], `<div class="ah dy-k-${cat}">${h.body}</div>`);
+}
+async function openActHistory(series, day) {
+  const ov = document.getElementById('hist-overlay');
+  if (!ov || !AH_LABEL[series]) return;
+  // ‹ Back to the day it was opened from (the day's own redraw), when the sheet is up and a day opened it
+  if (day && ov.classList.contains('visible') && !_SHEET.restoring) {
+    const m = ov.querySelector('.readiness-modal'), back = () => openFiveWeeksDay(day, true);
+    back.y = m ? m.scrollTop : 0;
+    _SHEET.stack.push(back);
+  }
+  _SHEET.cur = () => openActHistory(series);
+  const cached = _ahCache[series] && Date.now() - _ahCache[series].at < 300000;
+  if (!cached) ahPaint(series, 'load');
+  try {
+    const j = await ahLoad(series);
+    if (_SHEET.cur && ov.classList.contains('visible')) ahPaint(series, 'ok', j);
+  } catch (e) {
+    const m = String((e && e.message) || ''), code = String((e && e.code) || '');
+    ahPaint(series, 'err', code === 'PGRST202' || /could not find the function/i.test(m) ? 'History is not available yet.'
+      : /offline|fetch|no answer|timed? ?out/i.test(m) ? 'No signal. Try again when you have one.' : 'That did not load. Try again.');
+  }
+}
+window.openActHistory = openActHistory;
 function paintFiveWeeks() {
   const wrap = document.getElementById('fw-wrap'), head = document.getElementById('fw-title');
   if (!wrap) return;
@@ -28519,7 +28649,7 @@ function paintFiveWeeks() {
   }
   // An activity added, deleted or newly loaded changes Steps (stage121): the habit card follows when the credit does.
   const sig = JSON.stringify(moveCreditMap()) + (mvcOk() ? JSON.stringify(FW.mvc.items) : '');   // stage169: a session added, changed or answered
-  if (sig !== _mvPainted) { _mvPainted = sig; try { if (typeof paintTodayCard === 'function') paintTodayCard(); } catch (e) { /* the card paints itself next time */ } }
+  if (sig !== _mvPainted) { _mvPainted = sig; _ahCache = {}; try { if (typeof paintTodayCard === 'function') paintTodayCard(); } catch (e) { /* the card paints itself next time */ } }
 }
 let _mvPainted = '{}';
 window.paintFiveWeeks = paintFiveWeeks;
@@ -28659,7 +28789,7 @@ function mvcDaySheet(day, entries, st) {
     const btn = act ? (d.id ? `<button type="button" class="dy-man" aria-expanded="${on}" onclick="fwDayManage('${esc(key)}')">Manage</button>` : '')
       : (elig && open && d.ref && i && i.rate !== 0 ? `<button type="button" class="dy-man" aria-expanded="${on}" onclick="fwDayManage('${esc(key)}')">Adjust</button>` : '');
     const panel = !on ? '' : act ? fwDayPanel(d) : mvcOvlPanel(d, i, lib ? 'lib' : 'plan');
-    return `<div class="pl-row dy-row dy-k-${MV_CLS[k] || 'p'}">${actIconHtml(kind)}<div><span class="t" dir="auto">${esc(title)}</span>${q ? `<span class="q">${esc(q)}</span>` : ''}${nums ? `<span class="q">${esc(nums)}</span>` : ''}${stepLine ? `<span class="q">${esc(stepLine)}</span>` : ''}</div><span class="dy-end">${d.extra ? '<span class="pl-xt">Extra</span>' : ''}${btn}</span></div>${panel}`;
+    return `<div class="pl-row dy-row dy-k-${MV_CLS[k] || 'p'}">${actIconHtml(kind)}<div><span class="t" dir="auto">${esc(title)}</span>${q ? `<span class="q">${esc(q)}</span>` : ''}${nums ? `<span class="q">${esc(nums)}</span>` : ''}${stepLine ? `<span class="q">${esc(stepLine)}</span>` : ''}${ahLinkHtml(ahSeriesOf(d), day)}</div><span class="dy-end">${d.extra ? '<span class="pl-xt">Extra</span>' : ''}${btn}</span></div>${panel}`;
   };
   const rows = entries.map(row).join('');
   // The Steps block: the device count is never changed; what came off it and what was added say why the number that counts differs

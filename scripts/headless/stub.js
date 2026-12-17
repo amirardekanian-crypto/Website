@@ -131,6 +131,16 @@
       try { var c4 = JSON.parse(localStorage.getItem('__stubcfg') || '{}'); c4.fiveWeeks = S.fiveWeeks; localStorage.setItem('__stubcfg', JSON.stringify(c4)); } catch (e) {}
       return res({ data: { src: params.p_src, ref: params.p_ref, day: params.p_day, watch: params.p_watch, steps_in: params.p_watch ? params.p_steps_in : null }, error: null, status: 200 });
     }
+    // stage173 (activity history by sport, scripts/headless/activity-history.js): get_activity_history answers `actHistory[series]` as given (the
+    // answers are the SQL's own, written by scripts/activity-history/sql-check.mjs); without `actHistory` it is a server before stage173;
+    // `ahErr` = a message to refuse with ('offline' fails the request); every call is kept in `ahCalls` (window.__STUB).
+    if (name === 'get_activity_history') {
+      S.ahCalls = (S.ahCalls || []).concat([{ s: params.p_series, today: params.p_today, wk: params.p_week_from }]);
+      if (S.actHistory === undefined) return res({ data: null, error: { message: 'Could not find the function public.get_activity_history in the schema cache', code: 'PGRST202' }, status: 404 });
+      if (S.ahErr === 'offline') return Promise.reject(new TypeError('Failed to fetch'));
+      if (S.ahErr) return res({ data: null, error: { message: S.ahErr }, status: 400 });
+      return res({ data: JSON.parse(JSON.stringify(S.actHistory[params.p_series] || { series: params.p_series, empty: true })), error: null, status: 200 });
+    }
     if (name === 'delete_activity') {
       var gone = false;
       if (S.fiveWeeks && S.fiveWeeks.weeks) S.fiveWeeks.weeks.forEach(function (w) { var b = (w.days || []).length; w.days = (w.days || []).filter(function (d) { return d.id !== params.p_id; }); if (w.days.length < b) gone = true; });

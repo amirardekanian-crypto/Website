@@ -1,0 +1,1116 @@
+{
+ "_note": "The answers get_activity_history() gave for synthetic athletes (stage173). Written by scripts/activity-history/sql-check.mjs --write-fixtures; the phone test shifts every date by the days between \"today\" here and its own.",
+ "today": "2026-12-17",
+ "answers": {
+  "tennis": {
+   "now": {
+    "n": 1,
+    "to": "2026-12-17",
+    "from": "2026-12-14",
+    "mins": 90
+   },
+   "avg4": {
+    "n": 1.3,
+    "have": 4,
+    "mins": 128
+   },
+   "last": "2026-12-14",
+   "life": {
+    "n": 22,
+    "mins": 1560
+   },
+   "prev": {
+    "n": 1,
+    "to": "2026-12-10",
+    "from": "2026-12-07",
+    "mins": 60
+   },
+   "first": "2026-07-28",
+   "floor": "2026-11-21",
+   "since": "2026-07-28",
+   "today": "2026-12-17",
+   "weeks": [
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-09-28",
+     "full": true,
+     "mins": 60
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-10-05",
+     "full": true,
+     "mins": 60
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-10-12",
+     "full": true,
+     "mins": 60
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-10-19",
+     "full": true,
+     "mins": 60
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-10-26",
+     "full": true,
+     "mins": 60
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-11-02",
+     "full": true,
+     "mins": 60
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-11-09",
+     "full": true,
+     "mins": 60
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-11-16",
+     "full": true,
+     "mins": 60
+    },
+    {
+     "n": 2,
+     "cov": true,
+     "from": "2026-11-23",
+     "full": true,
+     "mins": 270
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-11-30",
+     "full": true,
+     "mins": 120
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-12-07",
+     "full": true,
+     "mins": 60
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-12-14",
+     "full": true,
+     "mins": 90
+    }
+   ],
+   "nweeks": 21,
+   "series": "tennis",
+   "elapsed": 3,
+   "best_week": {
+    "n": 2,
+    "to": "2026-11-29",
+    "from": "2026-11-23",
+    "mins": 270
+   },
+   "week_from": "2026-12-14",
+   "best_month": {
+    "n": 5,
+    "to": "2026-11-30",
+    "from": "2026-11-01",
+    "mins": 450
+   }
+  },
+  "padel": {
+   "now": {
+    "n": 1,
+    "to": "2026-12-17",
+    "from": "2026-12-14",
+    "mins": 45
+   },
+   "avg4": {
+    "n": 0,
+    "have": 4,
+    "mins": 0
+   },
+   "last": "2026-12-14",
+   "life": {
+    "n": 1,
+    "mins": 45
+   },
+   "prev": {
+    "n": 0,
+    "to": "2026-12-10",
+    "from": "2026-12-07",
+    "mins": 0
+   },
+   "first": "2026-12-14",
+   "floor": "2026-11-21",
+   "since": "2026-07-28",
+   "today": "2026-12-17",
+   "weeks": [
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-09-28",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-10-05",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-10-12",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-10-19",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-10-26",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-11-02",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-11-09",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-11-16",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-11-23",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-11-30",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-12-07",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-12-14",
+     "full": true,
+     "mins": 45
+    }
+   ],
+   "nweeks": 21,
+   "series": "padel",
+   "elapsed": 3,
+   "best_week": null,
+   "week_from": "2026-12-14",
+   "best_month": null
+  },
+  "match": {
+   "now": {
+    "n": 0,
+    "to": "2026-12-17",
+    "from": "2026-12-14",
+    "mins": 0
+   },
+   "avg4": {
+    "n": 0.3,
+    "have": 4,
+    "mins": 20
+   },
+   "last": "2026-12-07",
+   "life": {
+    "n": 1,
+    "mins": 80
+   },
+   "prev": {
+    "n": 1,
+    "to": "2026-12-10",
+    "from": "2026-12-07",
+    "mins": 80
+   },
+   "first": "2026-12-07",
+   "floor": "2026-11-21",
+   "since": "2026-07-28",
+   "today": "2026-12-17",
+   "weeks": [
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-09-28",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-10-05",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-10-12",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-10-19",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-10-26",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-11-02",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-11-09",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-11-16",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-11-23",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-11-30",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-12-07",
+     "full": true,
+     "mins": 80
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-12-14",
+     "full": true,
+     "mins": 0
+    }
+   ],
+   "nweeks": 21,
+   "series": "match",
+   "elapsed": 3,
+   "best_week": {
+    "n": 1,
+    "to": "2026-12-13",
+    "from": "2026-12-07",
+    "mins": 80
+   },
+   "week_from": "2026-12-14",
+   "best_month": null
+  },
+  "run": {
+   "now": {
+    "n": 1,
+    "to": "2026-12-17",
+    "from": "2026-12-14",
+    "mins": 40
+   },
+   "avg4": {
+    "n": null,
+    "have": 1,
+    "mins": null
+   },
+   "last": "2026-12-15",
+   "life": {
+    "n": 2,
+    "mins": 70
+   },
+   "prev": {
+    "n": 1,
+    "to": "2026-12-10",
+    "from": "2026-12-07",
+    "mins": 30
+   },
+   "first": "2026-12-07",
+   "floor": "2026-11-21",
+   "since": "2026-12-07",
+   "today": "2026-12-17",
+   "weeks": [
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-09-28",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-05",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-12",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-19",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-26",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-02",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-09",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-16",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-23",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-30",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-12-07",
+     "full": true,
+     "mins": 30
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-12-14",
+     "full": true,
+     "mins": 40
+    }
+   ],
+   "nweeks": 2,
+   "series": "run",
+   "elapsed": 3,
+   "best_week": {
+    "n": 1,
+    "to": "2026-12-13",
+    "from": "2026-12-07",
+    "mins": 30
+   },
+   "week_from": "2026-12-14",
+   "best_month": null
+  },
+  "cycling": {
+   "now": {
+    "n": 1,
+    "to": "2026-12-17",
+    "from": "2026-12-14",
+    "mins": 50
+   },
+   "avg4": {
+    "n": null,
+    "have": 0,
+    "mins": null
+   },
+   "last": "2026-12-17",
+   "life": {
+    "n": 1,
+    "mins": 50
+   },
+   "prev": null,
+   "first": "2026-12-17",
+   "floor": "2026-11-21",
+   "since": "2026-12-17",
+   "today": "2026-12-17",
+   "weeks": [
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-09-28",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-05",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-12",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-19",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-26",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-02",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-09",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-16",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-23",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-30",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-12-07",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-12-14",
+     "full": false,
+     "mins": 50
+    }
+   ],
+   "nweeks": 1,
+   "series": "cycling",
+   "elapsed": 3,
+   "best_week": null,
+   "week_from": "2026-12-14",
+   "best_month": null
+  },
+  "football": {
+   "now": {
+    "n": 0,
+    "to": "2026-12-17",
+    "from": "2026-12-14",
+    "mins": 0
+   },
+   "avg4": {
+    "n": null,
+    "have": 0,
+    "mins": null
+   },
+   "last": null,
+   "life": {
+    "n": 0,
+    "mins": 0
+   },
+   "prev": null,
+   "first": null,
+   "floor": "2026-11-21",
+   "since": "2026-12-17",
+   "today": "2026-12-17",
+   "weeks": [
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-09-28",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-05",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-12",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-19",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-26",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-02",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-09",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-16",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-23",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-30",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-12-07",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-12-14",
+     "full": false,
+     "mins": 0
+    }
+   ],
+   "nweeks": 1,
+   "series": "football",
+   "elapsed": 3,
+   "best_week": null,
+   "week_from": "2026-12-14",
+   "best_month": null
+  },
+  "swim": {
+   "now": {
+    "n": 0,
+    "to": "2026-12-17",
+    "from": "2026-12-14",
+    "mins": 0
+   },
+   "avg4": {
+    "n": null,
+    "have": 2,
+    "mins": null
+   },
+   "last": "2026-12-08",
+   "life": {
+    "n": 3,
+    "mins": 390
+   },
+   "prev": {
+    "n": 1,
+    "to": "2026-12-10",
+    "from": "2026-12-07",
+    "mins": 30
+   },
+   "first": "2026-11-26",
+   "floor": "2026-11-21",
+   "since": "2026-11-26",
+   "today": "2026-12-17",
+   "weeks": [
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-09-28",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-05",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-12",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-19",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-26",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-02",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-09",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-16",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-11-23",
+     "full": false,
+     "mins": 300
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-11-30",
+     "full": true,
+     "mins": 60
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-12-07",
+     "full": true,
+     "mins": 30
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-12-14",
+     "full": true,
+     "mins": 0
+    }
+   ],
+   "nweeks": 4,
+   "series": "swim",
+   "elapsed": 3,
+   "best_week": {
+    "n": 1,
+    "to": "2026-12-06",
+    "from": "2026-11-30",
+    "mins": 60
+   },
+   "week_from": "2026-12-14",
+   "best_month": null
+  },
+  "runold": {
+   "now": {
+    "n": 0,
+    "to": "2026-12-17",
+    "from": "2026-12-14",
+    "mins": 0
+   },
+   "avg4": {
+    "n": 0.3,
+    "have": 4,
+    "mins": 25
+   },
+   "last": "2026-11-25",
+   "life": {
+    "n": 4,
+    "mins": 800
+   },
+   "prev": {
+    "n": 0,
+    "to": "2026-12-10",
+    "from": "2026-12-07",
+    "mins": 0
+   },
+   "first": "2026-10-05",
+   "floor": "2026-11-21",
+   "since": "2026-10-05",
+   "today": "2026-12-17",
+   "weeks": [
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-09-28",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-10-05",
+     "full": true,
+     "mins": 300
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-10-12",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-10-19",
+     "full": true,
+     "mins": 300
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-10-26",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-11-02",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-11-09",
+     "full": true,
+     "mins": 100
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-11-16",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-11-23",
+     "full": true,
+     "mins": 100
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-11-30",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-12-07",
+     "full": true,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": true,
+     "from": "2026-12-14",
+     "full": true,
+     "mins": 0
+    }
+   ],
+   "nweeks": 11,
+   "series": "run",
+   "elapsed": 3,
+   "best_week": {
+    "n": 1,
+    "to": "2026-10-25",
+    "from": "2026-10-19",
+    "mins": 300
+   },
+   "week_from": "2026-12-14",
+   "best_month": {
+    "n": 2,
+    "to": "2026-11-30",
+    "from": "2026-11-01",
+    "mins": 200
+   }
+  },
+  "since21": {
+   "now": {
+    "n": 1,
+    "to": "2026-12-17",
+    "from": "2026-12-14",
+    "mins": 60
+   },
+   "avg4": {
+    "n": null,
+    "have": 3,
+    "mins": null
+   },
+   "last": "2026-12-15",
+   "life": {
+    "n": 9,
+    "mins": 660
+   },
+   "prev": {
+    "n": 1,
+    "to": "2026-12-10",
+    "from": "2026-12-07",
+    "mins": 60
+   },
+   "first": "2026-11-21",
+   "floor": "2026-11-21",
+   "since": "2026-11-21",
+   "today": "2026-12-17",
+   "weeks": [
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-09-28",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-05",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-12",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-19",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-10-26",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-02",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 0,
+     "cov": false,
+     "from": "2026-11-09",
+     "full": false,
+     "mins": 0
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-11-16",
+     "full": false,
+     "mins": 60
+    },
+    {
+     "n": 2,
+     "cov": true,
+     "from": "2026-11-23",
+     "full": true,
+     "mins": 150
+    },
+    {
+     "n": 3,
+     "cov": true,
+     "from": "2026-11-30",
+     "full": true,
+     "mins": 240
+    },
+    {
+     "n": 2,
+     "cov": true,
+     "from": "2026-12-07",
+     "full": true,
+     "mins": 150
+    },
+    {
+     "n": 1,
+     "cov": true,
+     "from": "2026-12-14",
+     "full": true,
+     "mins": 60
+    }
+   ],
+   "nweeks": 5,
+   "series": "tennis",
+   "elapsed": 3,
+   "best_week": {
+    "n": 3,
+    "to": "2026-12-06",
+    "from": "2026-11-30",
+    "mins": 240
+   },
+   "week_from": "2026-12-14",
+   "best_month": null
+  }
+ }
+}

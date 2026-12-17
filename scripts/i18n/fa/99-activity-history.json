@@ -1,0 +1,62 @@
+{
+  "area": "2026-12-17: Activity history by sport (stage173), self-logged activities only: the small History link in an activity's row on the day's sheet and the sheet it opens (this week, last week to the same days, the average of the last four completed weeks, a weekly chart, the best completed week and month with exact dates, the total since tracking began, how it is counted). Casual تو, written fresh (COM-18), neutral: a record of what they did, never a target. Codex's four polished lines (2026-12-17) are used verbatim: «میانگین ۴ هفتهٔ گذشته», «مجموع از شروع ثبت», «این هفته هنوز چیزی ثبت نکردی», «این آمار بر اساس زمانیه که خودت ثبت کردی.»; the rest is a draft Codex has not seen. A Gregorian record month is shown as its exact first and last day, never a month name (it is not one Shamsi month).",
+  "exact": {
+    "Nothing logged yet.": "هنوز چیزی ثبت نشده.",
+    "No sessions yet this week": "این هفته هنوز چیزی ثبت نکردی",
+    "This week so far": "این هفته تا الان",
+    "Last week, same days": "هفتهٔ پیش، تا همین روز",
+    "Average week, last 4 completed": "میانگین ۴ هفتهٔ گذشته",
+    "Not tracked yet": "اون هفته هنوز ثبت نمی‌شد",
+    "Minutes a week": "دقیقه در هفته",
+    "Best week": "بهترین هفته",
+    "Best month": "بهترین ماه",
+    "Lifetime": "مجموع از شروع ثبت",
+    "No completed week yet": "هنوز هفتهٔ کاملی تموم نشده",
+    "No completed month yet": "هنوز ماه کاملی تموم نشده",
+    "How this is counted": "چطور حساب می‌شه",
+    "History is not available yet.": "تاریخچه هنوز در دسترس نیست.",
+    "No signal. Try again when you have one.": "اینترنت وصل نیست. وقتی وصل شد دوباره امتحان کن.",
+    "That did not load. Try again.": "باز نشد. دوباره امتحان کن.",
+    "before tracking": "قبل از شروع ثبت",
+    "no time logged": "زمانی ثبت نشده",
+    "A match does not say if it was tennis or padel, so it is kept on its own.": "توی مسابقه معلوم نیست تنیس بوده یا پدل، برای همین جدا حساب می‌شه.",
+    "Minutes are what you logged.": "این آمار بر اساس زمانیه که خودت ثبت کردی.",
+    "Not weighted for how hard it was. Editing or deleting an activity changes this history.": "شدت تمرین توش حساب نشده. اگه فعالیتی رو ویرایش یا حذف کنی، این تاریخچه هم عوض می‌شه.",
+    "A record of what you did, not a target.": "فقط ثبت کارهاییه که انجام دادی، نه هدف.",
+    "Best week and best month only count whole weeks and months that were tracked from their first day. A part-tracked one stays in your totals.": "بهترین هفته و بهترین ماه فقط از هفته‌ها و ماه‌هایی انتخاب می‌شن که از روز اولشون ثبت می‌شدن. هفته یا ماهی که وسطش ثبت شروع شده، توی مجموع حساب می‌شه ولی برای بهترین‌ها نه."
+  },
+  "patterns": [
+    [
+      "([\\d.]+) sessions?",
+      "{n1} جلسه"
+    ],
+    [
+      "After 4 full weeks \\((\\d) of 4\\)",
+      "بعد از ۴ هفتهٔ کامل ({n1} از ۴)"
+    ],
+    [
+      "Since ([A-Za-z]{3} \\d{1,2} [A-Za-z]{3,} \\d{4})",
+      "از {d1}"
+    ],
+    [
+      "Counted from your first record, ([A-Za-z]{3} \\d{1,2} [A-Za-z]{3,} \\d{4})\\. Weeks before it are not shown as zero\\.",
+      "حساب از اولین ثبتت شروع می‌شه، یعنی {d1}. هفته‌های قبلش صفر حساب نمی‌شن."
+    ],
+    [
+      "Activities could be logged from ([A-Za-z]{3} \\d{1,2} [A-Za-z]{3,} \\d{4}), so nothing earlier is here\\.",
+      "ثبت فعالیت از {d1} ممکن شد، برای همین چیزی قبل از اون اینجا نیست."
+    ],
+    [
+      "(Tennis|Match|Padel|Beach tennis|Pickleball|Squash|Badminton|Running|Cycling|Swimming|Football|Other|Gym) history",
+      "تاریخچهٔ {t1}"
+    ],
+    [
+      "([A-Za-z]{3} \\d{1,2} [A-Za-z]{3}): (before tracking|no time logged|\\d+h \\d+m|\\d+h|\\d+m) \\(this week so far\\)",
+      "{d1}: {t2} (این هفته تا الان)"
+    ],
+    [
+      "([A-Za-z]{3} \\d{1,2} [A-Za-z]{3}): (before tracking|no time logged|\\d+h \\d+m|\\d+h|\\d+m)",
+      "{d1}: {t2}"
+    ]
+  ]
+}
