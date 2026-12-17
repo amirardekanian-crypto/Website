@@ -241,6 +241,72 @@ const cardLines = p => p.evaluate(() => [...document.querySelectorAll('#fw-wrap 
       await f.ctx.close();
     }
 
+    // ── 4c. Estimate labels at the boundaries (Codex, 2026-12-17) ───────────────────────────────────────────────────────────────────────
+    {
+      const labels = p => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#hist-overlay .exr-row, #hist-overlay .exr-sec:nth-of-type(3) .mvs-kv')].map(r => [r.querySelector('span').childNodes[0].textContent.trim(), !!r.querySelector('.exr-est')])));
+      const records = async (a, o) => { const x = await open(browser, a, o); await goPlan(x.p); await openRecords(x.p); const l = await labels(x.p); await x.ctx.close(); return l; };
+      const lineOf = async (a, o) => { const x = await open(browser, a, o); await goPlan(x.p); const l = await cardLines(x.p); await x.ctx.close(); return l; };
+      // (1) a month is its own days to its real last day: 30-day November and February, never "start + 30"
+      for (const [m, last, next] of [['2026-11-01', '2026-11-30', '2026-12-01'], ['2027-02-01', '2027-02-28', '2027-03-01'], ['2026-10-01', '2026-10-31', '2026-11-01']]) {
+        const base = LONG({ cur: [[0, 120], [1, 100]] });
+        const mk = est => Object.assign({}, base, { exrec: Object.assign({}, base.exrec, { month: { v: 99999, d: m, n: 3 }, est }) });
+        ok(`month ${m}: an estimated day on its last day (${last}) is in it`, (await records(mk([last])))['Best month'], true);
+        ok(`month ${m}: an estimated day on the next month's 1st (${next}) is not`, (await records(mk([next])))['Best month'], false);
+        ok(`month ${m}: the day before it is not`, (await records(mk([add(m, -1)])))['Best month'], false);
+      }
+      // (2) the average counts only the weeks that contribute: a gap between two cycles is no week
+      {
+        const T2 = at(-9), M0 = add(T2, -45), C1 = { start: M0, end: add(M0, 41) }, C2 = { start: T2, end: add(T2, 41) };
+        const d = {};
+        [100, 160, 150, 170, 90, 200].forEach((tot, w) => { d[add(M0, w * 7)] = tot / 2; d[add(M0, w * 7 + 3)] = tot / 2; });
+        [add(T2, -3), add(T2, -2), add(T2, -1)].forEach(x => { d[x] = 30; });
+        d[add(T2, 1)] = 80; d[add(T2, 5)] = 70;
+        const X = est => athlete({ cd: 2, since: M0, weeks: [], cur: [[0, 80]], cycles: [C1, C2], days: d, est });
+        const gap = await records(X([add(T2, -2)]));
+        ok('gap: an estimated day in the 3 days between cycles marks no comparison (no week holds it)', [gap['Your 4-week average'], gap['Best complete week'], gap['Last week, same days']], [false, false, false]);
+        ok('gap: …but the minutes in all hold it', gap['Exercise minutes in all'], true);
+        const inW = await records(X([add(T2, 1)]));
+        ok('contributing week: a day in cycle 2\'s first week marks the average and last week\'s same days, not the best week (cycle 1\'s)', [inW['Your 4-week average'], inW['Last week, same days'], inW['Best complete week']], [true, true, false]);
+        const oldW = await records(X([add(M0, 0)]));   // cycle 1's first week: older than the four weeks the average uses
+        ok('an older week outside the four: marks neither the average nor the same days', [oldW['Your 4-week average'], oldW['Last week, same days']], [false, false]);
+      }
+      // (3) both sides: this week is the other side of every comparison with a past week
+      {
+        const A = LONG({ cur: [[0, 120], [1, 100]] });
+        const thisWk = await records(LONG({ cur: [[0, 120], [1, 100]], est: [add(A.curFrom, 1)] }));
+        ok('only this week is estimated: the same-days, average and best rows all say so (and nothing else in the past does)', [thisWk['Last week, same days'], thisWk['Your 4-week average'], thisWk['Best complete week'], thisWk['Best day']], [true, true, true, false]);
+      }
+      // (4) weeks at the goal: the server's whole-history flag, not the 16 weeks the phone holds
+      {
+        const base = LONG({ cur: [[0, 120], [1, 100]] });
+        const withFlag = f => Object.assign({}, base, { exrec: Object.assign({}, base.exrec, { qual_est: f, est: [] }) });
+        ok('weeks at the goal: the server says an old qualifying week was estimated: labelled, though no recent week is', (await records(withFlag(true)))['Weeks you reached 150'], true);
+        ok('…and not when it says no', (await records(withFlag(false)))['Weeks you reached 150'], false);
+      }
+      // (5) the compact line: no definitive claim when either result is estimated
+      {
+        const inCur = [add(LONG({}).curFrom, 1)], inBest = [add(LONG({}).curFrom, -35 + 2)], inAvg = [add(LONG({}).curFrom, -7 + 2)];
+        ok('a new best, this week estimated: "About", never "You beat"', await lineOf(LONG({ cur: [[0, 120], [1, 100]], est: inCur })), ['About 10 min more than your best week']);
+        ok('a new best, the best week estimated: the same', await lineOf(LONG({ cur: [[0, 120], [1, 100]], est: inBest })), ['About 10 min more than your best week']);
+        ok('level with the best, estimated', await lineOf(LONG({ cur: [[0, 100], [1, 110]], est: inCur })), ['About level with your best week']);
+        ok('close to the best, estimated', await lineOf(LONG({ cur: [[0, 90], [1, 100]], est: inCur })), ['About 20 min from your best week']);
+        ok('the average beaten, this week estimated', await lineOf(LONG({ cur: [[0, 80], [1, 80]], est: inCur })), ['Likely above your 4-week average']);
+        ok('the average beaten, a week of the average estimated', await lineOf(LONG({ cur: [[0, 80], [1, 80]], est: inAvg })), ['Likely above your 4-week average']);
+        ok('nothing estimated that either side holds (a day in an older, unrelated week): the claims stand', await lineOf(LONG({ cur: [[0, 120], [1, 100]], est: [add(LONG({}).curFrom, -7 * 12 + 1)] })), ['You beat your best week by 10 min']);
+        const fa = await open(browser, LONG({ cur: [[0, 120], [1, 100]], est: inCur }), { fa: true, w: 320 });
+        await goPlan(fa.p);
+        ok('Farsi: حدود ۱۰ دقیقه بیشتر از رکورد هفتگی‌ت', await cardLines(fa.p), ['حدود ۱۰ دقیقه بیشتر از رکورد هفتگی‌ت']);
+        await cardShot(fa.p, 'card-estimated-new-best-fa-320');
+        await fa.ctx.close();
+        const f2 = await open(browser, LONG({ cur: [[0, 90], [1, 100]], est: inCur }), { fa: true, w: 320 }); await goPlan(f2.p);
+        ok('Farsi: close to the best, estimated', await cardLines(f2.p), ['حدود ۲۰ دقیقه تا رکورد هفتگی‌ت مونده']); await f2.ctx.close();
+        const f3 = await open(browser, LONG({ cur: [[0, 100], [1, 110]], est: inCur }), { fa: true, w: 320 }); await goPlan(f3.p);
+        ok('Farsi: level, estimated', await cardLines(f3.p), ['تقریباً هم‌اندازهٔ رکورد هفتگی‌ته']); await f3.ctx.close();
+        const f4 = await open(browser, LONG({ cur: [[0, 80], [1, 80]], est: inCur }), { fa: true, w: 320 }); await goPlan(f4.p);
+        ok('Farsi: the average, estimated', await cardLines(f4.p), ['احتمالاً بالاتر از میانگین ۴ هفته‌ت']); await f4.ctx.close();
+      }
+    }
+
     // ── 5. A later cycle starts on another weekday: the weeks before it keep their own ───────────────────────────────────────────────
     {
       const T2 = at(-2), M0 = add(T2, -45), C1 = { start: M0, end: add(M0, 41) }, C2 = { start: T2, end: add(T2, 41) };

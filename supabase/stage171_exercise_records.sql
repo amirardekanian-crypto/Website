@@ -74,6 +74,7 @@ end $stage171_goal$;
 --   wk                the last 16 complete weeks, oldest first: [{ d: first day, v: Exercise minutes }]  (each is 7 days)
 --   est               the days (since → today) with a programme session that has no minutes of its own: move_items() then uses the athlete's median, so
 --                     a record that holds one of those days is approximate (the phone says so, «تقریبی»). Only a flag: nothing is worked out here.
+--   qual_est          true when a complete week that reached the goal holds one of those days (any week, not only the last 16)
 --   qual              complete weeks that reached the goal; run = the longest run of them in a row; run_now = the run that ends the week before cur
 create or replace function public.exercise_records(p_athlete_id text, p_today date default null)
 returns jsonb
@@ -124,6 +125,10 @@ begin
     select wq.*, sum(case when wq.q and coalesce(wq.pq, false) and wq.pto + 1 = wq.wfrom then 0 else 1 end) over (order by wq.wfrom) as g from wq),
   isl as (select min(wg.wfrom) as rf, max(wg.wto) as rt, count(*) as n from wg where wg.q group by wg.g),
   cur as (select dv.wk as cfrom, dv.wend as cto from dv where dv.d = v_today),
+  est_d as (   -- the same test move_items() uses for "no minutes": a programme session with none gets the athlete's median, so the day is approximate
+    select distinct f.day from public.career_facts f
+     where f.athlete_id = p_athlete_id and f.void_at is null and f.kind in ('session_finished', 'session_finished_early') and f.day between v_since and v_today
+       and not (case when (f.value ->> 'minutes') ~ '^\d{1,4}$' then (f.value ->> 'minutes')::int > 0 else false end)),
   bd as (select h.d, h.v from hist h where h.v > 0 order by h.v desc, h.d limit 1),
   bw as (select wk.wfrom, wk.v from wk where wk.v > 0 order by wk.v desc, wk.wfrom limit 1),
   bm as (select mo.mfrom, mo.v from mo where mo.v > 0 order by mo.v desc, mo.mfrom limit 1),
@@ -137,10 +142,9 @@ begin
       'month', (select jsonb_build_object('v', round(bm.v, 4), 'd', bm.mfrom, 'n', (select count(*) from mo)) from bm),
       'weeks', (select count(*) from wk), 'months', (select count(*) from mo),
       'wk', (select coalesce(jsonb_agg(jsonb_build_object('d', z.wfrom, 'v', round(z.v, 4)) order by z.wfrom), '[]'::jsonb) from (select * from wk order by wk.wfrom desc limit 16) z),
-      'est', (select coalesce(jsonb_agg(e.day order by e.day), '[]'::jsonb) from (
-               select distinct f.day from public.career_facts f
-                where f.athlete_id = p_athlete_id and f.void_at is null and f.kind in ('session_finished', 'session_finished_early') and f.day between v_since and v_today
-                  and not (case when (f.value ->> 'minutes') ~ '^\d{1,4}$' then (f.value ->> 'minutes')::int > 0 else false end)) e),   -- the same test move_items() uses for "no minutes"
+      'est', (select coalesce(jsonb_agg(e.day order by e.day), '[]'::jsonb) from est_d e),
+      -- does any weekly goal that was reached hold such a day? over the WHOLE history (wk above is only the last 16 weeks)
+      'qual_est', exists (select 1 from wq join est_d e on e.day between wq.wfrom and wq.wto where wq.q),
       'qual', (select count(*) from wq where wq.q),
       'run', (select jsonb_build_object('n', br.n, 'from', br.rf, 'to', br.rt) from br),
       'run_now', coalesce((select i.n from isl i, cur where i.rt = cur.cfrom - 1), 0))

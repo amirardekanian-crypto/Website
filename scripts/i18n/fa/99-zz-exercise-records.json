@@ -33,7 +33,8 @@
     "Level with your average": "برابر با میانگینه",
     "Matched your best": "به رکوردت رسیدی",
     "Estimated": "تقریبی",
-    "How long did your workout take?": "تمرینت چقدر طول کشید؟"
+    "How long did your workout take?": "تمرینت چقدر طول کشید؟",
+    "About level with your best week": "تقریباً هم‌اندازهٔ رکورد هفتگی‌ته"
   },
   "patterns": [
     [
@@ -131,6 +132,18 @@
     [
       "^This week: ([\\d,٬]+) min more$",
       "این هفته {n1} دقیقه بیشتر"
+    ],
+    [
+      "^About ([\\d,٬]+) min more than your best week$",
+      "حدود {n1} دقیقه بیشتر از رکورد هفتگی‌ت"
+    ],
+    [
+      "^About ([\\d,٬]+) min from your best week$",
+      "حدود {n1} دقیقه تا رکورد هفتگی‌ت مونده"
+    ],
+    [
+      "^Likely above your ([\\d,٬]+)-week average$",
+      "احتمالاً بالاتر از میانگین {n1} هفته‌ت"
     ]
   ]
 }

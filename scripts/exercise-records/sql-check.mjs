@@ -217,6 +217,23 @@ await q(`insert into public.career_facts (athlete_id, kind, ref, day, value, sou
 ok('est · a hidden (voided) session is not flagged', (await rec('est', '2026-11-24')).est, [eD[2]]);
 ok('est · none for an athlete whose sessions all have minutes', (await rec('long', L0)).est, []);
 
+// ── 8d. qual_est looks at the WHOLE history, not the last 16 weeks ────────────────────────────────────────────────────────────────────────
+// 20 complete weeks, even ones reaching 160 and odd ones 40. The estimated session (no minutes: the median, 75) is put in week 0 (which reached the goal, and
+// is older than the 16 weeks `wk` carries), then in week 1 (which did not reach it even with the 75: 115), then in this week (not complete).
+const Q0 = add(thisMon, -140), qDays = {};
+for (let w = 0; w < 20; w++) { const t = w % 2 === 0 ? [50, 50, 60] : [10, 10, 20]; t.forEach((v, k) => { qDays[add(Q0, w * 7 + k * 2)] = v; }); }
+const qEst = async (id, day) => {
+  await seedDays(id, qDays);
+  await q(`insert into public.career_facts (athlete_id, kind, ref, day, value, source) values ($1, 'session_finished', 'p|q', $2, '{"plan_day":"1"}', 'training')`, [id, day]);
+  return rec(id, Q0);
+};
+const rQ0 = await qEst('qe0', add(Q0, 6)), rQ1 = await qEst('qe1', add(Q0, 13)), rQc = await qEst('qec', add(thisMon, 0));
+ok('qual_est · 20 complete weeks, only the last 16 listed (week 0 is older)', [Number(rQ0.weeks), rQ0.wk.length, rQ0.wk.some(w => w.d === Q0)], [20, 16, false]);
+ok('qual_est · an estimated day in an old week that reached the goal: true', rQ0.qual_est, true);
+ok('qual_est · in a week that did not reach it: false', rQ1.qual_est, false);
+ok('qual_est · in the week in progress (not complete yet): false', rQc.qual_est, false);
+ok('qual_est · false when nothing is estimated', (await rec('long', L0)).qual_est, false);
+
 // ── 9. corrections are the truth ────────────────────────────────────────────────────────────────────────────────────────────────────────
 // the long athlete's best day: delete its activity, the record moves; edit another's minutes, the record follows; nothing else is touched
 const bestDay = rLong.day.d;

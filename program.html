@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=25" data-fa="/assets/js/i18n-fa.js?v=160"></script>
+<script src="/assets/js/i18n.js?v=25" data-fa="/assets/js/i18n-fa.js?v=161"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -28502,7 +28502,8 @@ function exrDays(from, to) { let s = 0; for (let d = String(from); d <= String(t
 function exrDM(iso, year) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? (+m[3]) + ' ' + PL_MON[+m[2] - 1] + (year ? ' ' + m[1] : '') : ''; }
 function exrDow(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? PL_DOW[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] : ''; }
 // A calendar month as its exact dates: in Farsi a Gregorian month is parts of two Shamsi months, so it is never named, only dated (1 Oct to 31 Oct)
-function exrMonthRange(iso) { const m = /^(\d{4})-(\d{2})/.exec(String(iso || '')); return m ? exrDM(`${m[1]}-${m[2]}-01`) + ' to ' + exrDM(`${m[1]}-${m[2]}-${String(new Date(Date.UTC(+m[1], +m[2], 0)).getUTCDate()).padStart(2, '0')}`) : ''; }
+function exrMonthEnd(iso) { const m = /^(\d{4})-(\d{2})/.exec(String(iso || '')); return m ? `${m[1]}-${m[2]}-${String(new Date(Date.UTC(+m[1], +m[2], 0)).getUTCDate()).padStart(2, '0')}` : ''; }   // the month's own last day
+function exrMonthRange(iso) { const m = /^(\d{4})-(\d{2})/.exec(String(iso || '')); return m ? exrDM(`${m[1]}-${m[2]}-01`) + ' to ' + exrDM(exrMonthEnd(iso)) : ''; }
 // How this week stands: the server's completed history and the phone's live days, laid side by side. Null with no history (nothing shows).
 // The week is the one the server says holds today, and only when it is the week the card shows; no week is compared before `since`.
 function exrView() {
@@ -28522,8 +28523,9 @@ function exrView() {
   V.estIn = (from, to) => { for (let d = String(from); d <= String(to); d = fwAdd(d, 1)) if (estSet.has(d)) return true; return false; };
   // Self-comparison
   const a = done.slice(-4);
-  V.avg = curOk && a.length >= 2 ? { v: a.reduce((n, w) => n + w.ex, 0) / a.length, n: a.length, est: V.estIn(a[0].from, a[a.length - 1].to) } : null;
+  V.avg = curOk && a.length >= 2 ? { v: a.reduce((n, w) => n + w.ex, 0) / a.length, n: a.length, est: a.some(w => V.estIn(w.from, w.to)) } : null;   // only the weeks that count: a gap between cycles is no week
   const b = wkOk && R.week ? { v: Number(R.week.v), from: String(R.week.d) } : null;
+  V.curEst = curOk && V.estIn(cf, V.cur.to);   // this week, the other side of every comparison with a past week
   V.best = b; V.nWeeks = wkOk ? Number(R.weeks) || 0 : 0;
   if (b) b.est = V.estIn(b.from, fwAdd(b.from, 6));
   const prev = done[done.length - 1];
@@ -28541,7 +28543,7 @@ function exrView() {
   V.monthHist = R.month ? { v: Number(R.month.v), d: String(R.month.d), n: Number(R.month.n) } : null;
   V.mtd = ms >= since ? exrDays(ms, today) : null;   // this month so far, only when the whole month lies inside the history
   V.monthBest = V.mtd != null && V.mtd > (V.monthHist ? V.monthHist.v : 0) ? { v: V.mtd, d: ms, live: true } : V.monthHist;
-  if (V.monthBest) V.monthBest.est = V.estIn(V.monthBest.d, V.monthBest.live ? today : fwAdd(V.monthBest.d, 30));   // a month's own days (a longer reach only touches the next month's 1st at worst)
+  if (V.monthBest) V.monthBest.est = V.estIn(V.monthBest.d, V.monthBest.live ? today : exrMonthEnd(V.monthBest.d));   // the month's own days, to its real last day
   V.weekBest = curOk && ex > (b ? b.v : 0) ? { v: ex, from: cf, live: true } : b;
   if (V.weekBest) V.weekBest.est = V.estIn(V.weekBest.from, fwAdd(V.weekBest.from, 6));
   V.life = Number(R.life) + (dayOk ? todayEx : 0);
@@ -28552,7 +28554,7 @@ function exrView() {
   V.runBest = V.runNow > (run ? run.n : 0) ? { n: V.runNow, from: fwAdd(cf, -7 * (V.runNow - 1)), to: V.cur.to, live: true } : run;
   if (V.runBest) V.runBest.est = V.estIn(V.runBest.from, V.runBest.to);
   V.lifeEst = estSet.size > 0;
-  V.qualEst = done.some(w => w.ex >= goal && V.estIn(w.from, w.to)) || (reached && V.estIn(cf, V.cur.to));
+  V.qualEst = !!R.qual_est || (reached && V.estIn(cf, V.cur.to));   // qual_est: any qualifying week of the WHOLE history holds an estimated day (the server's; R.wk is only the last 16)
   return V;
 }
 // Under the goal line, once the goal is reached: ONE short line, the first that is true: a new best week, how close the best is, the average beaten.
@@ -28560,13 +28562,15 @@ function exrView() {
 function exrCardLines(V, ex, eg) {
   if (!V || !V.curOk || ex < eg) return '';
   let line = '';
+  // A number that rests on a session whose minutes were never entered is approximate, so a claim about it is too: "About", never "You beat"
+  const bestEst = !!(V.best && (V.best.est || V.curEst)), avgEst = !!(V.avg && (V.avg.est || V.curEst));
   if (V.best && V.nWeeks >= EXR_BASE) {
     const d = Math.round(ex) - Math.round(V.best.v), gap = -d;
-    if (d > 0) line = `<b class="mvw-good">You beat your best week by ${mvcNum(d)} min</b>`;
-    else if (d === 0) line = '<span>You matched your best week</span>';
-    else if (gap <= Math.max(30, V.best.v * 0.15)) line = `<span>Just ${mvcNum(gap)} min to your best week</span>`;
+    if (d > 0) line = bestEst ? `<span>About ${mvcNum(d)} min more than your best week</span>` : `<b class="mvw-good">You beat your best week by ${mvcNum(d)} min</b>`;
+    else if (d === 0) line = bestEst ? '<span>About level with your best week</span>' : '<span>You matched your best week</span>';
+    else if (gap <= Math.max(30, V.best.v * 0.15)) line = bestEst ? `<span>About ${mvcNum(gap)} min from your best week</span>` : `<span>Just ${mvcNum(gap)} min to your best week</span>`;
   }
-  if (!line && V.avg && Math.round(ex) > Math.round(V.avg.v)) line = `<span>Above your ${V.avg.n}-week average</span>`;
+  if (!line && V.avg && Math.round(ex) > Math.round(V.avg.v)) line = `<span>${avgEst ? 'Likely above' : 'Above'} your ${V.avg.n}-week average</span>`;
   return line ? `<p class="mvw-st mvw-xr">${line}</p>` : '';
 }
 // A comparison row: what it is, the number it is against, and where this week stands (never red, never an "only")
@@ -28583,11 +28587,11 @@ function exrCompareHtml(V) {
   } else rows.push(exrRow('Last week, same days', 'Once this week has a few days', '–', ''));
   if (V.avg) {
     const d = Math.round(ex) - Math.round(V.avg.v);
-    rows.push(exrRow(`Your ${V.avg.n}-week average`, 'Complete weeks only', `${mvcNum(V.avg.v)} min`, d > 0 ? `${mvcNum(d)} min above your average` : d === 0 ? 'Level with your average' : `${mvcNum(-d)} min to your average`, d > 0 ? 'is-up' : '', V.avg.est));
+    rows.push(exrRow(`Your ${V.avg.n}-week average`, 'Complete weeks only', `${mvcNum(V.avg.v)} min`, d > 0 ? `${mvcNum(d)} min above your average` : d === 0 ? 'Level with your average' : `${mvcNum(-d)} min to your average`, d > 0 ? 'is-up' : '', V.avg.est || V.curEst));
   } else rows.push(exrRow('Your average', 'After 2 full weeks', '–', ''));
   if (V.best) {
     const d = Math.round(ex) - Math.round(V.best.v), ok = V.nWeeks >= EXR_BASE;
-    rows.push(exrRow('Best complete week', `Week of ${exrDM(V.best.from)}`, `${mvcNum(V.best.v)} min`, !ok ? '' : d > 0 ? `This week: ${mvcNum(d)} min more` : d === 0 ? 'Matched your best' : `${mvcNum(-d)} min to your best`, ok && d > 0 ? 'is-up' : '', V.best.est));
+    rows.push(exrRow('Best complete week', `Week of ${exrDM(V.best.from)}`, `${mvcNum(V.best.v)} min`, !ok ? '' : d > 0 ? `This week: ${mvcNum(d)} min more` : d === 0 ? 'Matched your best' : `${mvcNum(-d)} min to your best`, ok && d > 0 ? 'is-up' : '', V.best.est || V.curEst));
   } else rows.push(exrRow('Best complete week', 'After your first full week', '–', ''));
   return `<section class="exr-sec"><h3>Compared with</h3>${rows.join('')}</section>`;
 }
