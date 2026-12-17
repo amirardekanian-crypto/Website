@@ -178,6 +178,13 @@
     capPlayer: level => `Level ${level} with Amir.`,
     capGoal: month => `${month}'s goal, done.`,
     capSession: title => `${title}, done.`,
+    // Exercise records (2026-12-17): the Exercise minutes a day, a week or a month held, and the best before it
+    exrecEye: 'New record',
+    exrecHead: { day: 'Best Exercise day', week: 'Best Exercise week', month: 'Best Exercise month', run: 'Weeks in a row at the goal' },
+    exrecUnit: { day: 'min', week: 'min', month: 'min', run: 'weeks' },
+    exrecBefore: v => `Before: ${v}`,
+    exrecSince: d => `Counted since ${d}`,
+    capExrec: { day: v => `New best Exercise day: ${v} minutes.`, week: v => `New best Exercise week: ${v} minutes.`, month: v => `New best Exercise month: ${v} minutes.`, run: v => `${v} weeks in a row at my Exercise goal.` },
     capTail: 'Coached by @amirardekanian · amirardekani.com',
   };
 
@@ -287,6 +294,12 @@
     capPlayer: level => `سطح ${level} با امیر.`,
     capGoal: month => `هدفِ ${month} انجام شد.`,
     capSession: title => `${title} تمام شد.`,
+    exrecEye: 'رکورد جدید',
+    exrecHead: { day: 'بهترین روز ورزش', week: 'بهترین هفتهٔ ورزش', month: 'بهترین ماه ورزش', run: 'هفته‌های پشت‌سرهم با هدف' },
+    exrecUnit: { day: 'دقیقه', week: 'دقیقه', month: 'دقیقه', run: 'هفته' },
+    exrecBefore: v => `قبلی: ${v}`,
+    exrecSince: d => `از ${d} حساب می‌شه`,
+    capExrec: { day: v => `بهترین روز ورزشم شد: ${v} دقیقه.`, week: v => `بهترین هفتهٔ ورزشم شد: ${v} دقیقه.`, month: v => `بهترین ماه ورزشم شد: ${v} دقیقه.`, run: v => `${v} هفتهٔ پشت‌سرهم به هدف ورزشم رسیدم.` },
     capTail: 'مربی: @amirardekanian · amirardekani.com',
     months: ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'],
   };
@@ -1502,6 +1515,18 @@
     p.finish(d.date);
   };
   TPL.session.ok = d => !!(d && d.title && String(d.title).trim());
+  // exrec: { first, what ('day' | 'week' | 'month' | 'run'), value, prev?, since?, date } — an Exercise record (2026-12-17). The minutes (or the weeks
+  // in a row) it reached and the one before it; "counted since" says where the history starts, so a card never claims more than it knows.
+  TPL.exrec = function (p, d) {
+    const t = p.t, lang = p.lang;
+    p.eye(t.exrecEye);
+    p.lab(t.exrecHead[d.what] || '');
+    p.num([{ t: n(Math.round(d.value), lang) }, { t: ' ' + (t.exrecUnit[d.what] || ''), s: 'small' }], 18);
+    if (d.prev > 0) p.tag(t.exrecBefore(n(Math.round(d.prev), lang)), 26);
+    if (d.since) paraItem(p, t.exrecSince(dateShort(d.since, lang)), 28, { name: 'since', drop: 2 });
+    p.finish(d.date);
+  };
+  TPL.exrec.ok = d => !!(d && ['day', 'week', 'month', 'run'].indexOf(d.what) >= 0 && d.value > 0);
   // REWARD_TEMPLATES_END
 
   // ── 10. Painting, the picture, the caption ───────────────────────────────────────────────────────────────────────────
@@ -1595,6 +1620,7 @@
     else if (d.kind === 'player') s = t.capPlayer(n(d.level, lang));
     else if (d.kind === 'goal') s = t.capGoal(monthOf(d, lang));
     else if (d.kind === 'session') s = t.capSession(bidi(d.title, lang));
+    else if (d.kind === 'exrec') s = (t.capExrec[d.what] || (() => ''))(n(Math.round(d.value), lang));
     return (s ? s + ' ' : '') + t.capTail;
   }
   function can(spec) { const tpl = spec && TPL[spec.kind]; return !!(tpl && (!tpl.ok || tpl.ok(spec))); }

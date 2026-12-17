@@ -5,7 +5,7 @@
     "home":     ["home-progress", "week-notes", "habits-list"],
     "day":      ["day-finish", "guided-rest", "weight-units", "about-sheet", "tour"],
     "save":     ["session-queue", "sync-integrity", "tick-memory", "intake-send"],
-    "progress": ["progress-road", "why-quick-scan", "cycle-goals", "five-weeks", "records-weight", "body-weight", "records-identity", "cabinet", "trophy-room", "movement"],
+    "progress": ["progress-road", "why-quick-scan", "cycle-goals", "five-weeks", "records-weight", "body-weight", "records-identity", "cabinet", "trophy-room", "movement", "exercise-records"],
     "library":  ["library"],
     "coach":    ["coach-tab", "inbox"],
     "crew":     ["crew-redesign", "activity-icons", "crew", "lounge"],

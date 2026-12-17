@@ -1,0 +1,148 @@
+{
+  "area": "2026-12-17: Exercise personal records and self-comparison (stage171; Amir and Codex): the Exercise row's lines after the goal, the Exercise sheet's comparison, week-by-week chart and records, the New record moment and its share card. Informal تو, written fresh (COM-18). DRAFT: Codex has not reviewed this wording yet.",
+  "exact": {
+    "Compared with": "مقایسه با",
+    "Week by week": "هفته به هفته",
+    "Your records": "رکوردهات",
+    "Last week, same days": "هفتهٔ پیش، همین روزها",
+    "Once this week has a few days": "وقتی چند روز از این هفته گذشت",
+    "Complete weeks only": "فقط هفته‌های کامل",
+    "Your average": "میانگینت",
+    "After 2 full weeks": "بعد از ۲ هفتهٔ کامل",
+    "Best complete week": "بهترین هفتهٔ کامل",
+    "After your first full week": "بعد از اولین هفتهٔ کامل",
+    "After your first full month": "بعد از اولین ماه کامل",
+    "Once you have trained": "بعد از اولین تمرین",
+    "New best": "رکورد جدید",
+    "Level with it": "هم‌اندازهٔ همونه",
+    "Level so far": "تا الان برابر",
+    "Your chart starts after your first full week.": "نمودارت بعد از اولین هفتهٔ کامل شروع می‌شه.",
+    "Best week": "بهترین هفته",
+    "Best day": "بهترین روز",
+    "Best month": "بهترین ماه",
+    "Longest run of those weeks": "طولانی‌ترین رشتهٔ پشت‌سرهم",
+    "Exercise minutes in all": "کل دقیقه‌های ورزش",
+    "This week so far": "این هفته تا الان",
+    "This week’s training": "تمرین‌های این هفته",
+    "New record": "رکورد جدید",
+    "Best Exercise day": "بهترین روز ورزشت",
+    "Best Exercise week": "بهترین هفتهٔ ورزشت",
+    "Best Exercise month": "بهترین ماه ورزشت",
+    "Weeks in a row at your goal": "هفته‌های پشت‌سرهم روی هدف",
+    "Your biggest day yet. Good work. Rest well after it.": "بزرگ‌ترین روز تمرینت تا الان بود. دمت گرم. بعدش خوب استراحت کن.",
+    "Your best week yet. It stays yours, and you don’t have to beat it.": "بهترین هفته‌ت تا الان بود. این رکورد مال خودته و لازم نیست حتماً بشکنیش.",
+    "Your best month yet. A month like this is made of ordinary good weeks.": "بهترین ماهت تا الان بود. یه ماه این‌جوری از هفته‌های معمولیِ خوب ساخته می‌شه.",
+    "Week after week at your goal. That’s the habit, not one big week.": "هفته‌به‌هفته روی هدفت موندی. عادت واقعی همینه، نه یه هفتهٔ خیلی پرکار.",
+    "Share your record": "رکوردت رو به اشتراک بذار"
+  },
+  "patterns": [
+    [
+      "^([\\d,٬]+) min$",
+      "{n1} دقیقه"
+    ],
+    [
+      "^([\\d,٬]+) weeks?$",
+      "{n1} هفته"
+    ],
+    [
+      "^Goal ([\\d,٬]+)$",
+      "هدف {n1}"
+    ],
+    [
+      "^Weeks you reached ([\\d,٬]+)$",
+      "هفته‌هایی که به {n1} رسیدی"
+    ],
+    [
+      "^Since (\\d{1,2} [A-Za-z]{3}(?: \\d{4})?)$",
+      "از {d1}"
+    ],
+    [
+      "^Week of (\\d{1,2} [A-Za-z]{3}(?: \\d{4})?)$",
+      "هفتهٔ {d1}"
+    ],
+    [
+      "^(\\d{1,2} [A-Za-z]{3}(?: \\d{4})?) to (\\d{1,2} [A-Za-z]{3}(?: \\d{4})?)$",
+      "{d1} تا {d2}"
+    ],
+    [
+      "^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) to (Sun|Mon|Tue|Wed|Thu|Fri|Sat)$",
+      "{d1} تا {d2}"
+    ],
+    [
+      "^([A-Za-z]{3} \\d{4}) so far$",
+      "{d1} تا الان"
+    ],
+    [
+      "^Week of (\\d{1,2} [A-Za-z]{3}(?: \\d{4})?): ([\\d,٬]+)$",
+      "هفتهٔ {d1}: {n2}"
+    ],
+    [
+      "^This week: ([\\d,٬]+)$",
+      "این هفته: {n1}"
+    ],
+    [
+      "^([\\d,٬]+) more so far$",
+      "{n1} بیشتر تا الان"
+    ],
+    [
+      "^([\\d,٬]+) less so far$",
+      "{n1} کمتر تا الان"
+    ],
+    [
+      "^([\\d,٬]+) above it$",
+      "{n1} بالاتر ازش"
+    ],
+    [
+      "^([\\d,٬]+) to reach it$",
+      "{n1} مونده تا بهش برسی"
+    ],
+    [
+      "^([\\d,٬]+) to beat it$",
+      "{n1} تا رکوردت مونده"
+    ],
+    [
+      "^Your ([\\d,٬]+)-week average$",
+      "میانگین {n1} هفته‌ت"
+    ],
+    [
+      "^Above your ([\\d,٬]+)-week average \\(([\\d,٬]+)\\)$",
+      "بالاتر از میانگین {n1} هفته‌ت ({n2})"
+    ],
+    [
+      "^Your ([\\d,٬]+)-week average: ([\\d,٬]+)$",
+      "میانگین {n1} هفته‌ت: {n2}"
+    ],
+    [
+      "^New best week · ([\\d,٬]+) min ahead$",
+      "بهترین هفته‌ت شد · {n1} دقیقه بیشتر از قبل"
+    ],
+    [
+      "^Level with your best week \\(([\\d,٬]+)\\)$",
+      "هم‌اندازهٔ بهترین هفته‌ت ({n1})"
+    ],
+    [
+      "^([\\d,٬]+) min to your best week \\(([\\d,٬]+)\\)$",
+      "{n1} دقیقه تا بهترین هفته‌ت ({n2}) مونده"
+    ],
+    [
+      "^Records count from the day you started: (\\d{1,2} [A-Za-z]{3}(?: \\d{4})?)\\.$",
+      "رکوردها از روزی حساب می‌شن که شروع کردی: {d1}."
+    ],
+    [
+      "^Records count from (\\d{1,2} [A-Za-z]{3}(?: \\d{4})?)\\. Earlier weeks are left out, because not everything you trained was recorded yet\\.$",
+      "رکوردها از {d1} حساب می‌شن. هفته‌های قبلش حساب نمی‌شن، چون اون موقع هنوز همهٔ تمرین‌هات ثبت نمی‌شد."
+    ],
+    [
+      "^Your goal is ([\\d,٬]+) minutes a week\\. More is fine when you feel good, and rest weeks are part of training\\.$",
+      "هدفت هفته‌ای {n1} دقیقه‌ست. وقتی حالت خوبه بیشتر هم اشکالی نداره، و هفته‌های استراحت هم جزئی از تمرینن."
+    ],
+    [
+      "^Before: ([\\d,٬]+) min$",
+      "قبلی: {n1} دقیقه"
+    ],
+    [
+      "^Before: ([\\d,٬]+) weeks?$",
+      "قبلی: {n1} هفته"
+    ]
+  ]
+}

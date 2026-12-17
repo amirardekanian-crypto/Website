@@ -60,6 +60,12 @@
     // never sent it, so every Steps-credit check tested the old fallback and the live path had no check at all (Tara, 2026-11-23). When
     // `fiveWeeks` carries no `acts`, the stub builds it from the weeks' court and other rows, as the server would; `fiveWeeks.acts` given
     // explicitly is sent as it is (a row outside the weeks); fwNoActs = a server before stage122 (no `acts` at all).
+    // Exercise records (stage171, scripts/headless/exercise-records.js): exercise_records answers `exrec` (a function of the call's p_today when it is
+    // a function); without it, a server without stage171. `exrecFail` = an error to answer with (offline).
+    if (name === 'exercise_records') {
+      if (S.exrec === undefined || S.exrecFail) return res({ data: null, error: { message: S.exrecFail || 'Could not find the function public.exercise_records(p_athlete_id, p_today) in the schema cache', code: 'PGRST202' }, status: 404 });
+      return res({ data: JSON.parse(JSON.stringify(S.exrec)), error: null, status: 200 });
+    }
     if (name === 'get_five_weeks') {
       if (S.fiveWeeks === undefined) return res({ data: null, error: { message: 'Could not find the function public.get_five_weeks(p_athlete_id) in the schema cache', code: 'PGRST202' }, status: 404 });
       var fwOut = JSON.parse(JSON.stringify(S.fiveWeeks));

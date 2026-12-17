@@ -25,3 +25,14 @@ The decisions behind every line: [`../movement-section1-plan.md`](../movement-se
   award before it stays as it was. **Your Number adapts on reliable days only** (no estimate, no unknown overlap): the usual is the median of
   outside-exercise steps, and a day is met when those alone reach the target, so the credit never raises a target by itself.
 - Checks: `scripts/headless/movement.js` (the progress area), `scripts/movement-c/sql-check.mjs` (PGlite), `scripts/movement-c/test.js`.
+
+## Exercise records and self-comparison (stage171, Amir and Codex, 2026-12-17; local, not applied)
+
+The reasoning and what was proved: [`../exercise-records-feasibility.md`](../exercise-records-feasibility.md). Checks: `scripts/exercise-records/sql-check.mjs` (PGlite) and `scripts/headless/exercise-records.js`.
+
+- **A record is derived, never stored, and it is the card's own Exercise.** `exercise_records()` only adds `movement_day().exercise`; nothing is worked out a second way, and Exercise stays apart from the minutes trained and from Total Movement. No table, XP, fact or award.
+- **Records start on 2026-11-24 (`exercise_records_from()`), or the athlete's own first recorded day if later, and say "since", never "ever".** Before 2026-11-21 a court hour was not recorded at all, and the Library's MET values began 2026-11-24. Nothing before it is counted, rebuilt or compared.
+- **A week or month is in the history only when it lies wholly inside it; the one in progress is the phone's, compared live.** A first result is a baseline: no "new best" without 3 complete weeks, 14 days, 2 complete months or an earlier run of 2.
+- **The week is the athlete's plan week, on the same weekday on the phone and the server** (`anchor`). If they differ, no week is compared with another. Qualifying weeks are counted against the one goal, `movement_goal()` (150), which `movement_json()` also reads.
+- **A record is celebrated once.** The mark is `<id>_hl_seen` (`exr|<kind>|<period>|<value>`, merged as a union across phones): a kind with no mark is seeded silently (no retroactive news), a period is told once, and only a value above every value of its kind ever shown counts, so a correction that lowers an older number never makes a smaller one a record. One moment per open, the biggest first, never over a session or an open sheet. No XP.
+- **Words about records never push volume**: 150 is a goal, a best week "stays yours, and you don't have to beat it", rest weeks are part of training. Farsi: casual تو, Codex reviews it.
