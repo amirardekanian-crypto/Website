@@ -12,7 +12,8 @@
 --   now_d   a DAY run only: the day the run was last counted (today or yesterday), so the app can say "finishable today" only when today is open
 --
 -- Guarded textual patches, as stage130: each raises, and changes nothing, when a function is not the text it expects. Safe to re-run.
--- NOT APPLIED. Apply it only after a checked backup (docs/rules/server-and-data.md); the app reads items without these fields as unknown, never as zero.
+-- APPLIED to the live project 2026-12-17 (the three functions were byte-identical to scripts/career/rollback_stage170.sql first, which is their exact backup; the
+-- row count of all 86 public tables was the same before and after). Undo with scripts/career/rollback_stage170.sql. The app reads items without these fields as unknown, never as zero.
 
 do $stage170_guard$
 begin
