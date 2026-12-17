@@ -58,7 +58,7 @@ const PAGES = [
   ['Help', p => p.evaluate(() => openHelp('rpe')), /./],
 ];
 // What a control must be: 44 px both ways (WCAG 2.2 AAA target size, the app's own floor).
-const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-signout, .note-card-header, .wp-row, .readiness-opt, .readiness-begin, .readiness-skip, .hs-link, .ax-tile, .ax-nlink, .ax-unfold, .ex-seg button, .ex-thumb';
+const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-signout, .note-card-header, .wq-row, .wq-tab, .readiness-opt, .readiness-begin, .readiness-skip, .hs-link, .ax-tile, .ax-nlink, .ax-unfold, .ex-seg button, .ex-thumb';
 
 (async () => {
   const shots = H.outDir();
@@ -166,7 +166,7 @@ const CONTROLS = '.sheet-back, .sheet-close, .acct-seg button, .hrow, .acct-sign
     t.check('…and the next Back closes the sheet', !(await sheetOn(p)));
     // Why → an exercise → Back → Why
     await p.evaluate(() => openWhyPlan()); await settle(p);
-    await p.click(`${MODAL} .wp-row`); await settle(p);
+    await p.click(`${MODAL} .wq-row`); await settle(p);
     r = await row(p);
     t.check('Why → an exercise: ‹ Back, and it steps back to the Why page', r.back && !!(await p.evaluate(() => { document.querySelector('#hist-overlay .sheet-back').click(); return /looks like this/i.test(document.querySelector('#hist-overlay .readiness-title').textContent); })), JSON.stringify(r.back));
     t.check('no page errors (back)', p.errs.length === 0, p.errs.join(' | '));

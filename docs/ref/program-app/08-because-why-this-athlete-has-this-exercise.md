@@ -16,6 +16,9 @@ recommended picks). `ex.why = { src, part?, text }`, spec in `SCHEMA.md` → *`w
 - **No backfill** (Amir's pick): live programmes gain reasons with each athlete's next cycle.
   coach.html's ✎ editor keeps `why` through a save (`toRx`/`applyRx` copy the whole exercise);
   editing it there is the next step, not built yet.
+- **The Why page is a Quick scan since 2026-12-17** (Amir and Codex; `scripts/headless/why-quick-scan.js`): the cycle's picture (the day's, once a day is picked) with the title and count under it,
+  a sticky filter row (All and one chip per training day that has a reason; none when only one day has), All grouped by the reason's kind, a day in its own order with the kind beside each name,
+  each reason cut to two lines (the text is the existing `why.text`, nothing generated). The page's state is the `{}` the door passes in, so ‹ Back from an exercise sheet brings the filter and the scroll back.
 
 ---
 *One section of the reference. The index is [`PROGRAM-APP.md`](../../../PROGRAM-APP.md); the rules are in [`docs/rules/`](../../../docs/README.md).*

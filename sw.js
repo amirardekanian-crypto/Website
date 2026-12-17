@@ -886,9 +886,10 @@
 // v493: program.html and the 14 activity pictures (assets/img/activity-icons/) changed (2026-12-15): the approved 3D activity icons in Add and Edit activity, Day details, and the Crew's activity posts; the line icon stays as the fallback.
 // v492: program.html and i18n-fa.js changed (2026-12-15): the Crew redesign (Amir and Codex): Today says how many are active, Race / Poll / Photo are tabs on one box, the race is a podium, Share sits in the Bell's heading, achievements show as medals. Codex's final corrections: the Farsi of Today, the points line, the poll line and the reaction line, the hello draft in Farsi. i18n-fa ?v=156.
 // v494: app files changed (2026-12-16): Steps, Exercise and Total Movement (stage169, Amir and Codex, 2026-12-16; approved screens and Farsi): Steps counts outside steps + the exercise credit capped at 50% from the switch-over, Your weeks as one card (Exercise
-// v495: app files changed (2026-12-17): Within reach and the achievement details (Amir and Codex, the approved within-reach mockup): a streak or a month shows its figure now and its best apart, a run one day short with today open leads, the sheet's days, Best, what counts and Open Steps; needs stage170 (not applied). program.html, i18n-fa ?v=158. [no news]
-// v496: app files changed (2026-12-17): Within reach, Codex's corrections: weeks checked in, cycles in a row and kinds in a cycle read as now apart from best; finishable today needs yesterday; unknown, a broken run and a new month at zero are three different things; the months ride in the translation patterns; the habit ladders' names and two lines in Farsi. program.html, i18n-fa ?v=159. [no news]
-const CACHE = 'aap-v496';
+// v495: program.html, i18n.js and i18n-fa.js changed (2026-12-17): Why your plan looks like this as a Quick scan (Amir and Codex): the cycle's or the day's picture with the title and count under it, sticky All and day filters, the reason cut to two lines, Back to the same filter and scroll; the drawn chevron, casual Farsi body labels. i18n.js ?v=25, i18n-fa ?v=158.
+// v496: app files changed (2026-12-17): Within reach and the achievement details (Amir and Codex, the approved within-reach mockup): a streak or a month shows its figure now and its best apart, a run one day short with today open leads, the sheet's days, Best, what counts and Open Steps; needs stage170 (not applied). program.html, i18n-fa ?v=158. [no news]
+// v497: app files changed (2026-12-17): Within reach, Codex's second round: every monthly target says its unit (steps, days, minutes, sessions, records, weeks) and every month rides in one translation pattern per Gregorian month (no Shamsi month beside a Gregorian one); Full Month in plain words; weekly and cycle streaks restart in their own words; yesterday is a calendar day; a run last counted before yesterday is over and no fallback or older list brings it back; Farsi lines as Codex wrote them. program.html, i18n.js ?v=26 ({g1}, the Persian thousands separator), i18n-fa ?v=160. [no news]
+const CACHE = 'aap-v497';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -937,8 +938,8 @@ const SHELL = [
   '/assets/js/between-sets.js',
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
-  '/assets/js/i18n.js?v=23',
-  '/assets/js/i18n-fa.js?v=159',
+  '/assets/js/i18n.js?v=26',
+  '/assets/js/i18n-fa.js?v=160',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',
