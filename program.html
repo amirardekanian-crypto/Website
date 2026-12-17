@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=25" data-fa="/assets/js/i18n-fa.js?v=161"></script>
+<script src="/assets/js/i18n.js?v=26" data-fa="/assets/js/i18n-fa.js?v=161"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -9667,6 +9667,17 @@
   .cab-sh .tr-strip .cab-bar i { background: var(--k-pow-f); }
   .cab-sh .tr-strip .cab-meta { text-align: start; }
   .cab-sh .tr-left { font: 700 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--ink); text-align: end; }
+  /* Within reach (2026-12-17): a run's days, its best apart from now, and the line on what counts */
+  .cab-sh .tr-go { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 300px; min-height: 48px; margin: 4px 0 0; padding: 0 16px; border: 0; border-radius: 26px; background: var(--ink); color: var(--paper); cursor: pointer;
+    font: 700 var(--fs-body)/1.2 'Barlow', sans-serif; }
+  .cab-sh .tr-go:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .cab-sh .tr-days { display: flex; gap: 5px; width: 100%; }
+  .cab-sh .tr-days i { flex: 1; height: 9px; border-radius: 8px; background: color-mix(in srgb, var(--k-pow-f) 26%, transparent); }
+  .cab-sh .tr-days i.on { background: var(--k-pow-f); }
+  .cab-sh .tr-strip > .tr-left { text-align: start; }
+  .cab-sh .tr-best { font: 500 var(--fs-small)/1.3 'Barlow', sans-serif; color: var(--grey); text-align: start; }
+  .cab-sh .tr-strip .tr-row { align-items: baseline; }
+  .cab-sh p.tr-detail { max-width: 300px; font-size: var(--fs-small); color: var(--grey); }
   .cab-sh .cab-meta.tr-xp { padding: 5px 11px; border-radius: 999px; background: var(--k-str-tint); color: var(--k-str-t); font-weight: 700; }
   .cab-sh .tr-ladder { width: 100%; display: grid; gap: 8px; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--hair); }
   .cab-sh .tr-lad { display: flex; justify-content: center; gap: 4px; }
@@ -20940,14 +20951,20 @@ function achLine(it) {
 // "2 of 3 goals done" the moment one was — the athlete was told the score of a game whose rules had just been taken away.
 function achSub(it) {
   const rule = String(it.rule || it.caption || '');
-  const h = Number(it.have) || 0, n = Number(it.need) || 0;
+  const h = achHave(it), n = Number(it.need) || 0;
   if (!(h > 0)) return rule || achLine(it);                      // nothing done yet: the instruction, and only that
   const num = x => Math.round(x * 100) / 100 >= 1000 ? Math.round(x).toLocaleString('en-US') : String(Math.round(x * 10) / 10);
   const tail = it.test === 'goals' ? h + ' of ' + Math.max(1, n) + ' done' : (n > 1 ? num(h) + ' of ' + num(n) : '');
   if (!tail) return rule || achLine(it);
   return rule ? rule + ' · ' + tail : achLine(it);
 }
-function achPct(it) { const n = Math.max(1, Number(it.need) || 1); return Math.max(0, Math.min(100, Math.round((Number(it.have) || 0) / n * 100))); }
+// What an item stands at NOW for the older lists: a run's, a month's or a cycle's own current figure (never its best: the server's `have` on those is the best ever); 0 when the server has not said.
+function achHave(it) {
+  const c = { kind: 'ach', it: it, have: Number(it.have) || 0, need: Number(it.need) || 0 }, sh = cabShape(c);
+  if (sh === 'run' || sh === 'month' || sh === 'cycle' || sh === '') { const v = cabNow(c); return v == null ? 0 : v; }
+  return c.have;
+}
+function achPct(it) { const n = Math.max(1, Number(it.need) || 1); return Math.max(0, Math.min(100, Math.round(achHave(it) / n * 100))); }
 // ── THE CABINET (2026-10-25; Amir picked direction A of the Emblem Cabinet: "go with your picks"; the look is the block THE CABINET in the sheet) ──
 // Achievements is a cabinet of EMBLEMS. assets/js/emblems.js (window.AAEmblem) draws them, one per achievement and one per tier of the four marks,
 // and a medal for every ten levels; this part decides WHAT is on the shelf and what each one says. Items are achItems() (get_achievements(), stage80)
@@ -21154,7 +21171,7 @@ function cabCell(c, o) {
   const E = cabE();
   const svg = cabSvg(c, o);
   const hl = c.times ? c.times + ' times' : c.day ? cabDay(c.day) : '';
-  let sub = c.kind === 'level' ? c.sub : c.won ? hl : (c.it && c.it.test === 'best_value' && c.have > 0 ? Math.round(c.have) + '% of ' + Math.round(c.need) + '%' : c.need > 1 && c.have > 0 ? cabNum(c.have) + ' of ' + cabNum(c.need) : 'Not yet');
+  let sub = c.kind === 'level' ? c.sub : c.won ? hl : (c.it && c.it.test === 'best_value' && c.have > 0 ? Math.round(c.have) + '% of ' + Math.round(c.need) + '%' : c.need > 1 && cabNow(c) > 0 ? cabNum(cabNow(c)) + ' of ' + cabNum(c.need) : 'Not yet');
   if (o.sub != null) sub = o.sub;
   const lab = (c.kind === 'level' ? c.label : c.short) + '. ' + (c.won || c.reached ? (c.kind === 'level' ? sub : 'Won' + (c.day ? ' ' + cabDay(c.day) : '') + (c.times ? ', ' + c.times + ' times' : '')) : 'Not won yet. ' + sub) + (o.fresh ? '. New' : '');
   const lk = c.kind === 'level' ? !c.reached : !c.won, cls = 'cab-cell' + (lk ? ' is-lk' : '');
@@ -21237,6 +21254,17 @@ var _cabFirstSec = '';
 var CAB_LEFT_MARK = { century: ['session', 'sessions'], held_weeks: ['week in a row', 'weeks in a row'], bests: ['personal record', 'personal records'], comebacks: ['comeback', 'comebacks'] };
 function cabLeft(c) {
   if (!c || c.won || !c.counted || !(c.need > 1)) return '';
+  const sh = cabShape(c);
+  if (sh === '' || sh === 'run' || sh === 'month' || sh === 'cycle') {   // current against best: the figure still going, or nothing said
+    const cur = cabNow(c);
+    if (cur == null || !(cur > 0)) return '';
+    const lf = Math.max(0, Math.ceil(c.need - cur)), un = cabUnitOf(c), n = lf.toLocaleString('en-US');
+    if (!lf) return '';
+    if (sh === 'run') return cabToday(c) ? cabTodayLine(c) : n + ' more ' + (un === 'weeks' ? (lf === 1 ? 'week' : 'weeks') : un === 'cycles' ? (lf === 1 ? 'cycle' : 'cycles') : (lf === 1 ? 'day' : 'days')) + ' in a row';
+    if (sh === 'cycle') return n + ' to go this cycle';
+    const w = { steps: ['step', 'steps'], days: ['day', 'days'], weeks: ['week', 'weeks'], minutes: ['minute', 'minutes'], sessions: ['session', 'sessions'], records: ['record', 'records'] }[un];
+    return w ? n + ' more ' + w[lf === 1 ? 0 : 1] + ' this month' : n + ' to go this month';
+  }
   const left = Math.max(0, Math.ceil(c.need - c.have));
   if (!left) return '';
   let u = null;
@@ -21259,23 +21287,118 @@ function cabLeft(c) {
 function cabLadderKey(c) {
   const i = (c && c.info) || {};
   if (i.ladder) return 'L:' + i.ladder;
+  if (c && c.kind === 'ach' && /^steps_month_/.test(c.id)) return 'L:steps_month';   // 100K, 200K, 300K: the three of one month's Steps
   if (['sessions', 'weeks', 'months', 'bests', 'comebacks'].indexOf(i.fam) >= 0) return 'F:' + i.fam;
   return 'K:' + (c ? c.key : '');
 }
 // Within reach: the ones started and not won, closest to done first (the share done, then the fewest left), one per ladder (the next rung is the nearest
 // on it). Nothing started: the server's own next (get_achievements().next), with its rule and no bar. At most three.
 function cabReach(items) {
-  const open = items.filter(c => !c.won && c.counted && c.need > 1 && c.have > 0 && c.have < c.need);
-  const pc = c => c.have / c.need;
-  open.sort((a, b) => pc(b) - pc(a) || (a.need - a.have) - (b.need - b.have) || a.order - b.order);
+  const open = items.filter(c => { if (c.won || !c.counted || !(c.need > 1)) return false; const cur = cabNow(c); return cur != null && cur > 0 && cur < c.need; });
+  const pc = c => cabNow(c) / c.need;
+  // one it can finish today first, then the share done, then the fewest left
+  open.sort((a, b) => Number(cabToday(b)) - Number(cabToday(a)) || pc(b) - pc(a) || (a.need - cabNow(a)) - (b.need - cabNow(b)) || a.order - b.order);
   const seen = {}, out = [];
   open.forEach(c => { const k = cabLadderKey(c); if (!seen[k]) { seen[k] = 1; out.push(c); } });
   if (!out.length) {
     const nx = MOM_T && MOM_T.ach && MOM_T.ach.next && !MOM_T.ach.next.day ? items.find(c => c.kind === 'ach' && c.id === String(MOM_T.ach.next.id) && !c.won) : null;
-    if (nx) out.push(nx);
+    if (nx && cabNow(nx) != null && (cabShape(nx) === 'total' || cabNow(nx) > 0)) out.push(nx);   // never a run, a month or a cycle that is not going now
   }
   return out.slice(0, 3);
 }
+// ── Within reach, current against best (2026-12-17). The server's `have` on a run or a month is its BEST ever (career_measures() keeps both: `have` the
+// best, `now` the one still going), so before stage170 a streak broken last week still read "6 of 7". Now: shape (run · month · total), now, best and now_d
+// (the day the run was last counted) come from get_achievements(); with no `now` a run or a month is UNKNOWN, never its best dressed as the present.
+var CAB_RUN_T = ['best_run', 'weeks_running', 'days_running', 'weeks_checked_in', 'cycles_running'], CAB_MONTH_T = ['month_sum', 'month_days', 'month_count', 'month_held'], CAB_CYCLE_T = ['kinds_in_cycle'];
+function cabShape(c) {
+  if (!c) return 'total';
+  if (c.kind === 'mark') return c.markId === 'held_weeks' ? 'run' : 'total';
+  const it = c.it || {}, sh = String(it.shape || ''), t = String(it.test || '');
+  if (sh === 'run' || sh === 'month' || sh === 'cycle' || sh === 'total') return sh;
+  if (CAB_RUN_T.indexOf(t) >= 0) return 'run';
+  if (CAB_MONTH_T.indexOf(t) >= 0) return 'month';
+  if (CAB_CYCLE_T.indexOf(t) >= 0) return 'cycle';
+  return t === 'proof' ? '' : 'total';   // a Proof goal may be a streak or a total: only the server says which
+}
+// What it stands at now: a total's count, a run's or a month's current figure; null when the server has not said (never the best).
+function cabNow(c) {
+  const sh = cabShape(c);
+  if (sh === 'total') return c.have;
+  if (c.kind === 'mark') return c.have;
+  const it = c.it || {};
+  if (it.now != null && !isNaN(Number(it.now))) {
+    const v = Math.min(Number(it.now), c.need || Infinity);
+    // a day run last counted before yesterday is over, whatever `now` says
+    if (sh === 'run' && cabUnitOf(c) === 'days' && it.now_d && String(it.now_d).slice(0, 10) < cabYesterdayYmd()) return 0;
+    return v;
+  }
+  if (it.test === 'best_run' || it.test === 'month_held') return c.have;   // those are read as they stand already
+  return null;
+}
+function cabBest(c) {
+  const it = (c && c.it) || {};
+  return it.best != null && !isNaN(Number(it.best)) ? Number(it.best) : null;
+}
+// The word the count is in: days, weeks or steps; '' when the cabinet has no word for it.
+function cabUnitOf(c) {
+  const sh = cabShape(c), it = c.it || {}, t = String(it.test || '');
+  if (sh === 'run') return t === 'cycles_running' ? 'cycles' : c.kind === 'mark' || t === 'weeks_running' || t === 'best_run' || t === 'weeks_checked_in' ? 'weeks' : 'days';
+  if (sh === 'month') {
+    const r = [].concat(it.reads || []).map(String);
+    if (String(c.id).indexOf('steps_month_') === 0) return 'steps';
+    if (t === 'month_days') return 'days';
+    if (t === 'month_held') return 'weeks';
+    if (t === 'month_sum') return r.indexOf('activity_done') >= 0 ? 'minutes' : '';
+    if (t === 'month_count') return r.indexOf('library_session') >= 0 ? 'sessions' : r.indexOf('personal_best') >= 0 ? 'records' : '';
+  }
+  return '';
+}
+function cabYesterdayYmd() { try { const n = new Date(); return ymdLocal(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1)); } catch (e) { return ''; } }   // calendar arithmetic: a day with 23 or 25 hours is still one day
+// A day streak one day short, with today still open: finishing today wins it. Needs the day the run was last counted (now_d): without it nothing is claimed.
+function cabToday(c) {
+  if (cabShape(c) !== 'run' || cabUnitOf(c) !== 'days' || c.won) return false;
+  const cur = cabNow(c), nd = String((c.it && c.it.now_d) || '').slice(0, 10);
+  return cur != null && c.need > 1 && cur === c.need - 1 && !!nd && nd === cabYesterdayYmd();   // the run was counted YESTERDAY, so today is still the one that finishes it
+}
+var CAB_HABIT_WORD = { steps: 'Steps', sleep: 'Sleep', water: 'Water' };
+function cabTodayLine(c) {
+  const w = CAB_HABIT_WORD[c.info && c.info.ladder];
+  return w ? 'Hit your ' + w + ' goal today' : 'One more day. Today finishes it.';
+}
+function cabIsSteps(c) { return !!c && c.kind === 'ach' && ((c.info && c.info.ladder) === 'steps' || /^steps_month_/.test(c.id)) && cabShape(c) !== 'total'; }
+// One line under the numbers on what counts, from the movement rules (docs/rules/movement.md): the daily goal counts the exercise credit, a month adds recorded steps only.
+function cabDetail(c) {
+  const sh = cabShape(c);
+  if (c.kind === 'ach' && sh === 'month' && /^steps_month_/.test(c.id)) return 'Only recorded steps count. Exercise credit is separate.';
+  if (sh === 'run' && cabUnitOf(c) === 'days') return cabIsSteps(c) ? 'Your daily goal includes eligible exercise credit. A missed day breaks the streak.' : 'A missed day breaks the streak.';
+  if (sh === 'total' && c.info && c.info.fam === 'sessions') return 'Your total carries over between training cycles.';
+  return '';
+}
+// The sheet's strip for a run, a month or a cycle. Three different states, never mixed up: UNKNOWN (the server sent no `now`: no strip at all), BROKEN (a run that was going and
+// is at 0 now: "Start again today", its best apart) and ZERO (a month or a cycle that has only just begun: its own 0 of N). A run that never started has nothing to say.
+function cabStripHTML(c, sh, cur, pg, lw) {
+  if (cur == null) return '';
+  const best = cabBest(c), un = cabUnitOf(c), num = x => cabNum(x);
+  const uw = un ? ' ' + un : '';
+  const text = pg ? pg.text : num(0) + ' of ' + num(c.need) + uw;
+  let h = '';
+  if (sh === 'month') h += `<p class="cab-meta tr-scope">${esc(cabMonthName() + ' · ' + text)}</p>`;
+  else if (sh === 'cycle') h += `<p class="cab-meta tr-scope">${esc('This cycle · ' + text)}</p>`;
+  if (cur > 0) {
+    const days = sh === 'run' && un === 'days' && c.need <= 10 ? `<div class="tr-days" aria-hidden="true">${Array.from({ length: c.need }, (_, i) => `<i${i < cur ? ' class="on"' : ''}></i>`).join('')}</div>` : '';
+    h += (lw ? `<b class="tr-left">${esc(lw)}</b>` : '') + (days || (pg ? `<div class="cab-bar" aria-hidden="true"><i style="width:${pg.pct}%"></i></div>` : ''));
+  } else if (sh === 'run' && best != null && best > 0) h += '<b class="tr-left">' + (un === 'weeks' ? 'Start again this week' : un === 'cycles' ? 'Start again this cycle' : 'Start again today') + '</b>';
+  const bt = best != null && best > 0 ? (sh === 'month' ? 'Best month · ' + num(best) + uw : sh === 'cycle' ? 'Best cycle · ' + num(best) : 'Best · ' + num(best) + uw) : '';
+  const cnt = sh === 'run' && cur > 0 && pg ? `<p class="cab-meta">${esc(pg.text)}</p>` : '';
+  if (cnt || bt) h += `<div class="tr-row">${cnt}${bt ? `<small class="tr-best">${esc(bt)}</small>` : ''}</div>`;
+  if (sh === 'month') h += `<small class="tr-best">${esc(cabNextMonthDay())}</small>`;
+  return h ? `<div class="tr-strip">${h}</div>` : '';
+}
+// The calendar month's English name (the Gregorian month the target counts in). Farsi: every line that carries it is ONE text node matched by a pattern per month
+// (scripts/i18n/fa/99-within-reach.json), so the date engine never reads it as a Shamsi month.
+function cabMonthAt(off) { try { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + (off || 0), 1).toLocaleString('en-US', { month: 'long' }); } catch (e) { return ''; } }
+function cabMonthName() { return cabMonthAt(0); }
+function cabNextMonthDay() { return 'New count begins 1 ' + cabMonthAt(1); }
 var CAB_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 // One emblem at a size, a ghost with its lock when it is not won (o.noLock: the ladder's small ones).
 function cabArt(c, px, o) {
@@ -21322,7 +21445,7 @@ function cabReachHTML(items, md) {
     const p = cabProg(c), l = cabLeft(c) || cabRule(c);
     return `<button type="button" class="tr-tile" data-k="${esc(c.key)}" onclick="openEmblem(this.dataset.k)"><span class="tr-ring" style="--done:${p ? p.pct : 0}%">${cabArt(c, 44)}</span>`
       + `<span class="tr-tt"><span class="tr-row"><b>${esc(cabShortOf(c))}</b>${cabXpTag(c)}</span><span class="tr-row"><small>${esc(l)}</small>`
-      + `${c.need > 1 ? `<small class="tr-n">${cabNum(c.have)}/${cabNum(c.need)}</small>` : ''}</span></span></button>`;
+      + `${c.need > 1 ? `<small class="tr-n">${cabShape(c) === 'month' ? Math.round(100 * cabNow(c) / c.need) + '%' : cabNum(cabNow(c)) + '/' + cabNum(c.need)}</small>` : ''}</span></span></button>`;
   }).join('');
   return head + `<div class="tr-box tr-reach">${h}${more ? `<div class="tr-tiles">${more}</div>` : ''}</div>`;
 }
@@ -21406,20 +21529,22 @@ function cabHTML(items) {
 // its step, its name, the rule as one sentence; not won: how far along and what it pays when you win it, and a way to the next session when that is
 // what it asks for; won: the day, what it paid, how many times, and Share it and Tell the crew.
 function cabRule(c) {
+  if (c.kind === 'ach' && c.it && c.it.test === 'month_held') return 'Hold every training week of a calendar month, at least four. It is decided when the month ends.';   // the catalogue own line explains the honour behind it
   if (c.kind === 'ach') return String((c.it && (c.it.rule || c.it.caption)) || '');
   const n = c.n;
   return { held_weeks: `Hold ${n} weeks in a row.`, century: courseEdition() ? `Finish ${n} sessions.` : `Finish ${n} sessions with Amir.`, bests: `Set ${n} personal records.`, comebacks: `Make ${n} comebacks that stuck.` }[c.markId] || '';
 }
 function cabProg(c) {
-  if (!(c.need > 1) || !(c.have > 0)) return null;   // nothing done yet: the rule says what it asks, and a bar at nought says nothing
-  const h = c.have, n = c.need, pct = Math.max(0, Math.min(100, Math.round(h / n * 100)));
+  const cur = cabNow(c);
+  if (!(c.need > 1) || !(cur > 0)) return null;   // nothing done yet (or a run that broke, or no `now` from the server): the rule says what it asks, and a bar at nought says nothing
+  const h = cur, n = c.need, pct = Math.max(0, Math.min(100, Math.round(h / n * 100)));
   if (c.kind === 'ach' && c.it.test === 'best_value') return { pct, text: `Your best lift is up ${Math.round(h)}%. ${Math.round(n)}% gets it.` };
   if (c.kind === 'ach' && c.it.test === 'goals') return { pct, text: `${cabNum(h)} of ${cabNum(n)} done` };
   if (c.kind === 'ach' && c.it.test === 'runs_together') return { pct, text: `${cabNum(h)} of ${cabNum(n)} days with all four` };
   // what the number counts, in a word
   const r = c.kind === 'mark' ? [] : [].concat(c.it.reads || []).map(String), t = c.kind === 'mark' ? '' : c.it.test;
-  const u = c.kind === 'mark' ? c.unit : (t === 'best_run' || t === 'month_held') ? 'weeks' : r.indexOf('month_with_amir') >= 0 ? 'months' : r.indexOf('personal_best') >= 0 ? 'bests'
-    : (r.indexOf('session_finished') >= 0 || r.indexOf('session_finished_early') >= 0) ? 'sessions' : '';
+  const u = cabUnitOf(c) || (c.kind === 'mark' ? c.unit : (t === 'best_run' || t === 'month_held') ? 'weeks' : r.indexOf('month_with_amir') >= 0 ? 'months' : r.indexOf('personal_best') >= 0 ? 'bests'
+    : (r.indexOf('session_finished') >= 0 || r.indexOf('session_finished_early') >= 0) ? 'sessions' : '');
   return { pct, text: `${cabNum(h)} of ${cabNum(n)}${u ? ' ' + u : ''}` };
 }
 function cabSpec(c) {
@@ -21448,15 +21573,23 @@ function openEmblem(key) {
     const line = c.kind === 'mark' ? 'Just reached ' + c.name + '.' : 'Just won ' + c.name + '.' + (c.it && c.it.caption ? ' ' + String(c.it.caption).replace(/\.$/, '') + '.' : '');
     if (crewCanTell()) tail += `<button type="button" class="cab-tell" data-line="${esc(line)}" onclick="crewTellMoment(this)">Tell the crew</button>`;
   } else {
-    // the Trophy Room (2026-12-15): how far along and what is left, on Power's tint, then what it pays as a tag
-    const pg = cabProg(c), left = cabLeft(c), lw = left && (!pg || left !== pg.text) ? left : '';
-    if (pg || lw) tail += `<div class="tr-strip">${pg ? `<div class="cab-bar" aria-hidden="true"><i style="width:${pg.pct}%"></i></div>` : ''}`
-      + `<div class="tr-row">${pg ? `<p class="cab-meta">${esc(pg.text)}</p>` : ''}${lw ? `<b class="tr-left">${esc(lw)}</b>` : ''}</div></div>`;
+    // the Trophy Room (2026-12-15): how far along and what is left, on Power's tint, then what it pays as a tag.
+    // Within reach (2026-12-17): a run or a month shows what is going NOW and its best apart; a broken run says "Start again today"; no `now` from the server, no strip.
+    const sh = cabShape(c), cur = cabNow(c), pg = cabProg(c), left = cabLeft(c), lw = left && (!pg || left !== pg.text) ? left : '';
+    if (sh === 'run' || sh === 'month' || sh === 'cycle') {
+      tail += cabStripHTML(c, sh, cur, pg, lw);
+    } else if (pg || lw) {
+      tail += `<div class="tr-strip">${pg ? `<div class="cab-bar" aria-hidden="true"><i style="width:${pg.pct}%"></i></div>` : ''}`
+        + `<div class="tr-row">${pg ? `<p class="cab-meta">${esc(sh === 'total' && / sessions$/.test(pg.text) ? 'All time · ' + pg.text : pg.text)}</p>` : ''}${lw ? `<b class="tr-left">${esc(lw)}</b>` : ''}</div></div>`;
+    }
     if (c.kind === 'ach' && c.xp > 0) tail += `<p class="cab-meta tr-xp">+${c.xp.toLocaleString('en-US')} XP when you win it</p>`;
+    const dt = cabDetail(c);
+    if (dt) tail += `<p class="cab-sh-p tr-detail">${esc(dt)}</p>`;
     // "Open Next up: Day 3": only for sessions, weeks and months, and only while a plan day is next
     let sid = '';
     try { if (['sessions', 'weeks', 'months'].indexOf(c.sec) >= 0 && !cycleOver()) sid = suggestedDayId() || ''; } catch (e) { sid = ''; }
-    if (sid) tail += `<button type="button" class="cab-go" onclick="cabGo('day', '${esc(sid)}')">Open Next up: Day ${esc(sid)}</button>`;
+    if (sid) tail += `<button type="button" class="cab-go tr-go" onclick="cabGo('day', '${esc(sid)}')">Open Next up: Day ${esc(sid)}</button>`;
+    if (cabIsSteps(c) && cabNow(c) != null) tail += `<button type="button" class="cab-go tr-go" onclick="cabGo('steps')">Open Steps</button>`;
   }
   ov.querySelector('.readiness-modal').innerHTML = `<div class="cab-sh">
     <div class="cab-sh-em${c.won ? '' : ' is-lk'}" role="img" aria-label="${esc(c.name + (c.won ? '' : ', not won yet')).replace(/"/g, '&quot;')}">${c.kind === 'mark' ? E.mark(c.markId, c.tierIdx, { won: c.won }) : E.ach(c.id, { won: c.won })}</div>
@@ -21479,6 +21612,7 @@ function cabLadderHTML(c, all) {
 }
 // The sheet's two buttons: Share it (the emblem's own card, in the share sheet, ‹ Back to this one) and Open Next up (the day).
 function cabGo(what, arg) {
+  if (what === 'steps') { try { openHabSheet('steps'); } catch (e) { closeHistorySheet(); } return; }
   if (what === 'day') { closeHistorySheet(); goTo('home'); openDayView(String(arg)); return; }
   const c = cabItems().find(x => x.key === String(arg)), sp = c && cabSpec(c);
   if (sp) openShareSheet([sp], 0);
@@ -21524,7 +21658,7 @@ function openCourt(kind, focus) {
     + `<span class="ac-w">${esc(momName(i.name))}${hab && i.meaning ? `<i class="ac-kd">${esc(rwMeaningWord(i.meaning))}</i>` : ''}${!done && i.id === nextId ? '<em>Next</em>' : ''}</span>`
     + (done ? `<span class="ac-sub">${esc(i.caption || i.rule || '')}${i.caption || i.rule ? ' · ' : ''}${esc(achDay(i.day))}</span>`
             : `<span class="ac-sub">${esc(achSub(i))}</span>`
-              + (Number(i.have) > 0 && Number(i.need) > 1 ? `<span class="ac-bar" aria-hidden="true"><i style="width:${achPct(i)}%"></i></span>` : ''))
+              + (achHave(i) > 0 && Number(i.need) > 1 ? `<span class="ac-bar" aria-hidden="true"><i style="width:${achPct(i)}%"></i></span>` : ''))
     + `</span></div>`;
   ov.querySelector('.readiness-modal').innerHTML = `
     <div class="readiness-eyebrow">Achievements · ${got.length} of ${items.length}</div>

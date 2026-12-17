@@ -296,14 +296,14 @@
   // ── 3. Looking a string up ──────────────────────────────────────────────────────────────────────────────────────
   function norm(s) { return String(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim(); }
   // Patterns: [regex source, template]. In the template $1..$9 is a capture as it came, {n1} a capture in Persian digits,
-  // {d1} a capture read as a date, {t1} a capture translated in turn (a screen's name inside a sentence). A function
+  // {d1} a capture read as a date, {g1} a number with the Persian thousands separator, {t1} a capture translated in turn (a screen's name inside a sentence). A function
   // gets the match and returns the Farsi.
   function fill(tpl, m) {
     if (typeof tpl === 'function') return tpl(m, { num: faNum, date: dateOf, t: look });
     // A capture kept as it came (a name, an English word) sits in a first-strong isolate inside a Farsi line: "Mina S."
     // kept its full stop on its own side, and a line that starts with one ("Chalk. توی مسیر…") still reads right to left.
     var faT = /[\u0600-\u06FF]/.test(tpl);
-    return tpl.replace(/\{([ndt])(\d)\}|\$(\d)/g, function (all, k, i, j) {
+    return tpl.replace(/\{([ndtg])(\d)\}|\$(\d)/g, function (all, k, i, j) {
       if (j) {
         var c = m[+j] == null ? '' : m[+j];
         if (A.names[norm(c)]) return A.names[norm(c)];   // a person's name inside a sentence ("You cheered Sara today")
@@ -311,6 +311,7 @@
       }
       var v = m[+i] == null ? '' : m[+i];
       if (k === 'n') return faNum(v);
+      if (k === 'g') return faNum(v).replace(/,/g, '\u066C');   // a number with its thousands separator, the Persian one (Within reach, 2026-12-17)
       if (k === 'd') return dateOf(v) || look(v) || v;   // a month alone ("October") is its Shamsi month in the word lists
       var tv = A.keep[norm(v)] ? null : look(v);
       return tv != null ? tv : faT && /[A-Za-z]/.test(v) ? ISO_F + v + ISO_R : v;
