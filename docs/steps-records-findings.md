@@ -6,6 +6,17 @@ Synthetic data throughout. No live athlete data was read. The one live-data chec
 
 ---
 
+## Revision 3 (Codex's last corrections, 2026-12-17)
+
+* The motivation line is short: «۲٬۱۳۳ قدم بیشتر از میانگین ۲۸ روزت» ("2,133 more than your 28-day average").
+* **Best day (record and Share) needs 14 completed days with a number**; before that the row says "Needs 14 days with steps" and there is nothing to share.
+* **Through yesterday vs including today** is said: "Days with steps, through yesterday", a note that averages and comparisons use full days up to yesterday while the best day and totals include today so far, and "Includes today so far" under the total when today has a number.
+* **A month record gives its exact dates**, a year on each (English "1 Nov 2026 – 30 Nov 2026"; Farsi its exact Shamsi days, «۱۰ آبان ۱۴۰۵ – ۹ آذر ۱۴۰۵»), instead of a month name that in Shamsi only mostly fits.
+* **Five-digit figures fit at 320 px** in English and Farsi (the since-card's big numbers step down to the title size under 360 px); a screen test measures every element against the sheet's edge.
+* Engine 79/79, stage172 27/27, screens 116/116.
+
+---
+
 ## Revision 2 (Codex's review, 2026-12-17) — what changed
 
 * **The main Steps sheet is the original again**: logging, chart, run, 7-day summary and shortcuts, plus at most **one quiet line** after the goal (plain text, no box) and the door *Records and progress*. The comparison card is gone from it; today / yesterday, the 28 days and this week / month so far now sit at the top of the records sheet.

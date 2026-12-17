@@ -12,31 +12,31 @@
 
 | `id` | class | line |
 |---|---|---|
-| `demo-banner` | `demo-banner` | 9775 |
-| `loading` | `loading-screen` | 9785 |
-| `error-screen` | `error-screen` | 9792 |
-| `signin-screen` | `signin-screen` | 9805 |
-| `screen-plan` | `screen planlike` | 9877 |
-| `screen-ceiling` | `screen` | 9933 |
-| `screen-weight` | `screen` | 9949 |
-| `screen-habits` | `screen` | 9962 |
-| `screen-achievements` | `screen` | 9978 |
-| `screen-system` | `screen` | 9992 |
-| `screen-workouts` | `screen` | 10007 |
-| `screen-libcat` | `screen` | 10043 |
-| `screen-workout` | `screen` | 10061 |
-| `screen-article` | `screen` | 10098 |
-| `screen-archive` | `screen` | 10115 |
-| `screen-home` | `screen` | 10130 |
-| `screen-crew` | `screen` | 10183 |
-| `screen-crewboard` | `screen` | 10194 |
-| `screen-crewwho` | `screen` | 10202 |
-| `screen-crewplayer` | `screen` | 10213 |
-| `crew-viewer` | `cr-viewer` | 10221 |
-| `screen-inbox` | `screen` | 10225 |
-| `screen-notes` | `screen` | 10235 |
-| `global-tabs` | `global-tabs is-hidden` | 10254 |
-| `hist-overlay` | `readiness-overlay hist-overlay` | 10398 |
+| `demo-banner` | `demo-banner` | 9776 |
+| `loading` | `loading-screen` | 9786 |
+| `error-screen` | `error-screen` | 9793 |
+| `signin-screen` | `signin-screen` | 9806 |
+| `screen-plan` | `screen planlike` | 9878 |
+| `screen-ceiling` | `screen` | 9934 |
+| `screen-weight` | `screen` | 9950 |
+| `screen-habits` | `screen` | 9963 |
+| `screen-achievements` | `screen` | 9979 |
+| `screen-system` | `screen` | 9993 |
+| `screen-workouts` | `screen` | 10008 |
+| `screen-libcat` | `screen` | 10044 |
+| `screen-workout` | `screen` | 10062 |
+| `screen-article` | `screen` | 10099 |
+| `screen-archive` | `screen` | 10116 |
+| `screen-home` | `screen` | 10131 |
+| `screen-crew` | `screen` | 10184 |
+| `screen-crewboard` | `screen` | 10195 |
+| `screen-crewwho` | `screen` | 10203 |
+| `screen-crewplayer` | `screen` | 10214 |
+| `crew-viewer` | `cr-viewer` | 10222 |
+| `screen-inbox` | `screen` | 10226 |
+| `screen-notes` | `screen` | 10236 |
+| `global-tabs` | `global-tabs is-hidden` | 10255 |
+| `hist-overlay` | `readiness-overlay hist-overlay` | 10399 |
 
 ## The named style blocks
 
@@ -134,22 +134,22 @@
 | PLAYERS' WORDS (2026-12-08) | 8691 |
 | PROGRESS, REDESIGN STAGE 4 (Amir, 2026-12-08): the heade | 8758 |
 | PROGRESS → YOUR PLAN (Amir, 2026-12-11: "go live with th | 8808 |
-| PROGRESS SUB-SCREENS, REDESIGN STAGE 4: Personal records | 9390 |
-| THE TOOL PAGES (Amir, 2026-12-11: "start building with y | 9466 |
-| THE TROPHY ROOM (Amir and Codex, 2026-12-15: the approve | 9567 |
-| ONE "HOW HARD" CONTROL (UI-P2-1, Amir's pick B, 2026-12- | 9699 |
-| THREE BUTTON ROLES (UI-P2-2a, 2026-12-10) main: the blac | 9723 |
-| FEWER BLACK BLOCKS (UX P2-1b + UI-P1-2 + UI-P2-2b, Amir  | 9732 |
+| PROGRESS SUB-SCREENS, REDESIGN STAGE 4: Personal records | 9391 |
+| THE TOOL PAGES (Amir, 2026-12-11: "start building with y | 9467 |
+| THE TROPHY ROOM (Amir and Codex, 2026-12-15: the approve | 9568 |
+| ONE "HOW HARD" CONTROL (UI-P2-1, Amir's pick B, 2026-12- | 9700 |
+| THREE BUTTON ROLES (UI-P2-2a, 2026-12-10) main: the blac | 9724 |
+| FEWER BLACK BLOCKS (UX P2-1b + UI-P1-2 + UI-P2-2b, Amir  | 9733 |
 
 ## The functions, by area
 
 ### Boot, sign-in and the saved plan
 
-- `signOutAthlete()` **12668** — Used by the app's own sign-out control.
+- `signOutAthlete()` **12669** — Used by the app's own sign-out control.
 - `courseOfflineRowHTML()` **25756** — The Settings row, under Your course. Nothing off the course edition.
 - `courseDemoBar()` **25828** — The bar: the demo banner's words and its one button, in this mode.
-- also: fetchRetryExpired 10581 · _sb 10606 · _sbReady 10621 · _sbLoad 10637 · _sbForSignIn 10659 · paintPlanOffline 11571
-- dateDemoCycles 11598 · bootStuck 12013 · showSignIn 12516 · signOutSafely 12857 · courseOfflineOn 25630 · courseOfflineDrop 25658
+- also: fetchRetryExpired 10582 · _sb 10607 · _sbReady 10622 · _sbLoad 10638 · _sbForSignIn 10660 · paintPlanOffline 11572
+- dateDemoCycles 11599 · bootStuck 12014 · showSignIn 12517 · signOutSafely 12858 · courseOfflineOn 25630 · courseOfflineDrop 25658
 - courseOfflineWanted 25664 · courseOfflineRestore 25674 · courseOfflineLoad 25693 · courseOfflineSync 25703 · _courseOfflineRun 25709 · courseOfflineBoot 25744
 - courseOfflineRefresh 25750 · courseOfflineInner 25751 · courseOfflinePaint 25759 · courseOfflineGap 25761 · courseOfflineGapHTML 25764 · courseDemoLoad 25836
 - courseDemoFailed 25848 · dateCourseDemo 25859 · courseDemoPrep 25871 · actPreviewHtml 29258 · wsBoot 31860 · themeBoot 37505
@@ -166,8 +166,8 @@
 - `rpeMark()` **35336** — An RPE as text, wrapped in <b class="rpe-over/rpe-under"> when off target.
 - `holdSecWords()` **35593** — "30 s", "4:00": a time in the hold screen's own words
 - `shareLevel()` **41450** — A new level, offered on the finished card when the session took them up one.
-- also: freeInboxMark 11767 · _startHoldTimer 11927 · _stopHoldTimer 11928 · markEarlyStart 14848 · playMark 16199 · markTouched 16655
-- toggleExpand 16715 · habHoldStop 18398 · habXpGuideLines 18881 · habXpPop 19058 · habXpOf 19078 · habDayXp 19094
+- also: freeInboxMark 11768 · _startHoldTimer 11928 · _stopHoldTimer 11929 · markEarlyStart 14849 · playMark 16200 · markTouched 16656
+- toggleExpand 16716 · habHoldStop 18398 · habXpGuideLines 18881 · habXpPop 19058 · habXpOf 19078 · habDayXp 19094
 - habXpHtml 19175 · holdKey 19640 · holdCount 19643 · holdCycleNum 19653 · holdWeeks 19660 · holdState 19673
 - paintHold 19698 · loadHoldCache 19700 · refreshHold 19710 · refreshHoldSoon 19739 · refreshHoldIfOld 19740 · careerKey 19760
 - careerOnT 19761 · careerLevelOf 19766 · careerTruthy 19781 · careerFullLog 19784 · careerEarly 19797 · careerCheckin 19799
@@ -187,8 +187,8 @@
 
 ### Share cards and wins
 
-- also: faTwins 11515 · freeLineHTML 11712 · showInstallOffer 12731 · weekWindow 14853 · winText 15107 · winComparable 15147
-- cycleWins 15158 · srShare 18137 · finShareRec 20431 · playerCardShareOk 20773 · shareIcBtn 20963 · winShareBtn 20964
+- also: faTwins 11516 · freeLineHTML 11713 · showInstallOffer 12732 · weekWindow 14854 · winText 15108 · winComparable 15148
+- cycleWins 15159 · srShare 18136 · finShareRec 20431 · playerCardShareOk 20773 · shareIcBtn 20963 · winShareBtn 20964
 - cabGoalShare 21427 · cabHonShare 21450 · crewInitials 22252 · crewInviteCard 23176 · playerShareHTML 24670 · crewShareCard 24905
 - paintSessionShare 27367 · shareSession 27376 · actCreditShares 28802 · inRetestWindow 29722 · crewInvKey 30881 · crewInvWanted 30882
 - crewInvSeen 30888 · crewInvHTML 30889 · newVerShowing 38371 · winKey 41243 · loadWins 41244 · collectWins 41253
@@ -201,7 +201,7 @@
 - `openNoRpe()` **32577** — Opens the first of them with the set that needs it, its How hard? strip open.
 - `openReadiness()` **33448** — "Change": the card opens again with what was said, until the session starts.
 - `readinessPlanLine()` **33781** — "Today:" line for the session report and the email, or ''.
-- also: onbTarget 13307 · loadStepsTargets 27659 · stepsTargetOn 27679 · mvcTarget 28617 · soreSuggWanted 30839 · paintSoreSugg 30846
+- also: onbTarget 13308 · loadStepsTargets 27659 · stepsTargetOn 27679 · mvcTarget 28617 · soreSuggWanted 30839 · paintSoreSugg 30846
 - wsRpeKey 31622 · wsPickRpe 32291 · noRpeCards 32569 · readinessKey 33303 · loadReadiness 33304 · readinessS 33328
 - readinessBase 33335 · readinessPlan 33341 · pickReadiness 33423 · closeReadiness 33458 · paintReadiness 33523 · openCheckinSheet 33549
 - rpeTargetOn 33724 · dayRpe 33739 · readinessBannerHtml 33796 · rdTarget 33838 · paintWeekTargets 33940 · setAsWritten 33959
@@ -210,10 +210,10 @@
 
 ### The set log, finishing and syncing
 
-- `_enqueueSession()` **11361** — Puts this version of the session in the queue and hands it back.
-- `_sendSession()` **11375** — One call for one entry; true when the server has it.
-- `onbDone()` **13268** — A step of the day's walk is done: so are the ones before it.
-- `sessionWaUrl()` **17589** — End of a session: the day, and whatever they typed in the note, come along.
+- `_enqueueSession()` **11362** — Puts this version of the session in the queue and hands it back.
+- `_sendSession()` **11376** — One call for one entry; true when the server has it.
+- `onbDone()` **13269** — A step of the day's walk is done: so are the ones before it.
+- `sessionWaUrl()` **17590** — End of a session: the day, and whatever they typed in the note, come along.
 - `toggleSessionTimer()` **32998** — Start / Pause / Resume toggle for one day's timer.
 - `finishTimer()` **33045** — Called by Done (finishDay()) - locks the duration in.
 - `reportSig()` **34129** — What the athlete can still change after Done: the rating and the note.
@@ -222,12 +222,12 @@
 - `setRoundDone()` **37266** — One round ticked or not. Returns true when every round is now ticked.
 - `parseSetText()` **39242** — "Set 1: 80 ×5 @8 ✓" -> { w, n, r, d }. Older lines have no ×; n stays null.
 - `histSetLogged()` **39318** — A set counts as done work if anything was recorded on it.
-- also: syncFromCloud 10810 · staleCloudPlan 10934 · carrySet 11018 · stripSetLogSession 11027 · _csqKey 11318 · _csqLoad 11323
-- _csqFullKey 11328 · _csqFullList 11329 · _csqFullPut 11330 · _csqSave 11335 · _csqNotKept 11354 · _csqSess 11358
-- _csqId 11359 · _dequeueSession 11368 · _replayQueue 11384 · _noteFinished 11413 · savePlanCopy 11537 · fmtSavedAt 11557
-- freeWeekDone 11672 · freePlanSave 11717 · sessionUnderway 11819 · _resumeSync 11937 · athleteFromSession 12491 · roadDoneStats 13593
-- dayDoneWeekday 14720 · weekDoneHTML 14730 · weekDoneDays 14883 · unfinishedDays 14916 · closeUnfinished 14937 · unfinishedEnd 14954
-- fileUnfinished 14967 · paintUnfinished 15003 · navSync 17812 · habSaveCfg 18300 · habSaveLog 18306 · habSaveNum 18439
+- also: syncFromCloud 10811 · staleCloudPlan 10935 · carrySet 11019 · stripSetLogSession 11028 · _csqKey 11319 · _csqLoad 11324
+- _csqFullKey 11329 · _csqFullList 11330 · _csqFullPut 11331 · _csqSave 11336 · _csqNotKept 11355 · _csqSess 11359
+- _csqId 11360 · _dequeueSession 11369 · _replayQueue 11385 · _noteFinished 11414 · savePlanCopy 11538 · fmtSavedAt 11558
+- freeWeekDone 11673 · freePlanSave 11718 · sessionUnderway 11820 · _resumeSync 11938 · athleteFromSession 12492 · roadDoneStats 13594
+- dayDoneWeekday 14721 · weekDoneHTML 14731 · weekDoneDays 14884 · unfinishedDays 14917 · closeUnfinished 14938 · unfinishedEnd 14955
+- fileUnfinished 14968 · paintUnfinished 15004 · navSync 17813 · habSaveCfg 18300 · habSaveLog 18306 · habSaveNum 18439
 - habTypeSave 18485 · habDoneOn 18796 · habTickSession 19124 · finNoteAtDone 20367 · paintFinishSummary 20505 · pgSegSync 20669
 - goalSessionDates 20796 · goalLateDone 20845 · progSessionTotal 20861 · openGoalDone 21414 · crewPhSaved 21808 · crewFaceSaved 21836
 - crewPagesSave 23653 · plGameSave 24167 · fpSave 24494 · crewCheerDone 24565 · crewHintDone 24619 · safetySave 25218
@@ -261,7 +261,7 @@
 - `clearAllWeight()` **36571** — Every reading tombstoned in one pass. Never a bare '= {}' - see above.
 - `confirmClearWeight()` **36875** — Two taps, like Reset Session - this erases everything and cannot be undone.
 - `hlHasWeights()` **41396** — Does the card carry kilos the switch can hide? (A cycle's wins can.)
-- also: freeRecord 11638 · ceilingPrevBest 13018 · openStepsRecords 18124 · paintStepsRecords 18130 · stepsRecordsHtml 18150 · finRecordsHTML 20434
+- also: freeRecord 11639 · ceilingPrevBest 13019 · openStepsRecords 18123 · paintStepsRecords 18129 · stepsRecordsHtml 18149 · finRecordsHTML 20434
 - ceilingBwHTML 26592 · recordEvents 29455 · recordCount 29474 · prRecordsOf 29520 · isCountedRecord 29547 · ceilingCardHtml 29573
 - paintCeilingRow 29592 · paintWeightRow 29599 · ceilingSeen 29623 · ceilingBest 29630 · ceilingBack 29749 · returnFromCeiling 29762
 - renderCeiling 29811 · openCeilingAdd 30089 · paintCeilingHits 30135 · openCeilingForm 30161 · paintCeilingForm 30239 · chooseCeilingUnit 30327
@@ -280,8 +280,8 @@
 - `setGuidedPref()` **33677** — The day's two-way pick under its name (.dv-mode), before Start.
 - `showTimer()` **37724** — Shared setup for both entry points above.
 - `timerLeft()` **37898** — Whole seconds left on a running rest, read from the clock.
-- also: onbRestRoom 13287 · addonGuideOf 14776 · betweenCyclesHTML 15248 · paintBetweenFold 15312 · toggleBetweenDays 15322 · paintLiveClocks 15375
-- formatRestLabel 16777 · buildAppGuideCards 17510 · openSystemGuide 19226 · renderSystemGuide 19257 · crewWireStrip 23023 · plGameClean 24076
+- also: onbRestRoom 13288 · addonGuideOf 14777 · betweenCyclesHTML 15249 · paintBetweenFold 15313 · toggleBetweenDays 15323 · paintLiveClocks 15376
+- formatRestLabel 16778 · buildAppGuideCards 17511 · openSystemGuide 19226 · renderSystemGuide 19257 · crewWireStrip 23023 · plGameClean 24076
 - plGameRows 24088 · plGameStart 24145 · plGameOpen 24146 · plGameType 24155 · plGameBlur 24157 · plGamePick 24158
 - plGameSet 24186 · plGameFlush 24196 · plGameRedraw 24241 · openYourGame 24245 · coursePausesOf 25413 · openPauseSheet 25583
 - openTestGuide 26107 · cardGuideTestId 26601 · cardGuideLinkHTML 26606 · wsSessTimer 31630 · wsRestore 31720 · timerKey 32978

@@ -9180,6 +9180,7 @@
   .sr-col > span { font: 600 var(--fs-small)/1.25 'Barlow', sans-serif; color: var(--grey); }
   .sr-col > b { font: 800 var(--fs-display)/1 'Barlow', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
   .sr-col > small { font: 500 var(--fs-small)/1.35 'Barlow', sans-serif; color: var(--grey); }
+  @media (max-width: 359px) { .sr-col > b { font-size: var(--fs-title); } .sr-col { padding: 10px; } }   /* five-digit averages, wider in Persian digits, fit two to a row */
   .sr-chg { margin: 10px 0 0; font: 700 var(--fs-body)/1.3 'Barlow', sans-serif; color: var(--grey); }
   .sr-chg b { color: var(--grey); font-variant-numeric: tabular-nums; } .sr-chg.is-up b { color: var(--k-hab-t); }
   .sr-seg { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8px; }
@@ -18068,8 +18069,6 @@ function stepsRec() {
 }
 const srN = n => mvcNum(Math.round(Number(n) || 0));
 const srDate = (iso, year) => fmtCeilDate(iso) + (year ? ' ' + String(iso).slice(0, 4) : '');   // "17 Dec" or "17 Dec 2026": a whole text node, so Farsi turns it into its Shamsi date
-const SR_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const srMonth = m => SR_MONTHS[+String(m).slice(5, 7) - 1] + ' ' + String(m).slice(0, 4);
 const srSign = x => (x >= 0 ? '+' : '−');
 // A change as one number-only node: "+1,200 · +14%" (no percentage on a base under 1,000: the engine leaves it null)
 // Two bidi-isolated nodes, no "·" between them (the Farsi engine's dot rule leaves a sign and a % in Latin digits). A change under 50 steps or under 1% is "About the same".
@@ -18083,7 +18082,7 @@ function srChgHtml(d) {
 const srUp = d => d && !srSame(d) ? (d.abs > 0 ? 'is-up' : 'is-down') : '';
 function srLine(label, valueHtml, subHtml) { return `<div class="sr-r"><div class="sr-l"><span>${esc(label)}</span>${subHtml ? `<small>${subHtml}</small>` : ''}</div><div class="sr-v">${valueHtml}</div></div>`; }
 const srV = (n, unit) => `<span class="sr-vn"><b dir="ltr">${srN(n)}</b>${unit ? ` <small>${esc(unit)}</small>` : ''}</span>`;
-const srRange = (a, b) => `<span>${esc(srDate(a))}</span> – <span>${esc(srDate(b, true))}</span>`;
+const srRange = (a, b, both) => `<span>${esc(srDate(a, both))}</span> – <span>${esc(srDate(b, true))}</span>`;   // both: a year on each date (a month, in Farsi its exact Shamsi days)
 
 // ── the Steps sheet keeps its own card, chart and shortcuts; this adds ONE quiet line after the goal and the door to the records ───────────────────────────
 function stepsDoorHtml() {
@@ -18114,7 +18113,7 @@ function stepsMotivationHtml(k, done) {
     tie: `Level with your best day: ${N(m.value)} steps.`,
     near: `Your best day is ${N(m.best)} steps. Today is ${N(m.gap)} short.`,
     exceptional: `A big day: ${N(m.value)} steps, well above your usual ${N(m.avg)} a day.`,
-    avg: `${N(m.diff)} more than your 28-day average of ${N(m.avg)} a day.`,
+    avg: `${N(m.diff)} more than your 28-day average`,
     milestone: m.left === 1 ? `1 more day makes ${m.next} in a row.` : `${m.left} more days make ${m.next} in a row.`
   }[m.kind];
   return `<p class="sr-msg" role="status">${esc(T)}</p>`;
@@ -18155,8 +18154,9 @@ function stepsRecordsHtml() {
   const prog = (label, valueHtml, pct) => `<small class="sr-pg"><span>${esc(label)}</span> <span class="sr-pgv">${valueHtml}</span>${pct != null ? `<i class="sr-bar" aria-hidden="true"><i style="width:${Math.max(2, Math.min(100, Math.round(pct)))}%"></i></i>` : ''}</small>`;
   // coverage: where the records start and how many of those days hold a number
   let h = `<div class="mvs-kv"><span>${esc('Steps recorded since')}</span><b><span>${esc(srDate(R.first, true))}</span></b></div>`
-    + `<div class="mvs-kv"><span>${esc('Days with steps')}</span><b>${esc(`${R.cov.recorded} of ${R.cov.days}`)}</b></div>`
-    + `<p class="mvs-note">${esc('A day with no number is never counted as a zero.')}</p>`;
+    + `<div class="mvs-kv"><span>${esc('Days with steps, through yesterday')}</span><b>${esc(`${R.cov.recorded} of ${R.cov.days}`)}</b></div>`
+    + `<p class="mvs-note">${esc('A day with no number is never counted as a zero.')}</p>`
+    + `<p class="mvs-note">${esc('Averages and comparisons use full days up to yesterday. The best day and the totals include today so far.')}</p>`;
   h += stepsCompareHtml(R);
   // ── Records
   h += `<h3 class="sr-h">${esc('Records')}</h3><div class="sr-list">`;
@@ -18167,7 +18167,7 @@ function stepsRecordsHtml() {
       + (R.bestDay.ties > 1 ? ` <span>${esc(`Reached ${R.bestDay.ties} times`)}</span>` : '')
       + (R.highDay ? `<span class="sr-flag">${esc('This is above the 30,000 steps one day can hold now. Worth checking.')}</span>` : '')
       + (t != null && R.bestDay.d !== today ? prog('Today so far', `<b dir="ltr">${N(t)}</b>`, t / R.bestDay.v * 100) : ''));
-  } else h += srLine('Best day', need('Not enough days yet'));
+  } else h += srLine('Best day', need('Needs 14 days with steps'));
   // best 7 days in a row
   h += R.bestRoll7 ? srLine('Best daily average over 7 days in a row', srV(R.bestRoll7.avg, 'steps a day') + srShareBtn('roll7'), srRange(R.bestRoll7.from, R.bestRoll7.to)
     + `<span class="sr-flag">${esc('7 of 7 days recorded')}</span>`
@@ -18180,7 +18180,7 @@ function stepsRecordsHtml() {
       + (R.weekToDate && R.weekToDate.full ? prog('This week so far', `<b dir="ltr">${N(R.weekToDate.now.avg)}</b>`, R.weekToDate.now.avg / R.bestWeek.avg * 100) : ''))
     : srLine('Best daily average in a training week', need('Needs a finished training week with all 7 days recorded'));
   // best calendar month
-  h += R.bestMonth ? srLine('Best daily average in a month', srV(R.bestMonth.avg, 'steps a day') + srShareBtn('month'), `<span>${esc(srMonth(R.bestMonth.month))}</span>`
+  h += R.bestMonth ? srLine('Best daily average in a month', srV(R.bestMonth.avg, 'steps a day') + srShareBtn('month'), srRange(R.bestMonth.month + '-01', A_END(R.bestMonth.month), true)
     + `<span class="sr-flag">${esc(`${R.bestMonth.n} of ${R.bestMonth.len} days recorded`)}</span>`
     + (R.monthToDate && R.monthToDate.ok ? prog('This month so far', `<b dir="ltr">${N(R.monthToDate.now.avg)}</b>`, R.monthToDate.now.avg / R.bestMonth.avg * 100) : ''))
     : srLine('Best daily average in a month', need('Needs a finished month with most days recorded'));
@@ -18189,10 +18189,10 @@ function stepsRecordsHtml() {
     h += srLine('Longest run of days you reached your goal', srV(G.best, G.best === 1 ? 'day in a row' : 'days in a row') + (G.best > 1 ? srShareBtn('streak') : ''),
       (G.best > 1 && G.bestFrom ? srRange(G.bestFrom, G.bestEnd) : '') + prog('Now', `<b dir="ltr">${G.now}</b> <small>${esc(G.now === 1 ? 'day in a row' : 'days in a row')}</small>`, G.best ? G.now / G.best * 100 : null));
     h += srLine('Most days you reached your goal in a month', G.monthBest ? srV(G.monthBest.n, G.monthBest.n === 1 ? 'goal day' : 'goal days') + srShareBtn('goalmonth') : need('None yet'),
-      (G.monthBest ? `<span>${esc(srMonth(G.monthBest.month))}</span>` : '') + (G.monthBest ? prog('This month', `<b dir="ltr">${G.monthNow}</b> <small>${esc(G.monthNow === 1 ? 'goal day' : 'goal days')}</small>`, G.monthNow / G.monthBest.n * 100) : ''));
+      (G.monthBest ? srRange(G.monthBest.month + '-01', A_END(G.monthBest.month), true) : '') + (G.monthBest ? prog('This month', `<b dir="ltr">${G.monthNow}</b> <small>${esc(G.monthNow === 1 ? 'goal day' : 'goal days')}</small>`, G.monthNow / G.monthBest.n * 100) : ''));
     h += srLine('Days you reached your goal', srV(G.total, G.total === 1 ? 'goal day' : 'goal days'), `<span>${esc('Counted from')}</span> <span>${esc(srDate(G.from, true))}</span>`);
   } else h += srLine('Records for days you reached your goal', need(hist ? 'Not available yet: your goal cannot be checked for these days' : 'Not available yet'));
-  if (R.lifetime) h += srLine('Total steps recorded', srV(R.lifetime.steps, 'steps'), `<span>${esc('Since')}</span> <span>${esc(srDate(R.lifetime.from, true))}</span> <span class="sr-flag">${esc(`${R.lifetime.days} days recorded`)}</span>`);
+  if (R.lifetime) h += srLine('Total steps recorded', srV(R.lifetime.steps, 'steps'), `<span>${esc('Since')}</span> <span>${esc(srDate(R.lifetime.from, true))}</span> <span class="sr-flag">${esc(`${R.lifetime.days} days recorded`)}</span>` + (R.todayV != null ? `<span class="sr-flag">${esc('Includes today so far')}</span>` : ''));
   h += `</div><p class="mvs-note">${esc('Averages and totals use the steps you typed. Days you reached your goal follow the goal you had each day, with exercise credit as it counted then.')}</p>`;
   // ── Progress since you started
   h += stepsSinceHtml(R);

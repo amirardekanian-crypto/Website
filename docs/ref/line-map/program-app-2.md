@@ -12,10 +12,10 @@
 
 ### The day screen and the exercise cards
 
-- `dayImgError()` **13487** — Day-card image failed (category file missing) → drop to the green gradient.
-- `closeDayView()` **15460** — Return from a day's workout back to the home overview.
-- `onExerciseRowTap()` **16588** — Tap on the row body (anywhere except inputs/buttons) → toggle expand/collapse.
-- `setFolded()` **16677** — The state change itself, with what has to happen alongside it either way.
+- `dayImgError()` **13488** — Day-card image failed (category file missing) → drop to the green gradient.
+- `closeDayView()` **15461** — Return from a day's workout back to the home overview.
+- `onExerciseRowTap()` **16589** — Tap on the row body (anywhere except inputs/buttons) → toggle expand/collapse.
+- `setFolded()` **16678** — The state change itself, with what has to happen alongside it either way.
 - `achDay()` **21147** — "2026-10-03" → "3 Oct".
 - `cabDay()` **21223** — "3 Aug" (this year) or "3 Aug 2025".
 - `dayTwoWhat()` **28329** — What Day Two offers this morning: { kick, ids } or null.
@@ -23,19 +23,19 @@
 - `foldBarMore()` **33127** — ⋯ on the slim bar: Pause, Guided and Reset on a second row, and back.
 - `toggleNote()` **34428** — Accordion: opening a note closes any other open note on the Coach page.
 - `liveExerciseKeys()` **34615** — Shared by autoResetStaleDays() and migrateCarriedWeights().
-- also: noteBlockFamilies 11507 · notePlanFamilies 11510 · freeDays 11627 · freeDayNo 11631 · foldDigits 12484 · noteNewBest 13028
-- welOpenDayHTML 13109 · welOpenDay 13112 · dayIso 13589 · planNoteHTML 13763 · openStopNote 13841 · cycleDayNo 13866
-- todayDayNo 13872 · _hasWeeklyRx 13895 · _rxOfWeek 13902 · dayTurnCheck 14067 · weekDaysMemo 14097 · weekNoteOf 14127
-- weekNoteNow 14234 · weekNoteLast 14249 · weekNoteHTML 14301 · paintWeekNote 14331 · dayMetaHTML 14436 · dayPlaysRacket 14448
-- dayArtFile 14452 · dayArtPick 14453 · dayArtPlan 14471 · dayArtSrc 14484 · dayImageCategory 14492 · dayKindOf 14513
-- blockKindOf 14526 · dayMoveCount 14551 · dayCardHTML 14556 · dayEstMin 14622 · dayHeadHTML 14633 · suggestedDayId 14666
-- lastTrainedDayId 14685 · homeKindChip 14710 · homeDaysHTML 14747 · paintHomeDays 14765 · dayInProgress 14789 · activeDayId 14801
-- dayIsOptional 14875 · planDayIds 14877 · dayIdIsOptional 14880 · weekSpareDays 14897 · weekCoveredDays 14901 · leastTrainedDay 15296
-- openDayView 15409 · isPrepBlockTitle 15754 · blockCategory 15768 · sameNameBlock 15780 · blockGroupHTML 15789 · parseChips 15826
-- tempoDisplay 15940 · rxOf 15956 · tempoPlain 16055 · renderCoachNote 16124 · toggleNoteMore 16134 · fitNotes 16143
-- renderVideoBlock 16209 · cardDetail 16273 · renderExercise 16279 · cardRoundName 16411 · renderCircuit 16413 · foldCard 16682
-- sideNote 16707 · ckDayLabel 17042 · ckCardKey 17097 · ckAllNotes 17296 · renderNotes 17298 · openCoachCard 17367
-- mvcCreditDays 18003 · habSetDay 18313 · habPeekDay 18326 · habSleepChip 18448 · paintTodayCard 18632 · todayCardHtml 18649
+- also: noteBlockFamilies 11508 · notePlanFamilies 11511 · freeDays 11628 · freeDayNo 11632 · foldDigits 12485 · noteNewBest 13029
+- welOpenDayHTML 13110 · welOpenDay 13113 · dayIso 13590 · planNoteHTML 13764 · openStopNote 13842 · cycleDayNo 13867
+- todayDayNo 13873 · _hasWeeklyRx 13896 · _rxOfWeek 13903 · dayTurnCheck 14068 · weekDaysMemo 14098 · weekNoteOf 14128
+- weekNoteNow 14235 · weekNoteLast 14250 · weekNoteHTML 14302 · paintWeekNote 14332 · dayMetaHTML 14437 · dayPlaysRacket 14449
+- dayArtFile 14453 · dayArtPick 14454 · dayArtPlan 14472 · dayArtSrc 14485 · dayImageCategory 14493 · dayKindOf 14514
+- blockKindOf 14527 · dayMoveCount 14552 · dayCardHTML 14557 · dayEstMin 14623 · dayHeadHTML 14634 · suggestedDayId 14667
+- lastTrainedDayId 14686 · homeKindChip 14711 · homeDaysHTML 14748 · paintHomeDays 14766 · dayInProgress 14790 · activeDayId 14802
+- dayIsOptional 14876 · planDayIds 14878 · dayIdIsOptional 14881 · weekSpareDays 14898 · weekCoveredDays 14902 · leastTrainedDay 15297
+- openDayView 15410 · isPrepBlockTitle 15755 · blockCategory 15769 · sameNameBlock 15781 · blockGroupHTML 15790 · parseChips 15827
+- tempoDisplay 15941 · rxOf 15957 · tempoPlain 16056 · renderCoachNote 16125 · toggleNoteMore 16135 · fitNotes 16144
+- renderVideoBlock 16210 · cardDetail 16274 · renderExercise 16280 · cardRoundName 16412 · renderCircuit 16414 · foldCard 16683
+- sideNote 16708 · ckDayLabel 17043 · ckCardKey 17098 · ckAllNotes 17297 · renderNotes 17299 · openCoachCard 17368
+- mvcCreditDays 18004 · habSetDay 18313 · habPeekDay 18326 · habSleepChip 18448 · paintTodayCard 18632 · todayCardHtml 18649
 - habDayShort 18710 · habDayNum 18715 · habSheetDay 18743 · habDayRunPop 18838 · habTickOn 19129 · sysCard 19239
 - habDaysThisMonth 19364 · habDayLetter 19378 · refreshMomentsIfOld 20720 · noteNew 20723 · paintNote 20727 · openNote 20743
 - goalCardHTML 20967 · tpCardHTML 21006 · cabFoldRow 21373 · cabGoalCard 21410 · cabHonCard 21432 · crewUnfold 22383
@@ -65,13 +65,13 @@
 
 ### Home
 
-- `homeImgError()` **14714** — A picture that failed to load: hide it; the box keeps the kind's tint.
+- `homeImgError()` **14715** — A picture that failed to load: hide it; the box keeps the kind's tint.
 - `openPlayerWeek()` **24041** — A week's sessions, one row each, by date.
-- also: freeWeekNo 11632 · freeWeekStart 11634 · roadLenWeeks 13566 · cycleWeekInfo 13876 · _hasWeekly 13896 · resolveWeek 13922
-- weekNowOf 14013 · weekPlanOf 14032 · weekTurnCheck 14045 · weekHasTest 14104 · weekTilesHTML 14108 · weekDoseHTML 14139
-- weekRowHTML 14154 · openWeekSheet 14167 · paintWeekDoor 14205 · homeWeekHTML 14295 · weekBarHTML 14357 · homeGreetHTML 14365
-- weekLimitsHTML 14388 · homeNextHTML 14736 · cycleOver 15222 · btPickHTML 15276 · paintWeek 15330 · renderHome 15513
-- mvcStepsWeekHtml 18013 · habWeekStripHtml 18719 · habSheetWeekHtml 18844 · habSheetToWeek 18904 · habWeekTableHtml 19382 · finWeekHTML 20495
+- also: freeWeekNo 11633 · freeWeekStart 11635 · roadLenWeeks 13567 · cycleWeekInfo 13877 · _hasWeekly 13897 · resolveWeek 13923
+- weekNowOf 14014 · weekPlanOf 14033 · weekTurnCheck 14046 · weekHasTest 14105 · weekTilesHTML 14109 · weekDoseHTML 14140
+- weekRowHTML 14155 · openWeekSheet 14168 · paintWeekDoor 14206 · homeWeekHTML 14296 · weekBarHTML 14358 · homeGreetHTML 14366
+- weekLimitsHTML 14389 · homeNextHTML 14737 · cycleOver 15223 · btPickHTML 15277 · paintWeek 15331 · renderHome 15514
+- mvcStepsWeekHtml 18014 · habWeekStripHtml 18719 · habSheetWeekHtml 18844 · habSheetToWeek 18904 · habWeekTableHtml 19382 · finWeekHTML 20495
 - paintWeekRun 20623 · crewWeekAch 23275 · plWeekN 23978 · plThisWeek 23986 · playerThisWeekHTML 23992 · courseWeeksOf 25430
 - courseWeeksCore 25436 · homeStartRun 25518 · cdWeekOpen 25815 · testWeekNow 25970 · testCourseWeek 26311 · loadFiveWeeks 27627
 - mvWeekOf 27977 · fiveWeeksHTML 28374 · fwSelWeek 28444 · mvcWeeks 28603 · paintFiveWeeks 28757 · fwWeekOf 28797
@@ -79,33 +79,33 @@
 
 ### Progress and the Game Plan
 
-- `cycleArtImg()` **13464** — A cycle's picture as an <img> for a cover (and, with its scrim, a header).
-- `roadBar()` **13559** — The week bar: one segment per week (12 at most), 'on' of them filled.
-- `togglePlanGoals()` **13751** — "N more goals" opens the rest in place; the choice holds for the visit.
-- `cycleNotStarted()` **14840** — The current cycle when its start date is still ahead, else null.
-- `cycleWaiting()` **14846** — Before the start and not yet started early: Home asks nothing of the week yet.
+- `cycleArtImg()` **13465** — A cycle's picture as an <img> for a cover (and, with its scrim, a header).
+- `roadBar()` **13560** — The week bar: one segment per week (12 at most), 'on' of them filled.
+- `togglePlanGoals()` **13752** — "N more goals" opens the rest in place; the choice holds for the visit.
+- `cycleNotStarted()` **14841** — The current cycle when its start date is still ahead, else null.
+- `cycleWaiting()` **14847** — Before the start and not yet started early: Home asks nothing of the week yet.
 - `hlCycleIdxOf()` **41126** — The dated cycle a calendar day falls in (its index), else -1.
 - `hlCycleSpec()` **41205** — Signed off: the This cycle card's own numbers, past the end date.
-- also: readPlanCopy 11477 · dropPlanCopy 11543 · planAnswerOf 11551 · freePlanRead 11718 · showPlanRefused 11795 · cycleArt 12996
-- cycleArtUrl 13459 · cycleFaceStyle 13470 · cycleImgError 13480 · roadStateOf 13500 · roadIc 13505 · roadList 13523
-- roadDoorHTML 13539 · roadOutcomesOf 13544 · roadHitsOf 13549 · roadReachedOf 13554 · roadDates 13576 · roadArchives 13624
-- planBuildsHTML 13636 · paintPlanBuilds 13647 · planNowHTML 13657 · cycleFacePos 13772 · roadItemHTML 13777 · paintRoad 13814
-- planVersionOf 13916 · adoptPlan 14018 · cycleStartsText 14829 · cycleEarlyKey 14833 · cycleEarlyFrom 14834 · cycleSetOf 15079
-- cycleBestSet 15090 · cycleProgress 15189 · cycLenText 15232 · renderPlan 15483 · plannedReps 16023 · archiveCycleOf 16847
-- pastCycle 16868 · pastCycleLine 16888 · pastCycleList 16895 · paintCyclesRow 16899 · openPastCycles 16913 · pastCycleGo 16928
-- ckCycleIdx 17116 · ckPlanHash 17119 · ckScanPlan 17120 · ckCycleHTML 17179 · plCycle 23977 · playerCycleHTML 24013
+- also: readPlanCopy 11478 · dropPlanCopy 11544 · planAnswerOf 11552 · freePlanRead 11719 · showPlanRefused 11796 · cycleArt 12997
+- cycleArtUrl 13460 · cycleFaceStyle 13471 · cycleImgError 13481 · roadStateOf 13501 · roadIc 13506 · roadList 13524
+- roadDoorHTML 13540 · roadOutcomesOf 13545 · roadHitsOf 13550 · roadReachedOf 13555 · roadDates 13577 · roadArchives 13625
+- planBuildsHTML 13637 · paintPlanBuilds 13648 · planNowHTML 13658 · cycleFacePos 13773 · roadItemHTML 13778 · paintRoad 13815
+- planVersionOf 13917 · adoptPlan 14019 · cycleStartsText 14830 · cycleEarlyKey 14834 · cycleEarlyFrom 14835 · cycleSetOf 15080
+- cycleBestSet 15091 · cycleProgress 15190 · cycLenText 15233 · renderPlan 15484 · plannedReps 16024 · archiveCycleOf 16848
+- pastCycle 16869 · pastCycleLine 16889 · pastCycleList 16896 · paintCyclesRow 16900 · openPastCycles 16914 · pastCycleGo 16929
+- ckCycleIdx 17117 · ckPlanHash 17120 · ckScanPlan 17121 · ckCycleHTML 17180 · plCycle 23977 · playerCycleHTML 24013
 - planLangOf 25208 · testCycleNow 25975 · testBaseCycles 26280 · yoyoPlan 26620 · currentCycle 29714 · lessonsPlan 31093
 - updateProgress 32928 · currentCycleData 33713 · currentCycleNames 36467 · paintRoadQuiet 39629 · openWhyPlan 40707 · hlCycleOf 41136
 - hlRoadSpec 41215 · hlCycleSpecs 41231 · hlPastCycles 41820 · hlPastCycleSpec 41841 · inboxShowPlan 42396
 
 ### The Library
 
-- `ckThreadHTML()` **17191** — The thread's HTML and whether it has anything in it.
-- `goLibrary()` **17942** — Bottom-nav "Library" tap → the last pane used on this phone, at the top.
+- `ckThreadHTML()` **17192** — The thread's HTML and whether it has anything in it.
+- `goLibrary()` **17943** — Bottom-nav "Library" tap → the last pane used on this phone, at the top.
 - `libImgError()` **30707** — A picture that fails to load leaves the shelf's glossy object in its place.
 - `libPicInner()` **30710** — One picture box: the kind's tint and one glossy object (no text on a picture).
-- also: freeInboxRead 11765 · articleArt 12966 · wnIsRead 14288 · wnReadFromCoach 14289 · ckThread 17050 · libPaneStored 17926
-- renderLibrary 17935 · emblemsReady 21202 · pushReady 25071 · openTestReady 26068 · recArticle 28231 · recReady 28283
+- also: freeInboxRead 11766 · articleArt 12967 · wnIsRead 14289 · wnReadFromCoach 14290 · ckThread 17051 · libPaneStored 17927
+- renderLibrary 17936 · emblemsReady 21202 · pushReady 25071 · openTestReady 26068 · recArticle 28231 · recReady 28283
 - openLwArticle 28289 · showLibPane 30471 · setLibPane 30486 · loadLibCounts 30525 · ensureLibManifests 30558 · _loadLibManifests 30563
 - libCatLook 30626 · libQuery 30629 · libEnTitle 30635 · libHay 30639 · libAllWorkouts 30655 · libWorkoutPic 30697
 - libCatPic 30703 · libKitShort 30711 · libSubHtml 30713 · libTileHtml 30721 · libPlain 30753 · libReadItems 30761
@@ -121,7 +121,7 @@
 - `crewMnBody()` **22899** — What is sent: the words as written, each name still whole as its token.
 - `crewCheerFail()` **24599** — A refusal in words. A person who has left is gone from this phone too.
 - `crewPostOne()` **42497** — Post one (87 C): the composer with the theme as its prompt.
-- also: freeCrewTab 11722 · renderCrewLocked 11729 · crewKeepKey 21799 · crewPhStore 21807 · crewPhKeep 21811 · crewSweepPhotos 21815
+- also: freeCrewTab 11723 · renderCrewLocked 11730 · crewKeepKey 21799 · crewPhStore 21807 · crewPhKeep 21811 · crewSweepPhotos 21815
 - crewFaceKey 21834 · crewFaceStore 21835 · crewFaceKeep 21840 · crewFaceDrop 21849 · crewFacesSweep 21861 · crewFacesClear 21876
 - crewB64Blob 21883 · crewFaceImg 21889 · crewFaceData 21896 · crewFaceShow 21898 · crewFaceNeeds 21910 · crewFaceAsk 21912
 - crewFacePump 21918 · crewWireFaces 21948 · crewAccountFace 21957 · crewEmojiIcon 21984 · crewEmojiWord 21985 · crewKey 21986
@@ -173,10 +173,10 @@
 - `yyBack()` **26784** — Back and ✕ (topLayer()): a running test asks two taps; anything else closes.
 - `firstServeSheetOpen()` **30977** — The sheet, when it is the page on screen, follows the steps as they tick.
 - `initSheetBars()` **40029** — A sheet's scroll joins its row to the page.
-- also: setupCloudBackup 11238 · openHelp 12839 · onbKey 13253 · onbState 13254 · onbSeenMany 13258 · onbSeen 13266
-- onbTourList 13270 · onbVeteran 13274 · onbRing 13283 · onbSkipTour 13289 · onbReplay 13291 · onbTabLeave 13427
-- paintTabTile 13431 · archiveBack 16930 · subBack 17613 · tabOf 17616 · goTo 17633 · topLayer 17775
-- initBackNav 17824 · initSheetSwipe 17857 · habSheetHtml 18765 · habSheetToList 18905 · openHabSheet 18912 · paintHabSheet 18930
+- also: setupCloudBackup 11239 · openHelp 12840 · onbKey 13254 · onbState 13255 · onbSeenMany 13259 · onbSeen 13267
+- onbTourList 13271 · onbVeteran 13275 · onbRing 13284 · onbSkipTour 13290 · onbReplay 13292 · onbTabLeave 13428
+- paintTabTile 13432 · archiveBack 16931 · subBack 17614 · tabOf 17617 · goTo 17634 · topLayer 17776
+- initBackNav 17825 · initSheetSwipe 17858 · habSheetHtml 18765 · habSheetToList 18905 · openHabSheet 18912 · paintHabSheet 18930
 - sysBack 19227 · onPlayer 22011 · achDetailSheet 23413 · openPlayer 23686 · playerBack 23702 · openPlayerScreen 23709
 - playerSportLine 23786 · playerTilesHTML 23808 · openPlayerTrophy 23862 · playerHonRow 23872 · playerPartnerHTML 23908 · playerFactsHTML 24124
 - playerHTML 24287 · playerJoin 24332 · playerLoadingHTML 24337 · renderPlayerPage 24342 · playerNewHTML 24676 · playerCheerHTML 24679
@@ -193,7 +193,7 @@
 
 - `habPeekWellHtml()` **18757** — The closed day's well: what it was, and the goal. Nothing to press.
 - `habRunMilestone()` **18800** — The runs worth a bigger moment, and what they are called.
-- also: habitsAtAdd 17626 · habViewOf 17972 · habRaw 18008 · habKeyCfg 18251 · habKeyLog 18252 · habOn 18255
+- also: habitsAtAdd 17627 · habViewOf 17973 · habRaw 18009 · habKeyCfg 18251 · habKeyLog 18252 · habOn 18255
 - habLoad 18259 · habSetVal 18339 · habTap 18371 · habStepOnce 18385 · habStepDown 18404 · habStepClick 18425
 - habBump 18430 · habTypeOpen 18459 · habParseNum 18472 · habTypeKey 18493 · habObjDefs 18545 · habLook 18550
 - habObjSvg 18551 · habN 18558 · habFacts 18566 · habCompact 18580 · habDateWords 18588 · habTileHtml 18594
@@ -205,32 +205,32 @@
 
 ### Video and pictures
 
-- `loadInlineVideo()` **16755** — Replace the video placeholder with a YouTube iframe (inline playback).
-- also: getVideoUrl 11447 · ytVideoId 16728 · ytIsShort 16734 · ytWatchUrl 16739 · stopInlineVideos 16747 · handlePlayVideo 16786
+- `loadInlineVideo()` **16756** — Replace the video placeholder with a YouTube iframe (inline playback).
+- also: getVideoUrl 11448 · ytVideoId 16729 · ytIsShort 16735 · ytWatchUrl 16740 · stopInlineVideos 16748 · handlePlayVideo 16787
 - openFacePhoto 24427 · applyTestSets 26040 · yyTone 26643 · actIcon 27717 · actIconHtml 27725 · mvcItemIcon 28575
 - hlWirePhoto 41563 · hlPhotoUI 41586 · hlPhotoOff 41597 · hlUsePhoto 41603 · hlPhotoPick 41610 · hlPhotoState 41674
 
 ### Reminders and push
 
-- also: _pushSnapshot 10757 · acctPushVal 12722 · pushLang 25085 · pushRefreshQuiet 26811 · pushLoadMe 26819 · openPushSettings 26842
+- also: _pushSnapshot 10758 · acctPushVal 12723 · pushLang 25085 · pushRefreshQuiet 26811 · pushLoadMe 26819 · openPushSettings 26842
 - openPushSettingsPage 26894 · pushTurnOn 26896 · pushAsked 26922 · pushWorthAsking 26926 · pushTurnOnHere 26930 · pushAsk 26954
 - pushAskOnInstall 26968 · pushTurnOff 26979 · pushToggleKind 26986 · pushSetHour 26993 · pushBumpHour 26999 · alertPushSend 38105
 
 ### Talking to the server
 
-- also: progToken 10918 · reloadNewVersion 11891 · loadStepsHistory 18039 · loadMomentsCache 20689 · partnerPct 23887 · safetyLoad 25214
+- also: progToken 10919 · reloadNewVersion 11892 · loadStepsHistory 18040 · loadMomentsCache 20689 · partnerPct 23887 · safetyLoad 25214
 - testsLoad 25948 · heightLoad 26471 · loadNamesFa 26793 · lessonsLoad 31076 · _wsLoadChecks 32042 · _lsqLoad 32243
 - _rpqLoad 32740 · loadState 34838 · loadWt 36561 · loadHistory 39633 · loadNews 42160 · bookLoadCache 42546
 - loadAnswerBook 42550 · wordsDraftLoad 42844
 
 ### Formatting and small helpers
 
-- `toggleRoundSteps()` **16810** — A working circuit item's steps, behind its How to do it line (2026-10-11).
-- `ckDate()` **17041** — A local calendar day from 'YYYY-MM-DD…', or null.
+- `toggleRoundSteps()` **16811** — A working circuit item's steps, behind its How to do it line (2026-10-11).
+- `ckDate()` **17042** — A local calendar day from 'YYYY-MM-DD…', or null.
 - `parseRoundCount()` **37224** — Parse a round count out of a rounds string ("×3 Rounds" → 3). Min 1.
-- also: parseCompleted 10923 · completedDate 10930 · normExName 11432 · waitingToSend 12683 · ypNum 13710 · _awaitingFile 14929
-- rescueRate 15039 · cycDate 15240 · parseDurationToSec 15800 · escHtml 15920 · renderNumLine 16077 · numLineText 16094
-- roundNameOf 16405 · roundWord 16406 · renderRoundCues 16828 · copyCoachNumber 17162 · srDate 18070 · achPct 21177
+- also: parseCompleted 10924 · completedDate 10931 · normExName 11433 · waitingToSend 12684 · ypNum 13711 · _awaitingFile 14930
+- rescueRate 15040 · cycDate 15241 · parseDurationToSec 15801 · escHtml 15921 · renderNumLine 16078 · numLineText 16095
+- roundNameOf 16406 · roundWord 16407 · renderRoundCues 16829 · copyCoachNumber 17163 · srDate 18071 · achPct 21177
 - cabNum 21227 · _csDate 25347 · testNum 25931 · testFmt 25932 · moveCapOn 27744 · fpCtx 28128
 - fpOnDate 28304 · fwNum 28465 · mvcNum 28577 · actStepsNum 29200 · recNum 29450 · paintNumbers 29603
 - fmtCeilDate 29680 · _wsSlug 31572 · normDigits 35945 · prescribedReps 36006 · setRoundsAll 37261 · updateRing 38422

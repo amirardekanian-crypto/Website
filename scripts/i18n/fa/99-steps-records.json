@@ -14,10 +14,8 @@
     "on the same days last month": "نسبت به همین روزهای ماه پیش",
     "Enter your steps on a few days and your records start here.": "قدم‌هات رو چند روز وارد کن تا رکوردهات از همین‌جا شروع بشن.",
     "Steps recorded since": "قدم‌هات ثبت شده از",
-    "Days with steps": "روزهای دارای قدم",
     "A day with no number is never counted as a zero.": "روزی که عددی براش وارد نشده، هیچ‌وقت صفر حساب نمی‌شه.",
     "Records": "رکوردها",
-    "Not enough days yet": "هنوز روز کافی نیست",
     "steps a day": "قدم در روز",
     "Needs 7 days in a row with steps": "باید قدمِ ۷ روز پشت‌سرهم وارد شده باشه",
     "Needs a finished month with most days recorded": "یه ماهِ کامل لازمه که قدمِ بیشتر روزهاش وارد شده باشه",
@@ -70,16 +68,16 @@
     "First 28 days from that session": "۲۸ روز اول بعد از اون جلسه",
     "We could not read your first recorded session, so this starts with your earliest 28 days that hold enough steps.": "اولین جلسهٔ ثبت‌شده‌ت رو پیدا نکردیم، برای همین از اولین ۲۸ روزی شروع می‌کنیم که قدم کافی توش وارد شده.",
     "You began entering steps after your first recorded session, so this starts with your earliest 28 days that hold enough steps.": "بعد از اولین جلسهٔ ثبت‌شده شروع کردی قدم وارد کنی، برای همین از اولین ۲۸ روزی شروع می‌کنیم که قدم کافی توش وارد شده.",
-    "Few days were recorded in the first 28 days after your first session, so this starts with the earliest 28 days that hold enough steps.": "توی ۲۸ روز اول بعد از اولین جلسه قدمِ کمی وارد شده، برای همین از اولین ۲۸ روزی شروع می‌کنیم که قدم کافی توش وارد شده."
+    "Few days were recorded in the first 28 days after your first session, so this starts with the earliest 28 days that hold enough steps.": "توی ۲۸ روز اول بعد از اولین جلسه قدمِ کمی وارد شده، برای همین از اولین ۲۸ روزی شروع می‌کنیم که قدم کافی توش وارد شده.",
+    "Days with steps, through yesterday": "روزهای دارای قدم، تا دیروز",
+    "Averages and comparisons use full days up to yesterday. The best day and the totals include today so far.": "میانگین‌ها و مقایسه‌ها از روزهای کامل تا دیروز ساخته می‌شن. بهترین روز و مجموع‌ها امروز تا الان رو هم شامل می‌شن.",
+    "Needs 14 days with steps": "قدمِ ۱۴ روز لازمه",
+    "Includes today so far": "امروز تا الان هم حساب شده"
   },
   "patterns": [
     [
       "Your best day is ([\\d,٬]+) steps\\. Today is ([\\d,٬]+) short\\.",
       "بهترین روزت {n1} قدمه. امروز {n2} قدم کمتره."
-    ],
-    [
-      "([\\d,٬]+) more than your 28-day average of ([\\d,٬]+) a day\\.",
-      "{n1} قدم بیشتر از میانگین ۲۸ روزه‌ت، که {n2} قدم در روزه."
     ],
     [
       "1 more day makes ([\\d,٬]+) in a row\\.",
@@ -112,6 +110,10 @@
     [
       "([\\d,٬]+) of ([\\d,٬]+) days recorded",
       "{n1} روز از {n2} روز ثبت شده"
+    ],
+    [
+      "([\\d,٬]+) more than your 28-day average",
+      "{n1} قدم بیشتر از میانگین ۲۸ روزت"
     ]
   ]
 }

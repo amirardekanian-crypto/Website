@@ -75,7 +75,7 @@ const noSideways = p => p.evaluate(() => { const m = document.querySelector('#hi
       await settle(p);
       const m1 = await p.evaluate(() => [...document.querySelectorAll('#hb-sheet .sr-msg')].map(e => e.innerText.replace(/\s+/g, ' ').trim()));
       ok('at most one line', m1.length, 1);
-      yes('12,000 against a usual of about 10,000: the average, never the record', /more than your 28-day average of 9,867 a day/.test(m1[0] || ''), m1[0]);
+      ok('12,000 against a usual of about 10,000: the average, short, never the record', m1[0], '2,133 more than your 28-day average');
       ok('the line is quiet: plain text, no box, no heading', await p.evaluate(() => { const e = document.querySelector('#hb-sheet .sr-msg'); return e.children.length + '|' + getComputedStyle(e).backgroundColor; }), '0|rgba(0, 0, 0, 0)');
       // 20,500: close to the best day (21,000)
       await p.evaluate(() => habSetVal('steps', 20500));
@@ -113,6 +113,8 @@ const noSideways = p => p.evaluate(() => { const m = document.querySelector('#hi
       yes('the comparisons are in the records, not on the main sheet', /Compared with before/.test(t) && /Today so far/.test(t) && /Daily average · last 28 full days/.test(t) && /on the 28 days before|About the same/.test(t), t.slice(0, 900));
       for (const k of ['Best day', 'Best daily average over 7 days in a row', 'Best daily average in a training week', 'Best daily average in a month', 'Longest run of days you reached your goal', 'Most days you reached your goal in a month', 'Days you reached your goal', 'Total steps recorded']) yes('the record is there: ' + k, t.includes(k));
       yes('a weekly record says all 7 days are recorded, and a month says how many', /7 of 7 days recorded/.test(t) && /\d+ of \d+ days recorded/.test(t));
+      yes('a month record gives its exact dates (first to last day, a year on each)', /Best daily average in a month 1 Nov 2026 – 30 Nov 2026/.test(t), t.slice(500, 1500));
+      yes('recorded days are said through yesterday', /Days with steps, through yesterday 110 of 120/.test(t) && /totals include today so far/.test(t), t.slice(0, 500));
       yes('goal days say where they are counted from', /Counted from \d{1,2} [A-Z][a-z]{2} \d{4}/.test(t), t);
       yes('the best day is 21,000 and it has a date', /Best day \d{1,2} [A-Z][a-z]{2} \d{4} 21,000 steps/.test(t), t.slice(300, 600));
       yes('no NaN, undefined or null on the sheet', !/NaN|undefined|null/.test(t), t);
@@ -145,7 +147,8 @@ const noSideways = p => p.evaluate(() => { const m = document.querySelector('#hi
       const { ctx, p } = await open(browser, { log, hist: histFor(log, 5) });
       await openRecords(p);
       const t = await sheetText(p);
-      yes('five days: a best day, no best month, no best 7 days in a row', /Best day \d{1,2} [A-Z][a-z]{2} \d{4} 11,000 steps/.test(t) && /Needs a finished month/.test(t) && /Needs 7 days in a row/.test(t), t.slice(0, 700));
+      yes('five days: no best day (14 days first), no best month, no best 7 days in a row, and nothing to share', /Best day Needs 14 days with steps/.test(t) && /Needs a finished month/.test(t) && /Needs 7 days in a row/.test(t) && !/Best day[^A-Z]*Share/.test(t), t.slice(0, 700));
+      ok('and no Share button for the best day', await p.evaluate(() => { srShare('day'); return !!document.getElementById('hl-title'); }), false);
       yes('progress since starting says it opens later; it never invents a comparison', /cannot overlap/.test(t) && !/Latest 28 full days \d/.test(t), t);
       await p.evaluate(() => habSetVal('steps', 12000));
       await openSteps(p);
@@ -181,7 +184,7 @@ const noSideways = p => p.evaluate(() => { const m = document.querySelector('#hi
       const { ctx, p } = await open(browser, { log, hist: undefined });
       await openRecords(p);
       const t = await sheetText(p);
-      yes('best day and best month still work from the typed steps', /Best day \d{1,2} [A-Z][a-z]{2} \d{4} 21,000 steps/.test(t) && /Best daily average in a month [A-Z][a-z]+ \d{4}/.test(t), t.slice(0, 500));
+      yes('best day and best month still work from the typed steps', /Best day \d{1,2} [A-Z][a-z]{2} \d{4} 21,000 steps/.test(t) && /Best daily average in a month 1 Nov 2026 – 30 Nov 2026/.test(t), t.slice(0, 500));
       yes('goal-day records are not available, and say so', /Records for days you reached your goal Not available yet/.test(t) && !/Longest run of days/.test(t), t.slice(300, 800));
       yes('the training week is not available, and says so', /Best daily average in a training week Not available yet/.test(t), t);
       yes('progress since starting coaching names an earliest reliable baseline, never the coaching start', /Your first 28 days with steps/.test(t) && /could not read your first recorded session/.test(t), t);
@@ -213,6 +216,7 @@ const noSideways = p => p.evaluate(() => { const m = document.querySelector('#hi
       yes('a change in Farsi: each sign and number is isolated left to right, Persian digits, the percent is ٪, in brackets', /\u2066[+−][۰-۹٬]+\u2069/.test(chg) && /\u2066\([+−][۰-۹٬]+٪\)\u2069/.test(chg), chg);
       const left2 = t2.match(/[A-Za-z]{3,}/g);
       yes('no English word left on the records sheet', !left2 || left2.every(w => /^(Barlow)$/.test(w)), left2 && left2.join(','));
+      yes('Farsi: a month record shows its exact Shamsi days', /بهترین میانگین روزانه در یک ماه ۱۰ آبان ۱۴۰۵ – ۹ آذر ۱۴۰۵/.test(t2), t2.slice(600, 1400));
       yes('digits are Persian', !/[0-9]/.test(t2), (t2.match(/[0-9]+/g) || []).join(','));
       ok('no sideways scroll at 320 px (records)', await noSideways(p), true);
       ok('no console error', p.errs.length, 0);
@@ -263,6 +267,26 @@ const noSideways = p => p.evaluate(() => { const m = document.querySelector('#hi
       await b1.ctx.close();
     }
 
+    // ── 6c. five-digit figures at 320 px: nothing is wider than the sheet, in English and in Farsi (Persian digits are wider) ────
+    for (const fa of [false, true]) {
+      const big = {};
+      for (let i = 120; i >= 1; i--) if (i % 11) big[at(-i)] = { steps: i <= 28 ? 29800 - (i % 5) * 100 : 12500 + (i % 7) * 150 };
+      const { ctx, p } = await open(browser, { log: big, hist: histFor(big, 119), w: 320, fa });
+      await p.evaluate(() => habSetVal('steps', 29999));
+      await openRecords(p);
+      const wide = await p.evaluate(() => {
+        const m = document.querySelector('#hist-overlay.visible .readiness-modal'), mr = m.getBoundingClientRect(), bad = [];
+        m.querySelectorAll('.sr-sheet *').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && (r.right > mr.right + 1 || r.left < mr.left - 1)) bad.push(e.className + ':' + Math.round(r.left) + '-' + Math.round(r.right)); });
+        const clip = [...m.querySelectorAll('.sr-t b, .sr-v b, .sr-col > b')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent);
+        return { bad: bad.slice(0, 6), clip };
+      });
+      ok(`five-digit figures fit at 320 px (${fa ? 'Farsi' : 'English'}): nothing past the sheet's edge, nothing clipped`, wide, { bad: [], clip: [] });
+      const t = await sheetText(p);
+      yes(`the five-digit figures are really on the sheet (${fa ? 'fa' : 'en'})`, fa ? /۲۹٬۹۹۹/.test(t) : /29,999/.test(t), t.slice(0, 400));
+      if (OUT) { const el = await p.$('#hist-overlay .readiness-modal'); if (el) await el.screenshot({ path: path.join(OUT, `steps-records-320-fivedigit-${fa ? 'fa' : 'en'}.png`) }); }
+      await ctx.close();
+    }
+
     // ── 7. 320 and 390 px, light and dark: nothing runs off the side; screenshots for review ─────────────────────────────────────
     for (const w of [320, 390]) for (const dark of [false, true]) for (const fa of [false, true]) {
       const log = longLog(), hist = histFor(log, 119);
@@ -276,6 +300,7 @@ const noSideways = p => p.evaluate(() => { const m = document.querySelector('#hi
       await H.until(p, () => !!document.querySelector('.sr-sheet'), 3000);
       await settle(p);
       ok(`${tag}: the records sheet does not scroll sideways`, await noSideways(p), true);
+      yes(`${tag}: totals say they include today so far`, /Includes today so far|امروز تا الان هم حساب شده/.test(await sheetText(p)));
       const tiny = await p.evaluate(() => [...document.querySelectorAll('.sr-sheet button, #hb-sheet .hbs-all2')].filter(b => b.getBoundingClientRect().height < 40).map(b => b.className + ':' + Math.round(b.getBoundingClientRect().height)));
       ok(`${tag}: every button is at least 40 px tall`, tiny, []);
       if (OUT) { const el = await p.$('#hist-overlay .readiness-modal'); if (el) await el.screenshot({ path: path.join(OUT, `steps-records-${tag}.png`) }); }

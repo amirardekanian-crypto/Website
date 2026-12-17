@@ -29,7 +29,9 @@ const histOf = (days, extra) => Object.assign({ v: 1, g: 10000, gfrom: '2026-01-
 {
   const r = comp(run(10, () => 9000));
   ok('ten days: the 7-day average speaks, the 28-day comparison does not', [r.cmp.w7 === null, r.cmp.w28, r.since.status], [true, null, 'soon']);
-  ok('ten days: no record against so few days (a first result is a baseline, not a record)', [r.bestDay.v, r.bestBefore], [9000, null]);
+  ok('ten days: no best day and no record against so few days (14 completed days first: a baseline, not a record)', [r.bestDay, r.bestBefore], [null, null]);
+  ok('fourteen completed days: the best day is there', comp(run(14, () => 9000)).bestDay.v, 9000);
+  ok('thirteen completed days and today: still not', comp(Object.assign(run(13, () => 9000), { [T]: 12000 })).bestDay, null);
   ok('ten days: no best month, no best 7 days that is not finished, no goal days without the server', [r.bestMonth, r.goal], [null, null]);
   ok('coverage names where it starts and how many of its days hold a number', r.cov, { from: d(10), days: 10, recorded: 10 });
   const one = comp({});

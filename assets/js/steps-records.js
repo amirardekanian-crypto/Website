@@ -75,9 +75,11 @@
       if (!best || v > best.v) { best = { v, d }; ties = 1; } else if (v === best.v) ties++;
       if (d < today && (!bestBefore || v > bestBefore.v)) bestBefore = { v, d };
     });
-    out.bestDay = best ? Object.assign({ ties }, best) : null;
-    out.highDay = !!(best && best.v > ENTRY_LIMIT);   // above what one day can hold in the app today: kept, and the sheet says to check it
-    out.bestBefore = bestBefore && days.filter(d => d < today).length >= MIN.near ? bestBefore : null;   // a first result is a baseline, not a record
+    // A best day is said (and shared) only from 14 completed days with a number: before that it is a baseline, not a record.
+    const enough = days.filter(d => d < today).length >= MIN.near;
+    out.bestDay = best && enough ? Object.assign({ ties }, best) : null;
+    out.highDay = !!(out.bestDay && best.v > ENTRY_LIMIT);   // above what one day can hold in the app today: kept, and the sheet says to check it
+    out.bestBefore = bestBefore && enough ? bestBefore : null;   // a first result is a baseline, not a record
 
     // ── best rolling 7 days: seven completed days in a row, every one with a number ──────────────────────
     let roll = null;

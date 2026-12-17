@@ -12,15 +12,15 @@
 
 ### Everything else
 
-- `completedHere()` **10932** — Finished, and finished on the program that is on screen now.
-- `swTookOver()` **11867** — A new worker claimed this page. Nothing is stale behind a first install.
-- `paintNewVersion()` **11874** — The note box in the middle of the screen, in clay, once it can be said.
-- `_pullOnce()` **11918** — One capped pull. If the cap wins, the answer is thrown away when it lands.
-- `wnOpen()` **14350** — The one line, tapped: the whole note again, until Got it.
-- `renderInlineCues()` **16152** — Cues - green line for good, red line for bad, no icons. Clean.
-- `renderSteps()` **16183** — "You need" and the numbered steps, or nothing when the entry has no steps yet.
-- `onCheckBoxTap()` **16604** — Tap on the check circle → toggle completion (existing behavior)
-- `paintArchiveCover()` **16933** — The cover's lines. 'art' is a picture's address or '' (the plain green).
+- `completedHere()` **10933** — Finished, and finished on the program that is on screen now.
+- `swTookOver()` **11868** — A new worker claimed this page. Nothing is stale behind a first install.
+- `paintNewVersion()` **11875** — The note box in the middle of the screen, in clay, once it can be said.
+- `_pullOnce()` **11919** — One capped pull. If the cap wins, the answer is thrown away when it lands.
+- `wnOpen()` **14351** — The one line, tapped: the whole note again, until Got it.
+- `renderInlineCues()` **16153** — Cues - green line for good, red line for bad, no icons. Clean.
+- `renderSteps()` **16184** — "You need" and the numbered steps, or nothing when the entry has no steps yet.
+- `onCheckBoxTap()` **16605** — Tap on the check circle → toggle completion (existing behavior)
+- `paintArchiveCover()` **16934** — The cover's lines. 'art' is a picture's address or '' (the plain green).
 - `ymdShift()` **19809** — A calendar day moved by n days, as a day (never through a time zone).
 - `pgRowHTML()` **21051** — One quiet row under More: a tinted line icon, the name, one line, a chevron.
 - `momMonth()` **21056** — "2026-09-01" → "September" (long) or "Sep".
@@ -43,27 +43,27 @@
 - `wtFewText()` **36686** — What a range with fewer than two readings says, instead of older readings.
 - `histRecKey()` **39724** — One session of a lift, as the stars name it: its date and plan day.
 - `whyList()` **40330** — Every reason in the current programme, in the order the athlete meets them.
-- also: _persistDrops 10570 · _withTimeout 10615 · _snapshot 10669 · _noAnswer 10879 · stampCompleted 10922 · mergeStoredValue 11039
-- _paintSent 11403 · familyOf 11506 · faKeepNames 11530 · freeGet 11616 · freeSet 11617 · freeYmdPlus 11618
-- freeFirst 11620 · freeRows 11635 · freeStats 11656 · freeSummaryMaybe 11680 · freeInboxRows 11750 · freeInboxCount 11766
-- freeInboxGo 11768 · renderInboxFree 11776 · courseNoAccess 11808 · versionWatchOff 11864 · swCheck 11896 · initVersionWatch 11903
-- showError 12452 · isCourseLogin 12476 · _isStandalone 12699 · acctIc 12704 · openAccount 12737 · tpsPic 12971
-- tpsHero 12974 · maybeWelcome 13045 · setupSteps 13129 · setupShow 13138 · dropHint 13288 · paintHints 13358
-- artForWoman 13456 · paintInto 13495 · firstSentence 13512 · ypGoalRows 13691 · ypExName 13702 · ypW 13711
-- ypGoalHTML 13712 · _hasVersions 13915 · _inVersion 13921 · altPicks 13948 · _altOk 13952 · applyAltPicks 13953
-- altLineHTML 13976 · altSegHTML 13979 · pickAlt 13987 · altReopen 14002 · effortWord 14270 · wnKeyOld 14284
-- wnKey 14285 · wnCkKey 14286 · wnGotIt 14339 · extrasOn 14781 · ymdLocal 14820 · dismissFiled 15062
-- paintWordsAsk 15283 · endItTail 15398 · countTotalUnits 15728 · isPureDuration 15889 · _cleanStr 15924 · repCount 16028
-- itemNameHTML 16046 · doseText 16066 · sideWords 16076 · renderExSummary 16109 · hasCues 16159 · stepsOf 16166
-- kitLine 16169 · faKit 16178 · setSlot 16189 · renderHowTo 16232 · paintHowTo 16241 · closeHowPanel 16261
-- onCheckBoxKey 16597 · toggleCheckOnly 16616 · prefersNoMotion 16675 · togglePrepCues 16800 · archiveDetail 16948 · archiveLoggedHTML 16967
-- renderArchive 16979 · ckObjSvg 17030 · ckRec 17033 · ckPut 17034 · onCoach 17039 · ckAnswerRows 17081
-- ckAnswerText 17084 · ckWhen 17090 · ckSummary 17098 · ckKeys 17105 · ckBaseline 17110 · ckUnseen 17129
-- ckSeenAll 17133 · paintCoachDot 17142 · toggleCoachWa 17153 · ckWirePull 17170 · ckFlagHTML 17217 · coachDraftText 17237
-- openCoachDraft 17246 · ckRowHTML 17270 · ckPngFor 17290 · coachWaText 17561 · coachWhatsAppUrl 17578 · waInlineHtml 17582
-- _visibleBtn 17771 · closeInstallOffer 17806 · renderArchiveEmpty 17900 · mvcScoredOn 18000 · mvcCreditOnly 18002 · stepsHistKey 18032
-- stepsHistOk 18033 · stepsHistFromCache 18034 · stepsRec 18054 · srChgHtml 18077 · srLine 18084 · srV 18085
-- srRange 18086 · stepsDoorHtml 18089 · stepsCompareHtml 18093 · stepsMotivationHtml 18106 · srTrendPick 18135 · stepsSinceHtml 18205
+- also: _persistDrops 10571 · _withTimeout 10616 · _snapshot 10670 · _noAnswer 10880 · stampCompleted 10923 · mergeStoredValue 11040
+- _paintSent 11404 · familyOf 11507 · faKeepNames 11531 · freeGet 11617 · freeSet 11618 · freeYmdPlus 11619
+- freeFirst 11621 · freeRows 11636 · freeStats 11657 · freeSummaryMaybe 11681 · freeInboxRows 11751 · freeInboxCount 11767
+- freeInboxGo 11769 · renderInboxFree 11777 · courseNoAccess 11809 · versionWatchOff 11865 · swCheck 11897 · initVersionWatch 11904
+- showError 12453 · isCourseLogin 12477 · _isStandalone 12700 · acctIc 12705 · openAccount 12738 · tpsPic 12972
+- tpsHero 12975 · maybeWelcome 13046 · setupSteps 13130 · setupShow 13139 · dropHint 13289 · paintHints 13359
+- artForWoman 13457 · paintInto 13496 · firstSentence 13513 · ypGoalRows 13692 · ypExName 13703 · ypW 13712
+- ypGoalHTML 13713 · _hasVersions 13916 · _inVersion 13922 · altPicks 13949 · _altOk 13953 · applyAltPicks 13954
+- altLineHTML 13977 · altSegHTML 13980 · pickAlt 13988 · altReopen 14003 · effortWord 14271 · wnKeyOld 14285
+- wnKey 14286 · wnCkKey 14287 · wnGotIt 14340 · extrasOn 14782 · ymdLocal 14821 · dismissFiled 15063
+- paintWordsAsk 15284 · endItTail 15399 · countTotalUnits 15729 · isPureDuration 15890 · _cleanStr 15925 · repCount 16029
+- itemNameHTML 16047 · doseText 16067 · sideWords 16077 · renderExSummary 16110 · hasCues 16160 · stepsOf 16167
+- kitLine 16170 · faKit 16179 · setSlot 16190 · renderHowTo 16233 · paintHowTo 16242 · closeHowPanel 16262
+- onCheckBoxKey 16598 · toggleCheckOnly 16617 · prefersNoMotion 16676 · togglePrepCues 16801 · archiveDetail 16949 · archiveLoggedHTML 16968
+- renderArchive 16980 · ckObjSvg 17031 · ckRec 17034 · ckPut 17035 · onCoach 17040 · ckAnswerRows 17082
+- ckAnswerText 17085 · ckWhen 17091 · ckSummary 17099 · ckKeys 17106 · ckBaseline 17111 · ckUnseen 17130
+- ckSeenAll 17134 · paintCoachDot 17143 · toggleCoachWa 17154 · ckWirePull 17171 · ckFlagHTML 17218 · coachDraftText 17238
+- openCoachDraft 17247 · ckRowHTML 17271 · ckPngFor 17291 · coachWaText 17562 · coachWhatsAppUrl 17579 · waInlineHtml 17583
+- _visibleBtn 17772 · closeInstallOffer 17807 · renderArchiveEmpty 17901 · mvcScoredOn 18001 · mvcCreditOnly 18003 · stepsHistKey 18033
+- stepsHistOk 18034 · stepsHistFromCache 18035 · stepsRec 18055 · srChgHtml 18076 · srLine 18083 · srV 18084
+- srRange 18085 · stepsDoorHtml 18088 · stepsCompareHtml 18092 · stepsMotivationHtml 18105 · srTrendPick 18134 · stepsSinceHtml 18205
 - stepsTrendsHtml 18229 · mvcStepsLine 18245 · athleteUnder 18972 · openCabShelf 19205 · sysDoorHtml 19232 · sysPrices 19252
 - hrowIc 19602 · catalogueOnT 19913 · ownedIds 19919 · awardId 19924 · rwMeaningWord 20036 · rwFullSizes 20037
 - rwIsFull 20047 · rwFresh 20052 · rwSeenGet 20061 · rwSeenAdd 20066 · rwTold 20073 · rewardCatchUp 20082
