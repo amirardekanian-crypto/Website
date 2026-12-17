@@ -53,6 +53,11 @@
       return res({ data: JSON.parse(JSON.stringify(prog)), error: null, status: 200 });
     }
     if (name === 'get_progress') return res({ data: S.progress || null, error: null, status: 200 });
+    // Steps records (stage172, scripts/headless/steps-records.js): get_steps_history answers `stepsHist`; without it, a server without stage172.
+    if (name === 'get_steps_history') {
+      if (S.stepsHist === undefined) return res({ data: null, error: { message: 'Could not find the function public.get_steps_history(p_athlete_id) in the schema cache', code: 'PGRST202' }, status: 404 });
+      return res({ data: JSON.parse(JSON.stringify(S.stepsHist)), error: null, status: 200 });
+    }
     if (name === 'get_library') return res({ data: S.library || null, error: null, status: 200 });
     // Your weeks (#122, stage115, scripts/headless/five-weeks.js): get_five_weeks answers `fiveWeeks`; without it, a server without stage115.
     // ⚠️ THE ANSWER HAS THE LIVE SERVER'S SHAPE. Since stage122 the server also sends `acts` (every Court Log row from 2026-11-22 and the

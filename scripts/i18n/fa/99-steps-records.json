@@ -1,0 +1,127 @@
+{
+  "area": "2026-12-17: Steps records, comparisons and progress since starting coaching (Amir and Codex; local, not released). Farsi is a DRAFT for Codex's review: casual تو, numbers and direction to be checked at 320 px.",
+  "exact": {
+    "Your steps compared": "مقایسهٔ قدم‌هات",
+    "Today so far": "امروز تا الان",
+    "Daily average · last 28 full days": "میانگین روزانه · ۲۸ روز کامل گذشته",
+    "The 28-day average needs 14 days with steps.": "برای میانگین ۲۸ روزه باید قدمِ ۱۴ روز رو وارد کرده باشی.",
+    "This week so far": "این هفته تا الان",
+    "This month so far": "این ماه تا الان",
+    "Best day": "بهترین روز",
+    "Only days you entered steps count. A day with no number is never a zero. Exercise credit is not in these numbers.": "فقط روزهایی حساب می‌شن که قدمشون رو وارد کردی. روزی که عددی نداره هیچ‌وقت صفر حساب نمی‌شه. اعتبار ورزش توی این عددها نیست.",
+    "Records and progress": "رکوردها و پیشرفت",
+    "on the 28 days before": "نسبت به ۲۸ روز قبلش",
+    "on the same days last week": "نسبت به همین روزهای هفتهٔ پیش",
+    "on the same days last month": "نسبت به همین روزهای ماه پیش",
+    "New best day": "بهترین روز جدید",
+    "Level with your best day": "برابر با بهترین روزت",
+    "Close to your best day": "نزدیک بهترین روزت",
+    "A big day": "یه روز پرقدم",
+    "Above your usual": "بالاتر از معمولت",
+    "Your streak": "روزهای پشت‌سرهمت",
+    "New best day!": "بهترین روز جدید!",
+    "Enter your steps on a few days and your records start here.": "قدم‌هات رو چند روز وارد کن تا رکوردهات از همین‌جا شروع بشن.",
+    "Steps recorded since": "قدم‌هات ثبت شده از",
+    "Days with steps": "روزهای دارای قدم",
+    "A day with no number is never counted as a zero.": "روزی که عددی براش وارد نشده، هیچ‌وقت صفر حساب نمی‌شه.",
+    "1 day above 60,000 steps is left out.": "یه روز با بیشتر از ۶۰٬۰۰۰ قدم حساب نشده.",
+    "Records": "رکوردها",
+    "Not enough days yet": "هنوز روز کافی نیست",
+    "Best 7 days in a row": "بهترین ۷ روز پشت‌سرهم",
+    "steps a day": "قدم در روز",
+    "Needs 7 days in a row with steps": "باید قدمِ ۷ روز پشت‌سرهم وارد شده باشه",
+    "Best training week": "بهترین هفتهٔ تمرینی",
+    "Needs a finished training week with 5 days of steps": "یه هفتهٔ تمرینی کامل لازمه که قدمِ ۵ روزش وارد شده باشه",
+    "Best month": "بهترین ماه",
+    "Needs a finished month with most days recorded": "یه ماهِ کامل لازمه که قدمِ بیشتر روزهاش وارد شده باشه",
+    "Longest streak": "طولانی‌ترین روزهای پشت‌سرهم",
+    "Most goal days in a month": "بیشترین روزِ رسیدن به هدف توی یه ماه",
+    "goal day": "روز رسیدن به هدف",
+    "goal days": "روز رسیدن به هدف",
+    "This month": "این ماه",
+    "Goal days in all": "مجموع روزهای رسیدن به هدف",
+    "Since": "از",
+    "Goal-day records": "رکوردهای رسیدن به هدف",
+    "No goal days yet": "هنوز روزی به هدف نرسیدی",
+    "None yet": "هنوز نداری",
+    "Steps recorded in all": "مجموع قدم‌های ثبت‌شده",
+    "Records use the steps you typed. Goal days follow the goal you had each day, with exercise credit as it counted then.": "رکوردها از قدم‌هایی ساخته می‌شن که خودت وارد کردی. روزهای رسیدن به هدف هم با همون هدفی حساب می‌شن که اون روز داشتی، با اعتبار ورزشی که اون موقع حساب می‌شد.",
+    "Since you started coaching": "از اولِ مربیگری",
+    "Your first 28 days with steps": "اولین ۲۸ روزِ ثبت قدم‌هات",
+    "First 28 days of coaching": "۲۸ روز اولِ مربیگری",
+    "Earliest 28 days": "اولین ۲۸ روز",
+    "Latest 28 full days": "آخرین ۲۸ روز کامل",
+    "We could not read the day you started coaching, so this starts with your earliest 28 days that hold enough steps.": "روزی که مربیگری شروع شد رو نتونستیم بخونیم، برای همین از اولین ۲۸ روزی شروع می‌کنیم که قدم کافی توش وارد شده.",
+    "You began entering steps after coaching started, so this starts with your earliest 28 days that hold enough steps.": "بعد از شروع مربیگری شروع کردی قدم وارد کنی، برای همین از اولین ۲۸ روزی شروع می‌کنیم که قدم کافی توش وارد شده.",
+    "Few days were recorded in your first 28 days of coaching, so this starts with the earliest 28 days that hold enough steps.": "توی ۲۸ روز اولِ مربیگری قدمِ کمی وارد شده، برای همین از اولین ۲۸ روزی شروع می‌کنیم که قدم کافی توش وارد شده.",
+    "This starts with your earliest 28 days that hold enough steps.": "از اولین ۲۸ روزی شروع می‌کنیم که قدم کافی توش وارد شده.",
+    "Both periods use the steps you typed and the same 28 days each. They never overlap.": "هر دو بازه با قدم‌هایی حساب می‌شن که خودت وارد کردی و هر کدوم ۲۸ روزه‌ن. هیچ‌وقت هم‌پوشانی ندارن.",
+    "Your first 28 days and your latest 28 days cannot overlap, so this opens once you have more days.": "اولین ۲۸ روز و آخرین ۲۸ روزت نباید هم‌پوشانی داشته باشن، برای همین چند روز دیگه که بگذره باز می‌شه.",
+    "Ready on": "آماده می‌شه در",
+    "The latest 28 days need at least 14 days with steps.": "توی آخرین ۲۸ روز باید قدمِ حداقل ۱۴ روز وارد شده باشه.",
+    "There are not yet 14 days with steps in a first 28-day period.": "هنوز توی یه بازهٔ ۲۸ روزه، قدمِ ۱۴ روز وارد نشده.",
+    "Trends": "روندها",
+    "Trend period": "بازهٔ روند",
+    "4 weeks": "۴ هفته",
+    "3 weeks before": "۳ هفته قبل",
+    "2 weeks before": "۲ هفته قبل",
+    "The week before": "هفتهٔ قبل",
+    "60 days before": "۶۰ روز قبل",
+    "30 days before": "۳۰ روز قبل",
+    "steps a day on the 7 days before": "قدم در روز، نسبت به ۷ روز قبلش",
+    "steps a day on the first week": "قدم در روز، نسبت به هفتهٔ اول",
+    "steps a day on the first 30 days": "قدم در روز، نسبت به ۳۰ روز اول",
+    "A dash means fewer than half of those days have steps. It is not a zero.": "خط تیره یعنی کمتر از نصف اون روزها قدم وارد شده. صفر نیست.",
+    "Each bar is the daily average of the days you entered.": "هر ستون میانگین روزانهٔ روزهاییه که وارد کردی.",
+    "Back to Steps": "برگشت به قدم‌ها",
+    "Share your record": "رکوردت رو به اشتراک بذار",
+    "Not available yet": "هنوز در دسترس نیست",
+    "About the same": "تقریباً همون‌قدر"
+  },
+  "patterns": [
+    [
+      "([\\d,٬]+) steps\\. Your last best was ([\\d,٬]+)\\.",
+      "{n1} قدم. رکورد قبلیت {n2} بود."
+    ],
+    [
+      "([\\d,٬]+) steps, the same as your best\\.",
+      "{n1} قدم، دقیقاً هم‌اندازهٔ بهترین روزت."
+    ],
+    [
+      "Your best is ([\\d,٬]+) steps\\. Today is ([\\d,٬]+) short\\.",
+      "بهترین روزت {n1} قدمه. امروز {n2} قدم کمتره."
+    ],
+    [
+      "([\\d,٬]+) steps is well above your usual ([\\d,٬]+) a day\\.",
+      "{n1} قدم خیلی بیشتر از معمولته، یعنی {n2} قدم در روز."
+    ],
+    [
+      "([\\d,٬]+) more than your 28-day average of ([\\d,٬]+) a day\\.",
+      "{n1} قدم بیشتر از میانگین ۲۸ روزه‌ت، که {n2} قدم در روزه."
+    ],
+    [
+      "1 more day makes ([\\d,٬]+) in a row\\.",
+      "با ۱ روز دیگه می‌شه {n1} روز پشت‌سرهم."
+    ],
+    [
+      "([\\d,٬]+) more days make ([\\d,٬]+) in a row\\.",
+      "با {n1} روز دیگه می‌شه {n2} روز پشت‌سرهم."
+    ],
+    [
+      "([\\d,٬]+) days above 60,000 steps are left out\\.",
+      "{n1} روز با بیشتر از ۶۰٬۰۰۰ قدم حساب نشده."
+    ],
+    [
+      "Reached ([\\d,٬]+) times",
+      "{n1} بار به این عدد رسیدی"
+    ],
+    [
+      "([\\d,٬]+) days recorded",
+      "{n1} روز ثبت‌شده"
+    ],
+    [
+      "([\\d,٬]+) of 28 days recorded",
+      "{n1} روز از ۲۸ روز ثبت شده"
+    ]
+  ]
+}

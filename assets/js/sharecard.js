@@ -140,6 +140,17 @@
     },
     markUnit: { weeks_held: 'weeks', sessions_with_amir: 'sessions', personal_bests: 'bests', comebacks: 'comebacks' },
     nextMark: s => `Next mark · ${s}`,
+    // A Steps record (2026-12-17): the number, what it is, one calm line. `n` arrives already written in the card's language. Farsi: for Codex's review.
+    stepsEye: 'A new record',
+    stepsWords: { day: 'steps in one day', roll7: 'steps a day, 7 days running', week: 'steps a day, best training week', month: 'steps a day, best month', streak: 'days in a row on your steps goal', goalmonth: 'goal days in one month' },
+    stepsLine: {
+      day: n => [[`${n} steps in one day.`, 1], [' Your best yet.']],
+      roll7: n => [[`${n} steps a day for 7 days.`, 1], [' Steady, and your best.']],
+      week: n => [[`${n} steps a day.`, 1], [' Your best training week.']],
+      month: n => [[`${n} steps a day.`, 1], [' Your best month.']],
+      streak: n => [[`${n} days in a row.`, 1], [' You kept showing up.']],
+      goalmonth: n => [[`${n} goal days in a month.`, 1], [' Your best month for it.']],
+    },
     // The month's honour. A card never names another athlete (2026-10-19): the place and the field size, nothing else.
     honourEye: m => `The crew · ${m}`,
     honourName: { sessions: 'Most sessions', improved: 'Most improved', full_month: 'Full month', pick: 'Amir’s Pick' },
@@ -173,6 +184,7 @@
     capAchievement: name => `${name}.`,
     capLevel: n => `Level ${n}.`,
     capMark: (n, words) => `${n} ${words}.`,
+    capSteps: (n, words) => `${n} ${words}.`,
     capHonour: (name, month) => `${name}, ${month}.`,
     capOpen: (title, result, place) => `${title}: ${result}${place ? ', ' + place : ''}.`,
     capPlayer: level => `Level ${level} with Amir.`,
@@ -254,6 +266,16 @@
     },
     markUnit: { weeks_held: 'هفته', sessions_with_amir: 'جلسه', personal_bests: 'رکورد', comebacks: 'برگشت' },
     nextMark: s => `نشانهٔ بعدی · ${s}`,
+    stepsEye: 'یه رکورد تازه',
+    stepsWords: { day: 'قدم توی یه روز', roll7: 'قدم در روز، ۷ روز پشت هم', week: 'قدم در روز، بهترین هفتهٔ تمرینی', month: 'قدم در روز، بهترین ماه', streak: 'روز پشت هم روی هدف قدم‌ها', goalmonth: 'روز رسیدن به هدف توی یه ماه' },
+    stepsLine: {
+      day: n => [[`${n} قدم توی یه روز.`, 1], [' بهترین روزت تا حالا.']],
+      roll7: n => [[`${n} قدم در روز، ۷ روز پشت هم.`, 1], [' پیوسته و بهترینت.']],
+      week: n => [[`${n} قدم در روز.`, 1], [' بهترین هفتهٔ تمرینیت.']],
+      month: n => [[`${n} قدم در روز.`, 1], [' بهترین ماهت.']],
+      streak: n => [[`${n} روز پشت هم.`, 1], [' هر روز اومدی.']],
+      goalmonth: n => [[`${n} روز رسیدن به هدف توی یه ماه.`, 1], [' بهترین ماهت برای این.']],
+    },
     honourEye: m => `جمع ما · ${m}`,
     honourName: { sessions: 'بیشترین جلسه', improved: 'بیشترین پیشرفت', full_month: 'ماه کامل', pick: 'انتخابِ امیر' },
     honourSub: { sessions: m => `با امیر، توی ${m}`, improved: m => `روی یک حرکت اصلی، توی ${m}`, full_month: m => `همهٔ هفته‌های تمرینیِ ${m}`, pick: m => `انتخابِ امیر برای ${m}` },
@@ -282,6 +304,7 @@
     capAchievement: name => `${name}.`,
     capLevel: n => `سطح ${n}.`,
     capMark: (n, words) => `${n} ${words}.`,
+    capSteps: (n, words) => `${n} ${words}.`,
     capHonour: (name, month) => `${name}، ${month}.`,
     capOpen: (title, result, place) => `${title}: ${result}${place ? '، ' + place : ''}.`,
     capPlayer: level => `سطح ${level} با امیر.`,
@@ -1382,6 +1405,20 @@
   };
   TPL.mark.ok = d => !!(d && d.n > 0 && MARK_KEYS.indexOf(d.key) >= 0);
 
+  // steps: { first, what ('day' | 'roll7' | 'week' | 'month' | 'streak' | 'goalmonth'), n, date }  (2026-12-17)
+  // A Steps record, drawn like a mark: the outlined numeral and one calm line. Volume records are the steps typed, never a credit.
+  const STEPS_KEYS = ['day', 'roll7', 'week', 'month', 'streak', 'goalmonth'];
+  TPL.steps = function (p, d) {
+    const t = p.t, lang = p.lang, what = STEPS_KEYS.indexOf(d.what) >= 0 ? d.what : STEPS_KEYS[0];
+    const num = n(d.n, lang);
+    p.eye(t.stepsEye);
+    p.lab(t.stepsWords[what]);
+    p.ghost(num, 8);
+    p.para(t.stepsLine[what](num), 24, { drop: 2 });
+    p.finish(d.date);
+  };
+  TPL.steps.ok = d => !!(d && d.n > 0 && STEPS_KEYS.indexOf(d.what) >= 0);
+
   // achievement: { first, name, nameFa?, meaning, caption, captionFa?, date }
   // EVERY achievement gets one (Amir, 2026-10-19), whenever it was earned: a round seal, the name with its last word in clay, the line.
   TPL.achievement = function (p, d) {
@@ -1589,6 +1626,7 @@
     else if (d.kind === 'achievement') s = t.capAchievement(lang === 'fa' && d.nameFa ? d.nameFa : d.name);
     else if (d.kind === 'level') s = t.capLevel(n(d.level, lang));
     else if (d.kind === 'mark') s = t.capMark(n(d.n, lang), t.markWords[d.key] || '');
+    else if (d.kind === 'steps') s = t.capSteps(n(d.n, lang), t.stepsWords[d.what] || '');
     else if (d.kind === 'honour') s = t.capHonour(t.honourName[d.honour] || '', monthOf(d, lang));
     else if (d.kind === 'open') s = t.capOpen(bidi(d.title, lang), n(d.value, lang) + (d.unit ? ' ' + d.unit : ''),
       d.place > 0 && d.field > 0 ? t.placeOf(t.ord(n(d.place, lang)), n(d.field, lang)) : '');
