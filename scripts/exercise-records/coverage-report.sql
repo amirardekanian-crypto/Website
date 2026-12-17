@@ -2,6 +2,7 @@
 -- live athlete data, so it waits for Amir's go-ahead (Codex/Amir, 2026-12-17: "Ask before accessing live athlete data"). Run it with the Supabase SQL
 -- editor or MCP execute_sql when allowed; nothing here changes a row.
 --
+-- BEFORE stage171 IS APPLIED public.exercise_records_from() does not exist: write date '2026-11-24' in its place (that is what the 2026-12-17 live run did).
 -- 1. The two small risks in docs/exercise-records-feasibility.md §4: sessions the Exercise sum has to guess the minutes of
 -- 2. How much history there is to hold records over: athletes by weeks since 2026-11-24, and by first captured day
 -- 3. Double counts (D7): a programme session and a Library session on the same day, and two activities of one kind and length on one day

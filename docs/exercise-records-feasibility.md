@@ -79,3 +79,21 @@ about 365 rows). Nothing is stored. The things that need to *remember* are:
   who starts after the first day; days before 2026-11-24, a warm-up under 3 MET, a hidden session, today and tomorrow (never counted); a deletion and an edit; the same Exercise as
   `movement_day()` day by day; no writes; another athlete refused.
 - `scripts/headless/exercise-records.js`: the card line, the Exercise sheet and its one door, the records, the chart, sharing, a change of weekday between cycles, and that nothing is celebrated by itself, in English and Farsi, 390 and 320 px, light and dark.
+
+## Live coverage, 2026-12-17 (read-only aggregate counts, no athlete ids, run with Amir's go-ahead; stage171 not applied, so the 2026-11-24 cutoff was written in)
+
+| What | Count |
+|---|---:|
+| Plan sessions since 2026-11-24 | 131 |
+| …with no usable minutes (the athlete's median is used) | 16 (12%); 3, 2, 6, 5 in the four weeks since, so it is ongoing |
+| Athletes with at least one such session / more than half of theirs / one with all of theirs | 10 of 23 / 2 / 1 |
+| Library sessions, with no duration | 11, 0 |
+| Activity rows | 46 |
+| Athletes with anything captured since the start | 23 (20 for 7+ days, 14 for 21+ days) |
+| Athlete-days with a programme and a Library session / two identical activities | 4 / 1 |
+| Captured athletes whose `career_weeks()` is empty | 0 |
+| Captured athletes with more than one cycle / whose cycles start on more than one weekday | 15 / 13 |
+
+- **Weekdays do change between cycles** (13 of the 15 athletes with two or more cycles), so cycle-by-cycle weeks were necessary, not a precaution.
+- **Double counting is negligible** (5 athlete-days).
+- **Missing minutes is the one material accuracy concern.** A programme session's minutes come only from the in-app session timer (`program.html`, `hasDur`); with no timer started, or a stale one, the session has no duration, and Exercise uses the athlete's median of the last 120 days (60 if none). For the athletes who rarely use the timer, their Exercise (and so their records) is an estimate, and because the median moves a past day's Exercise can drift slightly without anything being logged. The card has always worked this way; records inherit it.
