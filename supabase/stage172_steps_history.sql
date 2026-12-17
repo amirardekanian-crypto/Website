@@ -1,6 +1,5 @@
--- stage172_steps_history.sql — the Steps history the app needs for records and comparisons (2026-12-17). NOT APPLIED. READ ONLY: no table, no column,
--- no award, no XP, no rule changes. The number 172 is provisional (stage170 is Within reach; the exercise-records work may claim another): set it when
--- this is integrated.
+-- stage172_steps_history.sql — the Steps history the app needs for records and comparisons (2026-12-17). APPLIED to the live project 2026-12-17 (Amir: "go live"); it creates one function and replaces nothing, so there was nothing to back up (rollback: drop function public.get_steps_history(text)). READ ONLY: no table, no column,
+-- no award, no XP, no rule changes. Stage 171 is reserved for the exercise-records work.
 --
 -- Why one function. The phone already holds every RECORDED step the athlete ever typed (the habit log, `<id>_hab_log`: day → steps; it is never pruned and
 -- never carries a credit), so the volume records, averages and trends need nothing from the server. What the phone cannot work out for itself is the DAY'S

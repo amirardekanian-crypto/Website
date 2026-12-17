@@ -225,7 +225,7 @@ async function today(browser, C) {
     // a session count: Open Next up when a plan day is next
     await tap(p, '#ach-body .cab-cell[data-k="mark:century:2"]');
     const s3 = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); return { t: m.querySelector('.readiness-title').textContent, meta: [...m.querySelectorAll('.cab-meta')].map(e => e.textContent.trim()), btn: (m.querySelector('.cab-go') || {}).textContent || (m.querySelector('.cab-go') || { getAttribute: () => '' }).getAttribute('aria-label'), day: typeof suggestedDayId === 'function' ? suggestedDayId() : null }; });
-    C.check('today: a mark\'s tier not won ("100 sessions with Amir"): "64 of 100 sessions", no XP line, and "Open Next up: Day N" for the day that is next', s3.t === '100 sessions with Amir' && s3.meta.join('|') === '64 of 100 sessions' && !!s3.day && s3.btn === 'Open Next up: Day ' + s3.day, JSON.stringify(s3));
+    C.check('today: a mark\'s tier not won ("100 sessions with Amir"): "All time · 64 of 100 sessions" (Within reach, 2026-12-17), no XP line, and "Open Next up: Day N" for the day that is next', s3.t === '100 sessions with Amir' && s3.meta.join('|') === 'All time · 64 of 100 sessions' && !!s3.day && s3.btn === 'Open Next up: Day ' + s3.day, JSON.stringify(s3));
     await tap(p, '#hist-overlay .cab-go');
     C.check('today: Open Next up closes the sheet and opens that day', !(await sheetOpen(p)) && (await screenNow(p)) === 'screen-home' && (await p.evaluate(() => !document.getElementById('day-view').hidden)));
     await goCab(p);
