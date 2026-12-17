@@ -176,6 +176,21 @@ const calls = p => p.evaluate(() => (window.__STUB.ahCalls || []).map(c => c.s))
       await ctx.close();
     }
 
+    // ── 3c. the earlier-entry note in Farsi at 320 px: both dates are Shamsi dates, and the line fits ─────────────────────────────────────
+    {
+      const { ctx, p } = await open(browser, { w: 320, fa: true, stub: { actHistory: Object.assign({}, ANS, { run: ANS.runold }) } });
+      await p.evaluate(() => openActHistory('run')); await H.until(p, () => document.querySelectorAll('#hist-overlay .ah-c').length > 0, 3000); await settle(p);
+      await p.evaluate(() => { const d = document.querySelector('#hist-overlay details.mvs-how'); if (d) d.open = true; }); await settle(p);
+      const n = await p.evaluate(() => { const m = document.querySelector('#hist-overlay .readiness-modal'); const ps = [...m.querySelectorAll('details.mvs-how p')]; const e = ps.find(x => /مجموعت از/.test(x.innerText)); if (e) e.scrollIntoView({ block: 'center' });
+        return { t: e ? e.innerText.replace(/\s+/g, ' ') : '', over: m.scrollWidth - m.clientWidth, pr: e ? e.getBoundingClientRect().right - m.getBoundingClientRect().right : 0, pl: e ? e.getBoundingClientRect().left - m.getBoundingClientRect().left : 0 }; });
+      const months = '(فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)';
+      ok('fa 320: the earlier-entry note is Codex\'s sentence', /^مجموعت از .* حساب می‌شه\. برای مقایسه و رکوردها، از .* به بعد رو در نظر می‌گیریم\.$/.test(n.t), true);
+      ok('fa 320: both dates are Shamsi dates with a weekday, a day, a month and the year', (n.t.match(new RegExp('(یکشنبه|دوشنبه|سه‌شنبه|چهارشنبه|پنجشنبه|جمعه|شنبه) [۰-۹]+ ' + months + ' [۰-۹]{4}', 'g')) || []).length, 2);
+      ok('fa 320: no Latin letter or digit left in it, and it fits the sheet', [/[A-Za-z0-9]/.test(n.t), n.over <= 1, n.pr <= 1 && n.pl >= -1], [false, true, true]);
+      await shot(p, 'older-entry-fa-320');
+      await ctx.close();
+    }
+
     // ── 4. the failures: a server without stage173, no signal, and a try again that works ────────────────────────────────────────────────
     {
       let { ctx, p } = await open(browser, { stub: { actHistory: undefined } });

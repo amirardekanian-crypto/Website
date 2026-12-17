@@ -1,5 +1,5 @@
 {
-  "area": "2026-12-17: Activity history by sport (stage173), self-logged activities only: the small History link in an activity's row on the day's sheet and the sheet it opens (this week, last week to the same days, the average of the last four completed weeks, a weekly chart, the best completed week and month with exact dates, the total since tracking began, how it is counted). Casual تو, written fresh (COM-18), neutral: a record of what they did, never a target. Codex's four polished lines (2026-12-17) are used verbatim: «میانگین ۴ هفتهٔ گذشته», «مجموع از شروع ثبت», «این هفته هنوز چیزی ثبت نکردی», «این آمار بر اساس زمانیه که خودت ثبت کردی.»; «برای رکوردها فقط هفته‌ها و ماه‌های کامل حساب می‌شن. فعالیت‌های قبلش هم توی مجموعت هستن.» is Codex's too; the rest is a draft Codex has not seen (including the line about an earlier entry). A Gregorian record month is shown as its exact first and last day, never a month name (it is not one Shamsi month).",
+  "area": "2026-12-17: Activity history by sport (stage173), self-logged activities only: the small History link in an activity's row on the day's sheet and the sheet it opens (this week, last week to the same days, the average of the last four completed weeks, a weekly chart, the best completed week and month with exact dates, the total since tracking began, how it is counted). Casual تو, written fresh (COM-18), neutral: a record of what they did, never a target. Codex's four polished lines (2026-12-17) are used verbatim: «میانگین ۴ هفتهٔ گذشته», «مجموع از شروع ثبت», «این هفته هنوز چیزی ثبت نکردی», «این آمار بر اساس زمانیه که خودت ثبت کردی.»; «برای رکوردها فقط هفته‌ها و ماه‌های کامل حساب می‌شن. فعالیت‌های قبلش هم توی مجموعت هستن.» is Codex's too; the rest is a draft Codex has not seen (except the earlier-entry line, which Codex also gave: «مجموعت از {d1} حساب می‌شه. برای مقایسه و رکوردها، از {d2} به بعد رو در نظر می‌گیریم.»). A Gregorian record month is shown as its exact first and last day, never a month name (it is not one Shamsi month).",
   "exact": {
     "Nothing logged yet.": "هنوز چیزی ثبت نشده.",
     "No sessions yet this week": "این هفته هنوز چیزی ثبت نکردی",
@@ -48,7 +48,7 @@
     ],
     [
       "An earlier entry from ([A-Za-z]{3} \\d{1,2} [A-Za-z]{3,} \\d{4}) is in your total\\. Weeks before ([A-Za-z]{3} \\d{1,2} [A-Za-z]{3,} \\d{4}) are not tracked\\.",
-      "یه ثبت قدیمی‌تر از {d1} توی مجموعت هست. هفته‌های قبل از {d2} ثبت نمی‌شدن."
+      "مجموعت از {d1} حساب می‌شه. برای مقایسه و رکوردها، از {d2} به بعد رو در نظر می‌گیریم."
     ],
     [
       "(Tennis|Match|Padel|Beach tennis|Pickleball|Squash|Badminton|Running|Cycling|Swimming|Football|Other|Gym) history",
