@@ -13,7 +13,7 @@
 --   counted, so a record never says "all time" for a history that is not all there: the app says "since" and the date.
 --   An athlete whose first recorded session, Library workout or activity is later than that starts there instead (nothing before it to compare).
 --
--- WHAT IS A COMPLETE PERIOD: a week (the athlete's training week, the 7 days from the weekday their plan weeks start on) that lies wholly inside
+-- WHAT IS A COMPLETE PERIOD: a week (the athlete's plan week, from career_weeks(), cycle by cycle; see exercise_records() below) that lies wholly inside
 --   [since, yesterday]; a month (calendar) wholly inside it. The week and month in progress are never in the history: the phone adds them from its own
 --   live days and compares them with what is here. A day counts through yesterday; today's is the phone's.
 --
@@ -28,7 +28,7 @@ begin;
 do $stage171_guard$
 begin
   if to_regprocedure('public.movement_day(text,date,date,jsonb)') is null or to_regprocedure('public.movement_json(text)') is null
-     or to_regprocedure('public.five_week_windows(text)') is null then
+     or to_regprocedure('public.career_weeks(text)') is null then
     raise exception 'stage171: stage169 is missing. Nothing was changed.';
   end if;
 end $stage171_guard$;
@@ -58,12 +58,21 @@ end $stage171_goal$;
 
 -- exercise_records(athlete, today): the completed history, as one small object. p_today is the athlete's own date (their phone's), accepted only
 -- within a day of the server's, so a phone's clock can never move the history.
+--
+-- WEEKS ARE THE ATHLETE'S PLAN WEEKS, CYCLE BY CYCLE (Codex, 2026-12-17: "preserve historical week boundaries when later cycles change weekday"):
+-- they come from career_weeks(), the same function the card's weeks come from, so a week here is a week there and a later cycle that starts on another
+-- weekday never moves an earlier one. A day inside a cycle's week belongs to that week (the latest cycle wins if two overlap). A day outside every
+-- cycle week (between cycles, after the last, before the first) falls in a 7-day block laid on the weekday of the nearest cycle start before it (the
+-- first cycle's, if none) — what five_week_windows() does for the weeks outside a cycle — and a block is cut short where the next cycle starts. A week
+-- shorter than 7 days (a gap between cycles, a cycle whose length is not whole weeks) is not a week to compare: it is left out of the weeks and breaks a run.
+-- With no cycle at all the weeks start on a Monday, as five_week_windows() does.
 --   start             exercise_records_from(): the first day a record can start from (a `since` after it is the athlete's own first day)
 --   since / through   the days it covers: the later of the first day and the athlete's first recorded session, up to yesterday
---   anchor            the first day of the athlete's current training week (the phone lays its weeks on it)
+--   cur               { from, to }: the week that holds today (the phone checks it is the week the card shows)
 --   life              Exercise minutes in all, since → through
 --   day / week / month  { v, d } the best (the earliest holder keeps it on a tie); week and month also say how many complete ones there were (n)
---   qual              complete weeks that reached the goal; run = the longest run of them in a row; run_now = the run that ends the last complete week
+--   wk                the last 16 complete weeks, oldest first: [{ d: first day, v: Exercise minutes }]  (each is 7 days)
+--   qual              complete weeks that reached the goal; run = the longest run of them in a row; run_now = the run that ends the week before cur
 create or replace function public.exercise_records(p_athlete_id text, p_today date default null)
 returns jsonb
 language plpgsql
@@ -72,8 +81,7 @@ security definer
 set search_path to 'public'
 as $function$
 declare
-  v_today date; v_through date; v_since date; v_first date; v_goal numeric := public.movement_goal();
-  v_anchor date; v_this date; v_out jsonb;
+  v_today date; v_through date; v_since date; v_first date; v_goal numeric := public.movement_goal(); v_out jsonb;
 begin
   if p_athlete_id is null or (not public.is_coach() and p_athlete_id is distinct from public.current_athlete_id()) then
     raise exception 'not your athlete record';
@@ -86,50 +94,50 @@ begin
      where f.athlete_id = p_athlete_id and f.void_at is null and f.kind in ('session_finished', 'session_finished_early')
     union all select min(l.completed_on) from public.library_sessions l where l.athlete_id = p_athlete_id
     union all select min(a.day) from public.activity_log a where a.athlete_id = p_athlete_id) x;
-  v_since := greatest(public.exercise_records_from(), coalesce(v_first, v_today));
+  v_since := least(greatest(public.exercise_records_from(), coalesce(v_first, v_today)), v_today);
 
-  -- the weekday the athlete's weeks start on, laid on the week that holds today (five_week_windows() reads the server's date, so only its weekday is used)
-  select w.wfrom into v_anchor from public.five_week_windows(p_athlete_id) w order by w.wfrom desc limit 1;
-  if v_anchor is null then v_anchor := v_today - (extract(isodow from v_today)::int - 1); end if;
-  v_this := v_today - ((((v_today - v_anchor) % 7) + 7) % 7);
-
-  if v_through < v_since then   -- nothing complete yet: the first day of records is today or later
-    return jsonb_build_object('v', 1, 'start', public.exercise_records_from(), 'since', v_since, 'through', v_through, 'goal', v_goal, 'anchor', v_this, 'days', 0, 'life', 0,
-                              'day', null, 'week', null, 'month', null, 'qual', 0, 'run', null, 'run_now', 0);
-  end if;
-
-  with s as (
-    select g.d::date as d from generate_series(v_since, v_through, interval '1 day') g(d)),
-  dv as (   -- every day since → through, 0 where nothing was recorded (the single source: movement_day().exercise)
-    select s.d, coalesce(m.exercise, 0) as v,
-           v_anchor + (floor((s.d - v_anchor)::numeric / 7) * 7)::int as wk,
-           date_trunc('month', s.d)::date as mo
-      from s left join public.movement_day(p_athlete_id, v_since, v_through) m on m.day = s.d),
-  wk as (   -- complete weeks only: the whole week lies inside the history
-    select dv.wk as wfrom, sum(dv.v) as v from dv
-     group by dv.wk having dv.wk >= v_since and dv.wk + 6 <= v_through),
+  with cw as (select c.wfrom, c.wto, c.cstart from public.career_weeks(p_athlete_id) c),
+  s as (select g.d::date as d from generate_series(v_since, v_today, interval '1 day') g(d)),
+  dv0 as (   -- every day since → today, and the first day of the week it falls in
+    select s.d,
+           coalesce((select c.wfrom from cw c where s.d between c.wfrom and c.wto order by c.cstart desc, c.wfrom desc limit 1),
+                    (select a.cs + (floor((s.d - a.cs)::numeric / 7) * 7)::int
+                       from (select coalesce((select max(x.cstart) from cw x where x.cstart <= s.d), (select min(x.cstart) from cw x)) as cs) a where a.cs is not null),
+                    s.d - (extract(isodow from s.d)::int - 1)) as wk
+      from s),
+  dv as (    -- …and its last day: seven days on, cut short where the next cycle's first week starts
+    select dv0.d, dv0.wk, least(dv0.wk + 6, coalesce((select min(c.wfrom) from cw c where c.wfrom > dv0.wk) - 1, dv0.wk + 6)) as wend,
+           date_trunc('month', dv0.d)::date as mo,
+           case when dv0.d <= v_through then coalesce(m.exercise, 0) else 0 end as v   -- today is the phone's: the single source is movement_day().exercise
+      from dv0 left join public.movement_day(p_athlete_id, v_since, greatest(v_through, v_since - 1)) m on m.day = dv0.d),
+  hist as (select * from dv where dv.d <= v_through),
+  wk as (   -- complete weeks only: seven days, wholly inside the history
+    select h.wk as wfrom, max(h.wend) as wto, sum(h.v) as v from hist h
+     group by h.wk having h.wk >= v_since and max(h.wend) - h.wk = 6 and max(h.wend) <= v_through),
   mo as (
-    select dv.mo as mfrom, sum(dv.v) as v from dv
-     group by dv.mo having dv.mo >= v_since and (dv.mo + interval '1 month' - interval '1 day')::date <= v_through),
-  wq as (select wk.wfrom, wk.v, (wk.v >= v_goal) as q, row_number() over (order by wk.wfrom) as rn from wk),
-  wg as (select wq.*, wq.rn - row_number() over (partition by wq.q order by wq.wfrom) as g from wq),
-  isl as (   -- runs of consecutive weeks that reached the goal
-    select min(wg.wfrom) as rf, max(wg.wfrom) + 6 as rt, count(*) as n from wg where wg.q group by wg.g),
-  bd as (select dv.d, dv.v from dv where dv.v > 0 order by dv.v desc, dv.d limit 1),
+    select h.mo as mfrom, sum(h.v) as v from hist h
+     group by h.mo having h.mo >= v_since and (h.mo + interval '1 month' - interval '1 day')::date <= v_through),
+  wq as (select wk.*, (wk.v >= v_goal) as q, lag(wk.wto) over (order by wk.wfrom) as pto, lag(wk.v >= v_goal) over (order by wk.wfrom) as pq from wk),
+  wg as (   -- a run is weeks that reached the goal and touch: a missing or short week between two breaks it
+    select wq.*, sum(case when wq.q and coalesce(wq.pq, false) and wq.pto + 1 = wq.wfrom then 0 else 1 end) over (order by wq.wfrom) as g from wq),
+  isl as (select min(wg.wfrom) as rf, max(wg.wto) as rt, count(*) as n from wg where wg.q group by wg.g),
+  cur as (select dv.wk as cfrom, dv.wend as cto from dv where dv.d = v_today),
+  bd as (select h.d, h.v from hist h where h.v > 0 order by h.v desc, h.d limit 1),
   bw as (select wk.wfrom, wk.v from wk where wk.v > 0 order by wk.v desc, wk.wfrom limit 1),
   bm as (select mo.mfrom, mo.v from mo where mo.v > 0 order by mo.v desc, mo.mfrom limit 1),
   br as (select isl.* from isl order by isl.n desc, isl.rf limit 1)
   select jsonb_build_object(
-      'v', 1, 'start', public.exercise_records_from(), 'since', v_since, 'through', v_through, 'goal', v_goal, 'anchor', v_this,
-      'days', (select count(*) from dv), 'life', (select round(coalesce(sum(dv.v), 0), 4) from dv),
+      'v', 2, 'start', public.exercise_records_from(), 'since', v_since, 'through', v_through, 'goal', v_goal,
+      'cur', (select jsonb_build_object('from', cur.cfrom, 'to', cur.cto) from cur),
+      'days', (select count(*) from hist), 'life', (select round(coalesce(sum(h.v), 0), 4) from hist h),
       'day', (select jsonb_build_object('v', round(bd.v, 4), 'd', bd.d) from bd),
       'week', (select jsonb_build_object('v', round(bw.v, 4), 'd', bw.wfrom, 'n', (select count(*) from wk)) from bw),
       'month', (select jsonb_build_object('v', round(bm.v, 4), 'd', bm.mfrom, 'n', (select count(*) from mo)) from bm),
       'weeks', (select count(*) from wk), 'months', (select count(*) from mo),
+      'wk', (select coalesce(jsonb_agg(jsonb_build_object('d', z.wfrom, 'v', round(z.v, 4)) order by z.wfrom), '[]'::jsonb) from (select * from wk order by wk.wfrom desc limit 16) z),
       'qual', (select count(*) from wq where wq.q),
       'run', (select jsonb_build_object('n', br.n, 'from', br.rf, 'to', br.rt) from br),
-      -- the run that ends the week before this one: 0 unless that week reached the goal
-      'run_now', coalesce((select i.n from isl i where i.rt = v_this - 1), 0))
+      'run_now', coalesce((select i.n from isl i, cur where i.rt = cur.cfrom - 1), 0))
     into v_out;
   return v_out;
 end

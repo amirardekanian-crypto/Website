@@ -28446,19 +28446,19 @@ function mvcSheet(eyebrow, title, body) {
   ov.classList.add('visible');
 }
 // ── EXERCISE RECORDS AND SELF-COMPARISON (Amir and Codex, 2026-12-17; supabase/stage171_exercise_records.sql) ────────────────────────
-// The card's Exercise row and its detail sheet say how this week stands against the athlete's own history. EVERY MINUTE IS THE EXERCISE THE CARD ALREADY
-// ADDS UP (movement_day().exercise, mvcOn().exercise here); nothing is worked out a second way, and Exercise stays apart from the minutes actually
-// trained and from Total Movement. The completed history (best day, best complete training week and calendar month, weeks at the goal, the longest run
-// of them, the minutes in all) is the server's exercise_records(). It starts where Exercise began to be recorded in full (2026-11-24, or the athlete's own
-// first day), so a record here says "since", never "ever". The phone adds only what is still happening (today, this week, this month) from its own live
-// days, and compares them with that history. On a server without stage171 (no EXR) none of this shows and the card is as it was.
-// A record is celebrated once (exrMaybeCelebrate()): never for a baseline, never for what was already true when this phone first looked, never again for
-// a period it has celebrated, and never because a correction lowered an older number (the mark keeps the highest value shown).
+// The Exercise row says, after the goal, ONE short thing about how this week stands against the athlete's own history; the Exercise sheet stays as it was
+// (the number, what counted, Add activity) with one door, "Records and progress", to the rest: this week against last week's same days, the average and
+// the best complete week, a week-by-week chart with the goal, and the records with their dates. EVERY MINUTE IS THE EXERCISE THE CARD ALREADY ADDS UP
+// (movement_day().exercise, mvcOn().exercise here); nothing is worked out a second way, and Exercise stays apart from the minutes actually trained and from
+// Total Movement. The completed history is the server's exercise_records(): it starts where Exercise began to be recorded in full (2026-11-24, or the
+// athlete's own first day), so a record says "since", never "ever", and its weeks are the athlete's plan weeks cycle by cycle (career_weeks()), so a later
+// cycle on another weekday never moves an earlier week. The phone adds only what is still happening (today, this week, this month) from its own live days.
+// Nothing is celebrated on its own: a record can be shared from the records page, on the athlete's tap. Without stage171 (no EXR) none of this shows.
 const EXR_BASE = 3;   // complete weeks a best week needs behind it: the bar Best week yet (#152) and Total Movement's best already use
-let EXR = null, _exrSig = '', _exrBusy = false, _exrFresh = false, _exrTry = { sig: '', at: 0 };
+let EXR = null, _exrSig = '', _exrBusy = false, _exrTry = { sig: '', at: 0 };
 function exrKey() { return ATHLETE_ID + '_exrec'; }
 function exrIso(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
-function exrOk(o) { return !!o && o.v === 1 && exrIso(o.since) && exrIso(o.anchor) && Number(o.goal) > 0; }
+function exrOk(o) { return !!o && o.v === 2 && exrIso(o.since) && !!o.cur && exrIso(o.cur.from) && exrIso(o.cur.to) && Number(o.goal) > 0; }
 function exrGet() {
   if (EXR == null && ATHLETE_ID && !window.IS_DEMO && !window.IS_PREVIEW) {
     try { const c = JSON.parse(localStorage.getItem(exrKey()) || 'null'); if (exrOk(c)) EXR = c; } catch (e) { /* none yet */ }
@@ -28478,10 +28478,9 @@ async function loadExRecords() {
     if (!sb) return;
     const res = await _withTimeout(sb.rpc('exercise_records', { p_athlete_id: ATHLETE_ID, p_today: ymdLocal(new Date()) }), 8000);
     if (!res || res.error || !exrOk(res.data)) return;   // offline, or a server without stage171: the copy (or nothing) stays
-    _exrSig = sig; _exrFresh = true; EXR = res.data;
+    _exrSig = sig; EXR = res.data;
     try { _lsRawSet(exrKey(), JSON.stringify(EXR)); } catch (e) { /* storage full: shown this visit */ }
     paintFiveWeeks();
-    exrMaybeCelebrate();
   } catch (e) { /* the copy stays */ } finally { _exrBusy = false; }
 }
 window.loadExRecords = loadExRecords;
@@ -28490,27 +28489,28 @@ function exrDM(iso, year) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso
 function exrDow(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? PL_DOW[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] : ''; }
 function exrMon(iso) { const m = /^(\d{4})-(\d{2})/.exec(String(iso || '')); return m ? PL_MON[+m[2] - 1] + ' ' + m[1] : ''; }
 // How this week stands: the server's completed history and the phone's live days, laid side by side. Null with no history (nothing shows).
-// Weeks are only compared when the phone and the server lay them on the same weekday (anchor), and only from `since`: never an older week.
+// The week is the one the server says holds today, and only when it is the week the card shows; no week is compared before `since`.
 function exrView() {
   const R = exrGet();
   if (!R || !mvcOk()) return null;
-  const today = ymdLocal(new Date()), wk = mvcWeeks(), cur = wk[wk.length - 1];
-  if (!cur || !cur.now) return null;
-  const goal = Number(R.goal) || 150, since = String(R.since), eligible = w => String(w.from) >= since;
-  const wkOk = String(R.anchor) === String(cur.from), curOk = wkOk && eligible(cur);
-  const done = wkOk ? wk.filter(w => w.done && eligible(w)) : [];
-  const V = { R, today, goal, since, cur, wkOk, curOk, ex: cur.ex, done, weeks: wkOk ? wk.filter(eligible) : [] };
+  const today = ymdLocal(new Date()), card = mvcWeeks().slice(-1)[0];
+  if (!card || !card.now) return null;
+  const goal = Number(R.goal) || 150, since = String(R.since), cf = String(R.cur.from);
+  const wkOk = cf === String(card.from), curOk = wkOk && cf >= since && fwAdd(cf, 6) === String(R.cur.to);
+  const done = wkOk && Array.isArray(R.wk) ? R.wk.map(w => ({ from: String(w.d), to: fwAdd(String(w.d), 6), ex: Number(w.v) })) : [];
+  const ex = card.ex;
+  const V = { R, today, goal, since, cur: { from: cf, to: fwAdd(cf, 6), now: true, ex }, wkOk, curOk, ex, done };
+  V.weeks = curOk ? done.slice(-11).concat([V.cur]) : [];
   // Self-comparison
   const a = done.slice(-4);
-  V.avg = a.length >= 2 ? { v: a.reduce((n, w) => n + w.ex, 0) / a.length, n: a.length } : null;
-  let b = wkOk && R.week ? { v: Number(R.week.v), from: String(R.week.d) } : null;
-  done.forEach(w => { if (w.ex > 0 && (!b || w.ex > b.v)) b = { v: w.ex, from: w.from }; });
-  V.best = b; V.nWeeks = wkOk ? Math.max(Number(R.weeks) || 0, done.length) : 0;
-  const prev = wk[wk.length - 2];
-  if (curOk && prev && prev.done && eligible(prev)) {
-    let k = 0; for (let d = String(cur.from); d < today; d = fwAdd(d, 1)) k++;
+  V.avg = curOk && a.length >= 2 ? { v: a.reduce((n, w) => n + w.ex, 0) / a.length, n: a.length } : null;
+  const b = wkOk && R.week ? { v: Number(R.week.v), from: String(R.week.d) } : null;
+  V.best = b; V.nWeeks = wkOk ? Number(R.weeks) || 0 : 0;
+  const prev = done[done.length - 1];
+  if (curOk && prev && fwAdd(prev.to, 1) === cf) {
+    let k = 0; for (let d = cf; d < today; d = fwAdd(d, 1)) k++;
     const t = mvcOn(today), n = k + (t && t.exercise > 0 ? 1 : 0);   // the days that have happened: today only once it holds something
-    if (n >= 1) V.same = { n, now: exrDays(cur.from, fwAdd(cur.from, n - 1)), was: exrDays(prev.from, fwAdd(prev.from, n - 1)), from: prev.from, to: fwAdd(prev.from, n - 1) };
+    if (n >= 1) V.same = { n, now: exrDays(cf, fwAdd(cf, n - 1)), was: exrDays(prev.from, fwAdd(prev.from, n - 1)), from: prev.from, to: fwAdd(prev.from, n - 1) };
   }
   // Records: the history, with what is happening now laid over it
   const tm = mvcOn(today), todayEx = tm ? tm.exercise : 0, ms = today.slice(0, 8) + '01', dayOk = today >= since;
@@ -28520,27 +28520,28 @@ function exrView() {
   V.monthHist = R.month ? { v: Number(R.month.v), d: String(R.month.d), n: Number(R.month.n) } : null;
   V.mtd = ms >= since ? exrDays(ms, today) : null;   // this month so far, only when the whole month lies inside the history
   V.monthBest = V.mtd != null && V.mtd > (V.monthHist ? V.monthHist.v : 0) ? { v: V.mtd, d: ms, live: true } : V.monthHist;
-  V.weekBest = curOk && cur.ex > (b ? b.v : 0) ? { v: cur.ex, from: cur.from, live: true } : b;
+  V.weekBest = curOk && ex > (b ? b.v : 0) ? { v: ex, from: cf, live: true } : b;
   V.life = Number(R.life) + (dayOk ? todayEx : 0);
-  const reached = curOk && cur.ex >= goal;
+  const reached = curOk && ex >= goal;
   V.qual = Number(R.qual) + (reached ? 1 : 0);
   const rn = wkOk ? Number(R.run_now) || 0 : 0, run = R.run && wkOk ? { n: Number(R.run.n), from: String(R.run.from), to: String(R.run.to) } : null;
   V.runNow = rn + (reached ? 1 : 0);
-  V.runHist = run;
-  V.runBest = V.runNow > (run ? run.n : 0) ? { n: V.runNow, from: fwAdd(cur.from, -7 * (V.runNow - 1)), to: cur.to, live: true } : run;
+  V.runBest = V.runNow > (run ? run.n : 0) ? { n: V.runNow, from: fwAdd(cf, -7 * (V.runNow - 1)), to: V.cur.to, live: true } : run;
   return V;
 }
-// Under the goal line, once the goal is reached: the four-week average, how far to the best week, a new best. The goal line itself never moves.
+// Under the goal line, once the goal is reached: ONE short line, the first that is true: a new best week, how close the best is, the average beaten.
+// The goal line itself never moves.
 function exrCardLines(V, ex, eg) {
   if (!V || !V.curOk || ex < eg) return '';
-  const out = [];
-  if (V.avg) out.push(`<span>${Math.round(ex) > Math.round(V.avg.v) ? `Above your ${V.avg.n}-week average (${mvcNum(V.avg.v)})` : `Your ${V.avg.n}-week average: ${mvcNum(V.avg.v)}`}</span>`);
+  let line = '';
   if (V.best && V.nWeeks >= EXR_BASE) {
-    const d = Math.round(ex) - Math.round(V.best.v);
-    out.push(d > 0 ? `<b class="mvw-good">New best week · ${mvcNum(d)} min ahead</b>` : d === 0 ? `<span>Level with your best week (${mvcNum(V.best.v)})</span>`
-      : `<span>${mvcNum(-d)} min to your best week (${mvcNum(V.best.v)})</span>`);
+    const d = Math.round(ex) - Math.round(V.best.v), gap = -d;
+    if (d > 0) line = `<b class="mvw-good">You beat your best week by ${mvcNum(d)} min</b>`;
+    else if (d === 0) line = '<span>Level with your best week</span>';
+    else if (gap <= Math.max(30, V.best.v * 0.15)) line = `<span>Just ${mvcNum(gap)} min to your best week</span>`;
   }
-  return out.length ? `<p class="mvw-st mvw-xr">${out.join('')}</p>` : '';
+  if (!line && V.avg && Math.round(ex) > Math.round(V.avg.v)) line = `<span>Above your ${V.avg.n}-week average</span>`;
+  return line ? `<p class="mvw-st mvw-xr">${line}</p>` : '';
 }
 // A comparison row: what it is, the number it is against, and where this week stands (never red, never an "only")
 function exrRow(label, sub, val, delta, cls) {
@@ -28566,8 +28567,8 @@ function exrCompareHtml(V) {
 }
 // The weeks since the history began, as bars: the goal as a dashed line, the best week dark, this week in the Exercise colour
 function exrChartHtml(V) {
-  if (!V || !V.wkOk) return '';
-  const ws = V.weeks.slice(-12);
+  if (!V || !V.curOk) return '';
+  const ws = V.weeks;
   if (ws.length < 2) return `<section class="exr-sec"><h3>Week by week</h3><p class="mvs-note">Your chart starts after your first full week.</p></section>`;
   const bestV = V.weekBest ? V.weekBest.v : 0, top = Math.max(V.goal, bestV, ...ws.map(w => w.ex), 1) * 1.1;
   const bars = ws.map(w => {
@@ -28589,75 +28590,23 @@ function exrRecordsHtml(V) {
   rows.push(V.weekBest ? row('Best week', V.weekBest.live ? 'This week so far' : `Week of ${exrDM(V.weekBest.from)}`, mins(V.weekBest.v)) : row('Best week', 'After your first full week', '–'));
   rows.push(V.monthBest ? row('Best month', V.monthBest.live ? `${exrMon(V.monthBest.d)} so far` : exrMon(V.monthBest.d), mins(V.monthBest.v)) : row('Best month', 'After your first full month', '–'));
   rows.push(row(`Weeks you reached ${mvcNum(V.goal)}`, '', mvcNum(V.qual)));
-  rows.push(V.runBest ? row('Longest run of those weeks', `${exrDM(V.runBest.from)} to ${exrDM(V.runBest.to)}`, `${mvcNum(V.runBest.n)} ${V.runBest.n === 1 ? 'week' : 'weeks'}`) : row('Longest run of those weeks', '', '–'));
+  rows.push(V.runBest ? row('Most weeks in a row at your goal', `${exrDM(V.runBest.from)} to ${exrDM(V.runBest.to)}`, `${mvcNum(V.runBest.n)} ${V.runBest.n === 1 ? 'week' : 'weeks'}`) : row('Most weeks in a row at your goal', '', '–'));
   rows.push(row('Exercise minutes in all', `Since ${exrDM(V.since, true)}`, mins(V.life)));
   const own = exrIso(R.start) && String(V.since) > String(R.start);
   return `<section class="exr-sec"><h3>Your records</h3>${rows.join('')}
     <p class="mvs-note">${own ? `Records count from the day you started: ${esc(exrDM(V.since, true))}.` : `Records count from ${esc(exrDM(V.since, true))}. Earlier weeks are left out, because not everything you trained was recorded yet.`}</p>
     <p class="mvs-note">Your goal is ${mvcNum(V.goal)} minutes a week. More is fine when you feel good, and rest weeks are part of training.</p></section>`;
 }
-// ── Celebrating a record, once ───────────────────────────────────────────────────────────────────────────────────────────────────────
-// The mark is <id>_hl_seen (the Highlight Reel's, merged as a union across phones): 'exr|<kind>|<period>|<value>' → when. A kind with no mark yet is
-// seeded silently with what is true now (the first valid result is a baseline, and nothing that already happened is told as news). After that a record
-// is told only if it is higher than every value of its kind ever marked (so a correction that lowers an older number never makes a smaller one a record)
-// and its period (a day, a week's first day, a month) was not told before. It needs the server's history from THIS run, and says nothing for a history
-// shorter than EXR_BASE weeks (weeks), 14 days (days), 2 months (months) or 2 weeks in a row (runs).
-function exrSeen() { try { const o = JSON.parse(localStorage.getItem(ATHLETE_ID + '_hl_seen') || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
-function exrMark(seen, kind, period, v) { seen['exr|' + kind + '|' + period + '|' + Math.round(v * 100) / 100] = Date.now(); }
-function exrHigh(seen, kind) {
-  let hi = -1, any = false, told = {};
-  Object.keys(seen).forEach(id => { const p = id.split('|'); if (p[0] === 'exr' && p[1] === kind) { any = true; hi = Math.max(hi, Number(p[3]) || 0); told[p[2]] = 1; } });
-  return { any, hi, told };
+// ── Sharing a record: on the athlete's tap only (the Highlight Reel's card, kind exrec); nothing is told by itself ───────────────────────
+const EXR_HEAD = { day: 'Best Exercise day', week: 'Best Exercise week', month: 'Best Exercise month', run: 'Most weeks in a row at your goal' };
+function exrSpecs(V) {
+  const o = [], mk = (what, value) => { if (value > 0) o.push({ kind: 'exrec', first: hlFirst(), what, value: Math.round(value), since: V.since, date: V.today, title: EXR_HEAD[what] }); };
+  mk('week', V.weekBest && V.weekBest.v); mk('day', V.dayBest && V.dayBest.v); mk('month', V.monthBest && V.monthBest.v); mk('run', V.runBest && V.runBest.n >= 2 ? V.runBest.n : 0);
+  return o;
 }
-const EXR_WORDS = {
-  day: { title: 'Best Exercise day', words: 'Your biggest day yet. Good work. Rest well after it.' },
-  week: { title: 'Best Exercise week', words: 'Your best week yet. It stays yours, and you don’t have to beat it.' },
-  month: { title: 'Best Exercise month', words: 'Your best month yet. A month like this is made of ordinary good weeks.' },
-  run: { title: 'Weeks in a row at your goal', words: 'Week after week at your goal. That’s the habit, not one big week.' },
-};
-function exrMaybeCelebrate() {
-  if (window.IS_DEMO || window.IS_PREVIEW || !ATHLETE_ID || !DATA || !_exrFresh) return;
-  const V = exrView();
-  if (!V) return;
-  const seen = exrSeen(), hits = [];
-  let dirty = false;
-  const test = (kind, period, v, prev, ok) => {
-    const h = exrHigh(seen, kind);
-    if (!ok) return;                                                       // too little history behind it to call it a record
-    if (!h.any) { exrMark(seen, kind, period, v); dirty = true; return; }  // the baseline, silently
-    if (v > h.hi) {
-      if (!h.told[period] && prev > 0 && v > prev) hits.push({ kind, period, v, prev });   // a period is told once: marked only when it is on screen, so a moment that could not open waits for the next open
-      else { exrMark(seen, kind, period, v); dirty = true; }                                // a higher value in a period already told is only remembered
-    }
-  };
-  const R = V.R;
-  if (V.dayHist && V.today >= V.since) test('day', V.today, Math.max(V.todayEx, V.dayHist.v), V.dayHist.v, Number(R.days) >= 14);
-  if (V.curOk && V.best) test('week', V.cur.from, Math.max(V.ex, V.best.v), V.best.v, V.nWeeks >= EXR_BASE);
-  if (V.monthHist && V.mtd != null) test('month', V.today.slice(0, 7), Math.max(V.mtd, V.monthHist.v), V.monthHist.v, V.monthHist.n >= 2);
-  if (V.curOk && V.runHist && V.runHist.n >= 2) test('run', V.cur.from, Math.max(V.runNow, V.runHist.n), V.runHist.n, true);
-  if (dirty) { try { localStorage.setItem(ATHLETE_ID + '_hl_seen', JSON.stringify(seen)); } catch (e) { return; } }   // storage blocked: never tell it at every open
-  const hit = ['run', 'month', 'week', 'day'].map(k => hits.find(h => h.kind === k)).find(Boolean);   // the biggest one speaks; the rest are marked, so none waits for the next open
-  if (!hit) return;
-  exrTell(hit, V, 0, hits);
-}
-// One moment per open (D7), and never over another one, a session, the Welcome or a sheet the athlete is in: it waits a moment and tries again
-function exrTell(hit, V, tries, hits) {
-  if (document.querySelector('.wel, .hl-moment, .finish-rate:focus-within') || document.body.classList.contains('session-on') || _rwOpened) return;
-  const ov = document.getElementById('hist-overlay');
-  if ((ov && ov.classList.contains('visible'))) { if (tries < 40) setTimeout(() => exrTell(hit, V, tries + 1, hits), 1500); return; }
-  const seen = exrSeen();   // on screen now: this is when they count as told (the one that speaks, and any other record the same look found)
-  hits.forEach(h => exrMark(seen, h.kind, h.period, h.v));
-  try { localStorage.setItem(ATHLETE_ID + '_hl_seen', JSON.stringify(seen)); } catch (e) { return; }   // storage blocked: never tell it at every open
-  const w = EXR_WORDS[hit.kind], run = hit.kind === 'run', val = Math.round(hit.v), unit = run ? (val === 1 ? 'week' : 'weeks') : 'min';
-  openMoment({
-    size: 'half', eyebrow: 'New record', title: w.title, sub: `${mvcNum(val)} ${unit}`, next: `Before: ${mvcNum(Math.round(hit.prev))} ${unit}`,
-    svg: '<svg viewBox="0 0 120 120" style="color:var(--k-str-t)" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width="7"/><path d="M34 76l26-28 26 28" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 94h44" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg>',
-    words: w.words, go: 'Share it',
-    specs: [{ kind: 'exrec', first: hlFirst(), what: hit.kind, value: val, prev: Math.round(hit.prev), since: V.since, date: V.today }],
-  });
-}
-window.exrMaybeCelebrate = exrMaybeCelebrate;
-// Exercise this week: the goal, how it compares with the athlete's own history, every session with its own minutes, and Add activity
+function exrShare() { const V = exrView(), sp = V ? exrSpecs(V) : []; if (sp.length) openShareSheet(sp, 0); }
+window.exrShare = exrShare;
+// Exercise this week: the goal, every session with its own minutes, Add activity, and one door to the rest
 function openMvcExercise() {
   if (!mvcOk()) return;
   const today = ymdLocal(new Date()), w = mvcWeeks().slice(-1)[0];
@@ -28667,14 +28616,24 @@ function openMvcExercise() {
   for (let d = w.from; d <= today && d <= w.to; d = fwAdd(d, 1)) mvcItems(d).forEach(i => { rows.push([d, i]); mins += Number(i.mins) || 0; });
   const list = rows.map(([d, i]) => `<button type="button" class="pl-row mvs-row" onclick="openFiveWeeksDay('${d}')">${actIconHtml(mvcItemIcon(i))}<div><span class="t">${esc(mvcItemName(i) + ' · ' + mvcNum(i.mins) + ' min')}</span><span class="q">${esc(MVC_CAT_WORD[mvcCatOf(i)] + ' · ' + plDay(d))}</span></div><b class="mvs-n">${Number(i.m) > 0 ? esc(mvcNum(i.m) + ' min') : 'Not counted'}</b></button>`).join('');
   const ex = w.ex, over = Math.round(ex - eg), V = exrView();
+  const door = V ? `<button type="button" class="mvw-row mvs-door" onclick="openMvcRecords()"><span class="mvw-rl"><b>Records and progress</b></span><i class="chv" aria-hidden="true">›</i></button>` : '';
   mvcSheet('Your weeks', 'Exercise minutes', `<p class="mvs-big"><b>${mvcNum(ex)}</b> <span>/ ${mvcNum(eg)} min this week</span></p>
     <p class="mvs-st">${ex >= eg ? `Goal reached${over > 0 ? ` · ${mvcNum(over)} minutes over` : ''}` : `${mvcNum(Math.ceil(eg - ex))} minutes to go`}</p>
-    ${exrCompareHtml(V)}${exrChartHtml(V)}${exrRecordsHtml(V)}
-    <section class="exr-sec">${rows.length ? `<h3>This week’s training</h3><div class="pl-list">${list}</div><p class="mvs-note">Your ${mvcNum(mins)} minutes of training count as ${mvcNum(ex)} Exercise minutes for how hard they were. Recovery, mobility and breathing are not in this number.</p>`
-      : '<p class="mvs-note">Nothing this week yet. Your plan sessions, Library workouts and activities count here.</p>'}</section>
+    ${rows.length ? `<div class="pl-list">${list}</div><p class="mvs-note">Your ${mvcNum(mins)} minutes of training count as ${mvcNum(ex)} Exercise minutes for how hard they were. Recovery, mobility and breathing are not in this number.</p>`
+      : '<p class="mvs-note">Nothing this week yet. Your plan sessions, Library workouts and activities count here.</p>'}
+    ${door}
     <button type="button" class="b-main mvs-go" onclick="openActivitySheet()">+ Add activity</button>`);
 }
 window.openMvcExercise = openMvcExercise;
+// Records and progress: this week against the athlete's own history, the weeks as a chart, the records (optional; one tap from the Exercise sheet)
+function openMvcRecords() {
+  const V = exrView();
+  if (!V) { openMvcExercise(); return; }
+  mvcSheet('Exercise minutes', 'Records and progress', `${exrCompareHtml(V)}${exrChartHtml(V)}${exrRecordsHtml(V)}
+    ${exrSpecs(V).length ? '<button type="button" class="b-main mvs-go" onclick="exrShare()">Share a record</button>' : ''}
+    <button type="button" class="b-second mvs-go" onclick="openMvcExercise()">Back to Exercise minutes</button>`);
+}
+window.openMvcRecords = openMvcRecords;
 // Total Movement, week by week: this week, the target and the best, then the weeks before; Compare the last 7 full days.
 function openMvcHistory() {
   if (!mvcOk()) return;
@@ -41887,7 +41846,7 @@ function openMoment(o) {
   // Three sizes (the redesign, round 8: "b, three sizes"): a bar at the top for 3 s (a small achievement, a mark's next tier), a half sheet
   // (a level, the month's goal), the full screen only for a cycle, the roadmap and a rare achievement. A bar or a half sheet needs an emblem to
   // show; without one it is the full screen.
-  const emb = cabEmblemSvg(o.emblem) || String(o.svg || '');   // o.svg: a drawing of the caller's own (an Exercise record), when there is no emblem for it
+  const emb = cabEmblemSvg(o.emblem);
   const size = emb && (o.size === 'bar' || o.size === 'half') ? o.size : 'full';
   el.className = 'hl-moment' + (size === 'full' ? '' : ' is-' + size);
   el._onClose = typeof o.onClose === 'function' ? o.onClose : null;
@@ -41896,7 +41855,7 @@ function openMoment(o) {
   const rays = Array.from({ length: 14 }, (_, i) => `<i style="rotate:${Math.round(i * 360 / 14)}deg;animation-delay:${(i % 3) * 60}ms"></i>`).join('');
   // An achievement, a mark's tier or a new level medal shows its EMBLEM as the hero, over the rays (the Emblem Cabinet, 2026-10-25); the number a mark
   // used to show big is in the emblem, and the card is one tap away under Share it, so there is no small copy of it on the page.
-  const em = emb;
+  const em = cabEmblemSvg(o.emblem);
   if (size === 'half') {
     el.innerHTML = `
     <div class="hl-m-half">

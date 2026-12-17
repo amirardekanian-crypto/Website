@@ -65,13 +65,14 @@ async function rec(id, from, asToday) {
   return (await q(`select public.exercise_records($1, $2::date) as r`, [id, asToday || today]))[0].r;
 }
 // the model's view of the same athlete
-function model(days, from, asToday, anchorDow) {
-  return M.records(days, { from, today: asToday || today, goal: 150, anchorDow });
+function model(days, from, asToday, cycles) {
+  return M.records(days, { from, today: asToday || today, goal: 150, cycles });
 }
 function same(label, r, m) {
   ok(label + ' · since', r.since, m.since);
   ok(label + ' · through', r.through, m.through);
-  ok(label + ' · anchor', r.anchor, m.anchor);
+  ok(label + ' · the week that holds today', [r.cur.from, r.cur.to], [m.cur.from, m.cur.to]);
+  ok(label + ' · the recent complete weeks', r.wk.map(x => [x.d, Math.round(x.v * 1000) / 1000]), m.wk.map(x => [x.d, x.v]));
   okn(label + ' · lifetime', r.life, m.life);
   ok(label + ' · days', Number(r.days), m.days);
   ok(label + ' · best day', r.day ? [r.day.d, Math.round(r.day.v * 1000) / 1000] : null, m.day ? [m.day.d, m.day.v] : null);
@@ -100,7 +101,7 @@ longDays[add(thisMon, 0)] = 120;     // this week's Monday: not in the history u
 if (dow > 0) longDays[add(today, -1)] = 100;   // yesterday: a day in the history, in a week that is not complete
 await seedDays('long', longDays);
 const rLong = await rec('long', L0);
-same('long history', rLong, model(longDays, L0, today, 0));
+same('long history', rLong, model(longDays, L0, today));
 ok('long · 14 complete weeks', Number(rLong.weeks), 14);
 ok('long · two weeks tie at 210: the earlier keeps the record', rLong.week.d, add(L0, 9 * 7));
 ok('long · the longest run is weeks 4 to 7: 4 in a row (the 140 week broke the first, the 0 week the next)', [Number(rLong.run.n), rLong.run.from], [4, add(L0, 4 * 7)]);
@@ -115,7 +116,7 @@ ok('short · no complete month', rShort.month, null);
 okn('short · lifetime', rShort.life, 150);
 ok('short · the best day', [rShort.day.d, Number(rShort.day.v)], [add(today, -1), 90]);
 ok('short · no run yet', [rShort.run, Number(rShort.run_now)], [null, 0]);
-same('short history', rShort, model({ [shortFrom]: 60, [add(today, -1)]: 90 }, add(today, -400), today, 0));
+same('short history', rShort, model({ [shortFrom]: 60, [add(today, -1)]: 90 }, add(today, -400), today));
 
 // ── 3. a first week that starts mid-week is not a week to beat ─────────────────────────────────────────────────────────────────────────
 // the first session is on a Wednesday of the week before last: that week is partial, so it is left out of the weeks (its days still count)
@@ -123,7 +124,7 @@ const midFrom = add(thisMon, -14 + 2);
 const midDays = { [midFrom]: 200, [add(midFrom, 2)]: 100, [add(thisMon, -7)]: 50, [add(thisMon, -7 + 2)]: 60, [add(thisMon, -7 + 4)]: 50 };
 await seedDays('mid', midDays);
 const rMid = await rec('mid', add(today, -400));
-same('mid-week start', rMid, model(midDays, add(today, -400), today, 0));
+same('mid-week start', rMid, model(midDays, add(today, -400), today));
 ok('mid · only the whole week counts as a week', Number(rMid.weeks), 1);
 ok('mid · the partial week still gives the best day', rMid.day.d, midFrom);
 
@@ -170,9 +171,34 @@ const thuDays = {};
 for (let w = 0; w < 3; w++) { thuDays[add(cycStart, w * 7)] = 100; thuDays[add(cycStart, w * 7 + 4)] = 75; }   // the Thursday itself and the Monday of each Thursday-week
 await seedDays('thu', thuDays);
 const rThu = await rec('thu', add(today, -400));
-ok('thursday · the weeks start on the plan\'s weekday', rThu.anchor, thisThu);
-same('thursday weeks', rThu, model(thuDays, add(today, -400), today, 3));
+ok('thursday · the week that holds today starts on the plan\'s weekday', rThu.cur.from, thisThu);
+same('thursday weeks', rThu, model(thuDays, add(today, -400), today, [{ start: cycStart, end: add(cycStart, 41) }]));
 ok('thursday · three complete weeks of 175', [Number(rThu.weeks), Number(rThu.week.v)], [3, 175]);
+
+// ── 8b. A later cycle starts on another weekday: the weeks before it keep their own boundaries (Codex, 2026-12-17) ─────────────────────────────
+// Cycle 1 starts on a Monday and runs 6 whole weeks; its last day is a Sunday and cycle 2 starts on the Thursday after it, so three days (Mon–Wed) lie
+// between them. Cycle 2's weeks start on Thursdays. Nothing in cycle 1 may move, the three days between are a short block that is no week to compare,
+// and a week that straddles nothing is a week of its own days.
+const T2 = add(thisThu, -7), M0 = add(T2, -45), C1 = { start: M0, end: add(M0, 41) }, C2 = { start: T2, end: add(T2, 41) };
+const trDays = {};
+[100, 160, 150, 170, 90, 200].forEach((tot, w) => { trDays[add(M0, w * 7)] = tot / 2; trDays[add(M0, w * 7 + 3)] = tot / 2; });
+[add(T2, -3), add(T2, -2), add(T2, -1)].forEach(d => { trDays[d] = 30; });   // the three days between the cycles
+trDays[add(T2, 1)] = 80; trDays[add(T2, 5)] = 70;                              // cycle 2, week 1: 150
+const progOf = (cycles, cci) => JSON.stringify({ currentCycleIndex: cci, cycles: cycles.map((c, i) => ({ num: i + 1, startDate: c.start, endDate: c.end })), workouts: { days: [{ id: '1' }] },
+  programHistory: cycles.slice(0, cci).map((c, i) => ({ id: 'prog' + (i + 1), days: [{ id: '1' }] })) });
+await q(`insert into public.programs (athlete_id, data) values ('tr', $1)`, [progOf([C1, C2], 1)]);
+await q(`insert into public.programs (athlete_id, data) values ('tr1', $1)`, [progOf([C1], 0)]);   // the same athlete before cycle 2 was written
+await seedDays('tr', trDays); await seedDays('tr1', trDays);
+const rTr = await rec('tr', M0), rTr1 = await rec('tr1', M0);
+same('two cycles, the second on a Thursday', rTr, model(trDays, M0, today, [C1, C2]));
+same('one cycle, then the weeks after it', rTr1, model(trDays, M0, today, [C1]));
+const mondays = rTr.wk.filter(w => w.d <= add(M0, 35)).map(w => w.d);
+ok('transition · cycle 1 keeps its six Monday weeks', mondays, [0, 1, 2, 3, 4, 5].map(k => add(M0, 7 * k)));
+ok('transition · cycle 1\'s weeks are the same with or without cycle 2 on the programme', mondays.map(d => [d, rTr.wk.find(w => w.d === d).v]), mondays.map(d => [d, rTr1.wk.find(w => w.d === d).v]));
+ok('transition · cycle 2 starts its weeks on its own Thursday', rTr.wk.filter(w => w.d >= T2).map(w => w.d), [T2]);
+ok('transition · the three days between the cycles are a short block: no week there, but their minutes count', [rTr.wk.some(w => w.d > add(M0, 35) && w.d < T2), Number(rTr.life) - Math.round(Object.entries(trDays).filter(([d]) => d >= M0 && d <= add(today, -1)).reduce((n, [, v]) => n + v, 0) * 1000) / 1000], [false, 0]);
+ok('transition · the run of 3 in cycle 1 is not joined to cycle 2\'s first week across the short block (that week is a run of 1)', [rTr.run && Number(rTr.run.n), Number(rTr.run_now)], [3, 1]);
+ok('transition · the week that holds today starts on the Thursday', rTr.cur.from, thisThu);
 
 // ── 9. corrections are the truth ────────────────────────────────────────────────────────────────────────────────────────────────────────
 // the long athlete's best day: delete its activity, the record moves; edit another's minutes, the record follows; nothing else is touched
@@ -181,14 +207,14 @@ const before2 = JSON.stringify(rLong);
 await q(`delete from public.activity_log where athlete_id = 'long' and day = $1`, [bestDay]);
 const rDel = await rec('long', L0);
 const longAfter = Object.assign({}, longDays); delete longAfter[bestDay];
-same('after a deletion', rDel, model(longAfter, L0, today, 0));
+same('after a deletion', rDel, model(longAfter, L0, today));
 ok('a deletion lowers what it held, and only that', rDel.day.d !== bestDay, true);
 ok('the lifetime fell by exactly the deleted day', Math.round((rLong.life - rDel.life) * 1000) / 1000, longDays[bestDay]);
 const aDay = Object.keys(longDays).filter(d => d < thisMon).sort()[3];
 await q(`update public.activity_log set minutes = minutes * 3 where athlete_id = 'long' and day = $1`, [aDay]);
 const rEdit = await rec('long', L0);
 const longEdit = Object.assign({}, longAfter, { [aDay]: longAfter[aDay] * 3 });
-same('after an edit', rEdit, model(longEdit, L0, today, 0));
+same('after an edit', rEdit, model(longEdit, L0, today));
 ok('the first read is unchanged by any of this (a pure read)', JSON.stringify(await rec('long', L0)), JSON.stringify(rEdit));
 ok('before2 was a read too', typeof before2, 'string');
 

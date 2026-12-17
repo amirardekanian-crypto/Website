@@ -1,5 +1,5 @@
 {
-  "area": "2026-12-17: Exercise personal records and self-comparison (stage171; Amir and Codex): the Exercise row's lines after the goal, the Exercise sheet's comparison, week-by-week chart and records, the New record moment and its share card. Informal تو, written fresh (COM-18). DRAFT: Codex has not reviewed this wording yet.",
+  "area": "2026-12-17: Exercise records and self-comparison (stage171; Amir and Codex): the Exercise row's one line after the goal, Records and progress (comparison, week-by-week chart, records), sharing a record. Informal تو, written fresh (COM-18). Codex's corrections of 2026-12-17 are used verbatim (رکوردها و پیشرفت, the longest-run label, the two card lines); the rest is a draft Codex has not seen.",
   "exact": {
     "Compared with": "مقایسه با",
     "Week by week": "هفته به هفته",
@@ -20,20 +20,18 @@
     "Best week": "بهترین هفته",
     "Best day": "بهترین روز",
     "Best month": "بهترین ماه",
-    "Longest run of those weeks": "طولانی‌ترین رشتهٔ پشت‌سرهم",
     "Exercise minutes in all": "کل دقیقه‌های ورزش",
     "This week so far": "این هفته تا الان",
     "This week’s training": "تمرین‌های این هفته",
-    "New record": "رکورد جدید",
-    "Best Exercise day": "بهترین روز ورزشت",
-    "Best Exercise week": "بهترین هفتهٔ ورزشت",
-    "Best Exercise month": "بهترین ماه ورزشت",
-    "Weeks in a row at your goal": "هفته‌های پشت‌سرهم روی هدف",
-    "Your biggest day yet. Good work. Rest well after it.": "بزرگ‌ترین روز تمرینت تا الان بود. دمت گرم. بعدش خوب استراحت کن.",
-    "Your best week yet. It stays yours, and you don’t have to beat it.": "بهترین هفته‌ت تا الان بود. این رکورد مال خودته و لازم نیست حتماً بشکنیش.",
-    "Your best month yet. A month like this is made of ordinary good weeks.": "بهترین ماهت تا الان بود. یه ماه این‌جوری از هفته‌های معمولیِ خوب ساخته می‌شه.",
-    "Week after week at your goal. That’s the habit, not one big week.": "هفته‌به‌هفته روی هدفت موندی. عادت واقعی همینه، نه یه هفتهٔ خیلی پرکار.",
-    "Share your record": "رکوردت رو به اشتراک بذار"
+    "Share your record": "رکوردت رو به اشتراک بذار",
+    "Best Exercise day": "بهترین روز ورزش",
+    "Best Exercise week": "بهترین هفتهٔ ورزش",
+    "Best Exercise month": "بهترین ماه ورزش",
+    "Records and progress": "رکوردها و پیشرفت",
+    "Most weeks in a row at your goal": "بیشترین تعداد هفته‌های پشت‌سرهم که به هدفت رسیدی",
+    "Share a record": "رکوردت رو به اشتراک بذار",
+    "Back to Exercise minutes": "برگشت به دقیقه‌های ورزش",
+    "Level with your best week": "هم‌اندازهٔ رکورد هفتگی‌ته"
   },
   "patterns": [
     [
@@ -105,26 +103,6 @@
       "میانگین {n1} هفته‌ت"
     ],
     [
-      "^Above your ([\\d,٬]+)-week average \\(([\\d,٬]+)\\)$",
-      "بالاتر از میانگین {n1} هفته‌ت ({n2})"
-    ],
-    [
-      "^Your ([\\d,٬]+)-week average: ([\\d,٬]+)$",
-      "میانگین {n1} هفته‌ت: {n2}"
-    ],
-    [
-      "^New best week · ([\\d,٬]+) min ahead$",
-      "بهترین هفته‌ت شد · {n1} دقیقه بیشتر از قبل"
-    ],
-    [
-      "^Level with your best week \\(([\\d,٬]+)\\)$",
-      "هم‌اندازهٔ بهترین هفته‌ت ({n1})"
-    ],
-    [
-      "^([\\d,٬]+) min to your best week \\(([\\d,٬]+)\\)$",
-      "{n1} دقیقه تا بهترین هفته‌ت ({n2}) مونده"
-    ],
-    [
       "^Records count from the day you started: (\\d{1,2} [A-Za-z]{3}(?: \\d{4})?)\\.$",
       "رکوردها از روزی حساب می‌شن که شروع کردی: {d1}."
     ],
@@ -137,12 +115,16 @@
       "هدفت هفته‌ای {n1} دقیقه‌ست. وقتی حالت خوبه بیشتر هم اشکالی نداره، و هفته‌های استراحت هم جزئی از تمرینن."
     ],
     [
-      "^Before: ([\\d,٬]+) min$",
-      "قبلی: {n1} دقیقه"
+      "^Above your ([\\d,٬]+)-week average$",
+      "بالاتر از میانگین {n1} هفته‌ت"
     ],
     [
-      "^Before: ([\\d,٬]+) weeks?$",
-      "قبلی: {n1} هفته"
+      "^You beat your best week by ([\\d,٬]+) min$",
+      "رکورد هفتگی‌ت رو {n1} دقیقه بهتر کردی"
+    ],
+    [
+      "^Just ([\\d,٬]+) min to your best week$",
+      "فقط {n1} دقیقه تا رکورد هفتگی‌ت مونده"
     ]
   ]
 }
