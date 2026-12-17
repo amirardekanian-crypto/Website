@@ -886,7 +886,8 @@
 // v493: program.html and the 14 activity pictures (assets/img/activity-icons/) changed (2026-12-15): the approved 3D activity icons in Add and Edit activity, Day details, and the Crew's activity posts; the line icon stays as the fallback.
 // v492: program.html and i18n-fa.js changed (2026-12-15): the Crew redesign (Amir and Codex): Today says how many are active, Race / Poll / Photo are tabs on one box, the race is a podium, Share sits in the Bell's heading, achievements show as medals. Codex's final corrections: the Farsi of Today, the points line, the poll line and the reaction line, the hello draft in Farsi. i18n-fa ?v=156.
 // v494: app files changed (2026-12-16): Steps, Exercise and Total Movement (stage169, Amir and Codex, 2026-12-16; approved screens and Farsi): Steps counts outside steps + the exercise credit capped at 50% from the switch-over, Your weeks as one card (Exercise
-const CACHE = 'aap-v494';
+// v495: app files changed (2026-12-17): Within reach and the achievement details (Amir and Codex, the approved within-reach mockup): a streak or a month shows its figure now and its best apart, a run one day short with today open leads, the sheet's days, Best, what counts and Open Steps; needs stage170 (not applied). program.html, i18n-fa ?v=158. [no news]
+const CACHE = 'aap-v495';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -936,7 +937,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=23',
-  '/assets/js/i18n-fa.js?v=157',
+  '/assets/js/i18n-fa.js?v=158',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

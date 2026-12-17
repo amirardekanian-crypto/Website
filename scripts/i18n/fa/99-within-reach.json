@@ -1,0 +1,72 @@
+{
+  "area": "2026-12-17: Progress → Achievements → Within reach and the achievement details (Amir and Codex, the approved within-reach mockup): what a streak or a month stands at now, apart from its best; 'finishable today'; the sheet's day strip, Best line, what-counts line and Open Steps. Casual تو, written, not translated (COM-18). The month's own names (the Gregorian ones) are written in program.html (CAB_MON_FA), because the date engine turns December into a Shamsi month. A draft for Codex and Amir.",
+  "exact": {
+    "Hit your Steps goal today": "امروز به هدف قدم‌هات برس",
+    "Hit your Sleep goal today": "امروز به هدف خوابت برس",
+    "Hit your Water goal today": "امروز به هدف آبت برس",
+    "One more day. Today finishes it.": "یه روز دیگه مونده. امروز تمومش می‌کنی.",
+    "Start again today": "از امروز دوباره شروع کن",
+    "Open Steps": "قدم‌هات رو ببین",
+    "Only recorded steps count. Exercise credit is separate.": "فقط قدم‌هایی که ثبت کردی حساب می‌شن. قدم‌های اعتباری ورزش جدا حساب می‌شن.",
+    "Your daily goal includes eligible exercise credit. A missed day breaks the streak.": "سهم ورزش هم تا سقف مجاز توی هدف روزانه‌ت حساب می‌شه. اگه یه روز به هدفت نرسی، باید از اول شروع کنی.",
+    "A missed day breaks the streak.": "اگه یه روز بهش نرسی، باید از اول شروع کنی.",
+    "Your total carries over between training cycles.": "با شروع دورهٔ تمرینی جدید، تعداد جلسه‌هات از صفر شروع نمی‌شه.",
+    "100k Month": "۱۰۰ هزار قدم در یه ماه",
+    "200k Month": "۲۰۰ هزار قدم در یه ماه",
+    "300k Month": "۳۰۰ هزار قدم در یه ماه"
+  },
+  "patterns": [
+    [
+      "([\\d,]+) more days? in a row",
+      "{n1} روز دیگه پشت‌سرهم"
+    ],
+    [
+      "([\\d,]+) more steps this month",
+      "{n1} قدم دیگه تا آخر ماه"
+    ],
+    [
+      "([\\d,]+) more days? this month",
+      "{n1} روز دیگه تا آخر ماه"
+    ],
+    [
+      "([\\d,]+) to go this month",
+      "{n1} تا مونده تا آخر ماه"
+    ],
+    [
+      "([\\d,]+) of ([\\d,]+) days",
+      "{n1} از {n2} روز"
+    ],
+    [
+      "([\\d,]+) of ([\\d,]+) steps",
+      "{n1} از {n2} قدم"
+    ],
+    [
+      "Best · ([\\d,]+) days?",
+      "بهترین رکورد · {n1} روز"
+    ],
+    [
+      "Best · ([\\d,]+) weeks?",
+      "بهترین رکورد · {n1} هفته"
+    ],
+    [
+      "Best month · ([\\d,]+) steps",
+      "بهترین ماه · {n1} قدم"
+    ],
+    [
+      "Best month · ([\\d,]+) days?",
+      "بهترین ماه · {n1} روز"
+    ],
+    [
+      "Best month · ([\\d,]+)",
+      "بهترین ماه · {n1}"
+    ],
+    [
+      "(\\d+)%",
+      "{n1}٪"
+    ],
+    [
+      "All time · ([\\d,]+) of ([\\d,]+) sessions",
+      "از روز اول · {n1} از {n2} جلسه"
+    ]
+  ]
+}
