@@ -159,7 +159,7 @@ The board `weeks-revised` (Amir and Codex). The heading says the cycle and the w
   (`openMoveSheet()`) is there on this week. The 150 health-minimum mark is said in How it works and no longer drawn.
 - Check: `node scripts/headless/results-redesign.js` (made-up data; screenshots at 390 and 320 px, English and Farsi, light and dark).
 
-## Activity history (stage173, 2026-12-17; Amir and Codex; LOCAL, stage173 not applied)
+## Activity history (stage173, 2026-12-17; Amir and Codex; stage173 APPLIED to the live project 2026-12-17, read-only functions, no row written)
 
 One sheet per self-logged activity behind a small **History** link on that activity's row in the day's sheet (`ahLinkHtml()`, drawn by `mvcDaySheet()`). Plan sessions
 and Library workouts have no link and are not in the function (Codex, 2026-12-17: for now). Nothing on Home, Progress or the Your weeks card itself changed. It opens in

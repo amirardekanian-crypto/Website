@@ -24,7 +24,7 @@ The decisions behind every line: [`../movement-section1-plan.md`](../movement-se
 - **Step totals add RECORDED steps from the switch-over** (`raw` on the Steps fact; the month sums and the 250K / 1M read it); every fact and
   award before it stays as it was. **Your Number adapts on reliable days only** (no estimate, no unknown overlap): the usual is the median of
   outside-exercise steps, and a day is met when those alone reach the target, so the credit never raises a target by itself.
-- **Activity history by sport is a record, never a score** (Amir and Codex, 2026-12-17, stage173; local until applied): the small History link in a SELF-LOGGED activity's
+- **Activity history by sport is a record, never a score** (Amir and Codex, 2026-12-17, stage173, live 2026-12-17): the small History link in a SELF-LOGGED activity's
   row on the day's sheet (never a plan session or a Library workout) opens one sheet per kind from `get_activity_history()`: ACTUAL minutes and sessions (never weighted
   Exercise minutes or points), this week and last week to the same day, the average of four completed weeks, the best COMPLETED week and calendar month, the lifetime.
   The server works every number out. A week or month that began before tracking started stays in the totals but is never an average or a record, and a week before

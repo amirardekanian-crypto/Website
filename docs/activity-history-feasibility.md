@@ -1,7 +1,6 @@
 # Activity history by sport — feasibility and what was built
 
-2026-12-17 · Amir and Codex's brief, worked in `Website-activity-history` (branch `activity-history`, from main `92e8f54c`). **Local only:** no live database,
-no deployment, no push, no Inbox announcement (`[no news]`). Synthetic data only; no live athlete data was read. Read the schema, `supabase/stage*.sql`,
+2026-12-17 · Amir and Codex's brief, worked in `Website-activity-history` (branch `activity-history`, from main `92e8f54c`). Written and tested locally; **released 2026-12-17** (stage173 applied, three read-only functions, no row written; pushed to main; `[no news]`). Synthetic data only; no live athlete data was read. Read the schema, `supabase/stage*.sql`,
 `program.html` and `career/*.toml`.
 
 ## 1. Can we calculate it separately by activity? Yes, from the first day Court Log existed, with five honest limits

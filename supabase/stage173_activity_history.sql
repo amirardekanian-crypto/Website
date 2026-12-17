@@ -1,4 +1,4 @@
--- stage173_activity_history.sql — Activity history by sport: this week, last week, the last four, the best week and month, the lifetime (2026-12-17). LOCAL ONLY: not applied to any project.
+-- stage173_activity_history.sql — Activity history by sport: this week, last week, the last four, the best week and month, the lifetime (2026-12-17). APPLIED to the live project 2026-12-17 (three read-only functions, no row or table touched; the live functions were checked: grants, STABLE, a stranger refused).
 --
 -- Amir and Codex, 2026-12-17 (Progress queue, "Activity history by sport"): a small History link in a self-logged activity's details opens one sheet per
 -- activity (tennis, padel, match, running, swimming, cycling and the rest) with the athlete's own ACTUAL minutes and sessions: this week, last week to the
