@@ -1,0 +1,255 @@
+{
+  "area": "2026-12-17: Progress → Achievements → Within reach and the achievement details (Amir and Codex, the approved within-reach mockup): what a streak or a month stands at now, apart from its best; 'finishable today'; the sheet's day strip, Best line, what-counts line and Open Steps. Casual تو, written, not translated (COM-18). The Gregorian months ride in ONE text node with their numbers, one pattern per month, so the date engine never reads a month name alone as a Shamsi month. Ladder names of the habit and Steps rungs added (Codex, 2026-12-17). A draft for Codex and Amir.",
+  "exact": {
+    "Hit your Steps goal today": "امروز به هدف قدم‌هات برس",
+    "Hit your Sleep goal today": "امروز به هدف خوابت برس",
+    "Hit your Water goal today": "امروز به هدف آبت برس",
+    "One more day. Today finishes it.": "یه روز دیگه مونده. امروز تمومش می‌کنی.",
+    "Start again today": "از امروز دوباره شروع کن",
+    "Open Steps": "قدم‌هات رو ببین",
+    "Only recorded steps count. Exercise credit is separate.": "فقط قدم‌هایی که ثبت کردی حساب می‌شن. سهم ورزش اینجا حساب نمی‌شه.",
+    "Your daily goal includes eligible exercise credit. A missed day breaks the streak.": "سهم ورزش هم تا سقف مجاز توی هدف روزانه‌ت حساب می‌شه. اگه یه روز به هدفت نرسی، باید از اول شروع کنی.",
+    "A missed day breaks the streak.": "اگه یه روز بهش نرسی، باید از اول شروع کنی.",
+    "Your total carries over between training cycles.": "با شروع دورهٔ تمرینی جدید، تعداد جلسه‌هات از صفر شروع نمی‌شه.",
+    "100k Month": "۱۰۰ هزار قدم در یه ماه",
+    "200k Month": "۲۰۰ هزار قدم در یه ماه",
+    "300k Month": "۳۰۰ هزار قدم در یه ماه",
+    "First Steps": "اولین قدم‌ها",
+    "First Real Night": "اولین خواب درست‌وحسابی",
+    "Eight Glasses": "هشت لیوان",
+    "First Full Plate": "اولین بشقاب کامل",
+    "First Stretch": "اولین کشش",
+    "First Breath": "اولین نفس آرام",
+    "Three On Your Feet": "سه روز سرپا",
+    "Three Good Nights": "سه شب خوب",
+    "Three Days Hydrated": "سه روز آب کافی",
+    "Three Days Fuelled": "سه روز تغذیهٔ درست",
+    "Three Days Loose": "سه روز تمرین تحرک‌پذیری",
+    "Three Calm Days": "سه روز آرام",
+    "Three That Counted": "سه روز حسابی",
+    "Oiled Up I": "انعطاف و تحرک I",
+    "Oiled Up II": "انعطاف و تحرک II",
+    "Slow Exhale": "بازدم آهسته",
+    "Twenty Nights": "بیست شب",
+    "Twenty Days Hydrated": "بیست روز آب کافی",
+    "Twenty Days Fuelled": "بیست روز تغذیهٔ درست",
+    "Fifteen Days Loose": "۱۵ روز تمرین تحرک‌پذیری",
+    "Twenty That Counted": "بیست روز حسابی",
+    "Ten Perfect Days": "ده روز بی‌نقص",
+    "Three Perfect Days": "سه روز بی‌نقص",
+    "Seven Perfect Days": "هفت روز بی‌نقص",
+    "House Rules I": "قانون خودت I",
+    "House Rules II": "قانون خودت II",
+    "House Rules III": "قانون خودت III",
+    "New count begins 1 January": "شمارش دوباره از ۱ ژانویه",
+    "New count begins 1 February": "شمارش دوباره از ۱ فوریه",
+    "New count begins 1 March": "شمارش دوباره از ۱ مارس",
+    "New count begins 1 April": "شمارش دوباره از ۱ آوریل",
+    "New count begins 1 May": "شمارش دوباره از ۱ مه",
+    "New count begins 1 June": "شمارش دوباره از ۱ ژوئن",
+    "New count begins 1 July": "شمارش دوباره از ۱ ژوئیه",
+    "New count begins 1 August": "شمارش دوباره از ۱ اوت",
+    "New count begins 1 September": "شمارش دوباره از ۱ سپتامبر",
+    "New count begins 1 October": "شمارش دوباره از ۱ اکتبر",
+    "New count begins 1 November": "شمارش دوباره از ۱ نوامبر",
+    "New count begins 1 December": "شمارش دوباره از ۱ دسامبر",
+    "Start again this week": "از این هفته دوباره شروع کن",
+    "Start again this cycle": "از این دوره دوباره شروع کن",
+    "Your steps number in one day, for the first time.": "برای اولین بار به هدف روزانهٔ قدم‌هات برس.",
+    "Hold every training week of a calendar month, at least four. It is decided when the month ends.": "هر هفتهٔ تمرینی که توی یه ماه تموم می‌شه رو کامل انجام بده؛ دست‌کم چهار هفته. آخر ماه معلوم می‌شه."
+  },
+  "patterns": [
+    [
+      "([\\d,]+) of ([\\d,]+) days",
+      "{g1} از {g2} روز"
+    ],
+    [
+      "Best · ([\\d,]+) days?",
+      "بهترین رکورد · {g1} روز"
+    ],
+    [
+      "([\\d,]+) of ([\\d,]+) steps",
+      "{g1} از {g2} قدم"
+    ],
+    [
+      "Best · ([\\d,]+) steps?",
+      "بهترین رکورد · {g1} قدم"
+    ],
+    [
+      "([\\d,]+) of ([\\d,]+) weeks",
+      "{g1} از {g2} هفته"
+    ],
+    [
+      "Best · ([\\d,]+) weeks?",
+      "بهترین رکورد · {g1} هفته"
+    ],
+    [
+      "([\\d,]+) of ([\\d,]+) cycles",
+      "{g1} از {g2} دوره"
+    ],
+    [
+      "Best · ([\\d,]+) cycles?",
+      "بهترین رکورد · {g1} دوره"
+    ],
+    [
+      "([\\d,]+) of ([\\d,]+) minutes",
+      "{g1} از {g2} دقیقه"
+    ],
+    [
+      "Best · ([\\d,]+) minutes?",
+      "بهترین رکورد · {g1} دقیقه"
+    ],
+    [
+      "([\\d,]+) of ([\\d,]+) sessions",
+      "{g1} از {g2} جلسه"
+    ],
+    [
+      "Best · ([\\d,]+) sessions?",
+      "بهترین رکورد · {g1} جلسه"
+    ],
+    [
+      "([\\d,]+) of ([\\d,]+) records",
+      "{g1} از {g2} رکورد"
+    ],
+    [
+      "Best · ([\\d,]+) records?",
+      "بهترین رکورد · {g1} رکورد"
+    ],
+    [
+      "([\\d,]+) more days? this month",
+      "{g1} روز دیگه تا آخر ماه"
+    ],
+    [
+      "Best month · ([\\d,]+) days?",
+      "بهترین ماه · {g1} روز"
+    ],
+    [
+      "([\\d,]+) more steps? this month",
+      "{g1} قدم دیگه تا آخر ماه"
+    ],
+    [
+      "Best month · ([\\d,]+) steps?",
+      "بهترین ماه · {g1} قدم"
+    ],
+    [
+      "([\\d,]+) more weeks? this month",
+      "{g1} هفته دیگه تا آخر ماه"
+    ],
+    [
+      "Best month · ([\\d,]+) weeks?",
+      "بهترین ماه · {g1} هفته"
+    ],
+    [
+      "([\\d,]+) more minutes? this month",
+      "{g1} دقیقه دیگه تا آخر ماه"
+    ],
+    [
+      "Best month · ([\\d,]+) minutes?",
+      "بهترین ماه · {g1} دقیقه"
+    ],
+    [
+      "([\\d,]+) more sessions? this month",
+      "{g1} جلسه دیگه تا آخر ماه"
+    ],
+    [
+      "Best month · ([\\d,]+) sessions?",
+      "بهترین ماه · {g1} جلسه"
+    ],
+    [
+      "([\\d,]+) more records? this month",
+      "{g1} رکورد دیگه تا آخر ماه"
+    ],
+    [
+      "Best month · ([\\d,]+) records?",
+      "بهترین ماه · {g1} رکورد"
+    ],
+    [
+      "([\\d,]+) more days? in a row",
+      "{g1} روز دیگه پشت‌سرهم"
+    ],
+    [
+      "([\\d,]+) more weeks? in a row",
+      "{g1} هفتهٔ دیگه پشت‌سرهم"
+    ],
+    [
+      "([\\d,]+) more cycles? in a row",
+      "{g1} دورهٔ دیگه پشت‌سرهم"
+    ],
+    [
+      "([\\d,]+) to go this month",
+      "{g1} تا مونده تا آخر ماه"
+    ],
+    [
+      "([\\d,]+) to go this cycle",
+      "{g1} تا مونده تا آخر این دوره"
+    ],
+    [
+      "Best month · ([\\d,]+)",
+      "بهترین ماه · {g1}"
+    ],
+    [
+      "Best cycle · ([\\d,]+)",
+      "بهترین دوره · {g1}"
+    ],
+    [
+      "(\\d+)%",
+      "{n1}٪"
+    ],
+    [
+      "All time · ([\\d,]+) of ([\\d,]+) sessions",
+      "از روز اول · {g1} از {g2} جلسه"
+    ],
+    [
+      "This cycle · (.+)",
+      "این دوره · {t1}"
+    ],
+    [
+      "January · (.+)",
+      "ژانویه · {t1}"
+    ],
+    [
+      "February · (.+)",
+      "فوریه · {t1}"
+    ],
+    [
+      "March · (.+)",
+      "مارس · {t1}"
+    ],
+    [
+      "April · (.+)",
+      "آوریل · {t1}"
+    ],
+    [
+      "May · (.+)",
+      "مه · {t1}"
+    ],
+    [
+      "June · (.+)",
+      "ژوئن · {t1}"
+    ],
+    [
+      "July · (.+)",
+      "ژوئیه · {t1}"
+    ],
+    [
+      "August · (.+)",
+      "اوت · {t1}"
+    ],
+    [
+      "September · (.+)",
+      "سپتامبر · {t1}"
+    ],
+    [
+      "October · (.+)",
+      "اکتبر · {t1}"
+    ],
+    [
+      "November · (.+)",
+      "نوامبر · {t1}"
+    ],
+    [
+      "December · (.+)",
+      "دسامبر · {t1}"
+    ]
+  ]
+}
