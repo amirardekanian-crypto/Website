@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=23" data-fa="/assets/js/i18n-fa.js?v=157"></script>
+<script src="/assets/js/i18n.js?v=25" data-fa="/assets/js/i18n-fa.js?v=158"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -3103,6 +3103,41 @@
   .wp-row b { display: block; grid-column: 1; font: 600 var(--fs-lead)/1.2 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; text-wrap: balance; }
   .wp-row b small { display: block; margin-top: 4px; font: 500 var(--fs-label)/1.4 'Barlow', sans-serif; letter-spacing: 0; color: var(--grey); white-space: normal; }
   .wp-row span { grid-column: 1; margin-top: 3px; font: 400 var(--fs-body)/1.4 'Barlow', sans-serif; color: var(--grey); text-wrap: pretty; }
+
+  /* 7b. The Why page's Quick scan (2026-12-17): the picture, the title and count under it, a sticky filter row, rows of name · reason's kind or day · two lines of the reason. */
+  .wq-hero { position: relative; height: 176px; margin: 4px 0 0; overflow: hidden; border-radius: 20px; background: var(--k-str-tint); }
+  .wq-hero.is-day { height: auto; aspect-ratio: 2 / 1; background: var(--sand); }
+  .wq-hero.no-img { background: var(--k-str-f); }
+  .wq-img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .wq-head { padding-top: 12px; }
+  .wq-head .readiness-eyebrow { margin: 0 0 2px; }
+  .wq-head .readiness-eyebrow { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }   /* flex items, so a Farsi number never runs into its neighbour's */
+  .wq-head .readiness-eyebrow span + span::before { content: '\00b7'; margin-inline-end: 6px; }
+  .wq-head .readiness-title { margin: 0; text-wrap: balance; }
+  .wq-tabs { position: sticky; top: 56px; z-index: 4; display: flex; gap: 6px; margin: 10px calc(-1 * var(--g)) 0; padding: 6px var(--g); overflow-x: auto; scrollbar-width: none; background: var(--paper); }
+  .wq-tabs::-webkit-scrollbar { display: none; }
+  .wq-tab { flex: none; min-width: 52px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: var(--row); color: var(--ink); font: 700 var(--fs-small)/1 'Barlow', sans-serif; cursor: pointer; }
+  .wq-tab[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .wq-tab:focus-visible, .wq-row:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .wq-card { margin: 8px 0 12px; padding: 0 14px; border-radius: 18px; background: var(--row); }
+  .wq-row { border: 0; border-radius: 0; background: none; color: var(--ink); text-align: start; cursor: pointer; font: inherit; }
+  .wq-card .wq-row b { text-align: start; }
+  .wq-card .wq-row span.wq-t { text-align: start; }
+  .wq-card .wq-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; width: 100%; min-height: 64px; margin: 0; padding: 12px 0; position: relative; padding-inline-end: 18px; }
+  /* the chevron is the app's drawn one (--chev, as .bk-chev and .rd-chev): no typed glyph for the text direction to mirror, and no border-width for the Farsi layer to swap. Right in English, left in Farsi
+     (the one scaleX(-1), as .rd-chev); an inline row points down, up when it is open, the same in both. */
+  .wq-card .wq-row::after { content: ''; position: absolute; inset-inline-end: 0; top: 50%; width: 14px; height: 14px; margin-top: -7px; background: var(--grey); -webkit-mask: var(--chev) center / 12px no-repeat; mask: var(--chev) center / 12px no-repeat; grid-column: auto; grid-row: auto; }
+  html.is-fa .wq-card .wq-row::after { transform: scaleX(-1); }
+  .wq-card .wq-row.is-inline::after, html.is-fa .wq-card .wq-row.is-inline::after { transform: rotate(90deg); }
+  .wq-card .wq-row.is-inline.is-open::after, html.is-fa .wq-card .wq-row.is-inline.is-open::after { transform: rotate(-90deg); }
+  .wq-card .wq-row b { grid-column: 1; overflow-wrap: anywhere; }
+  .wq-side { grid-column: 2; font: 700 var(--fs-label)/1.2 'Barlow', sans-serif; color: var(--grey); text-align: end; }
+  .wq-day { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .wq-card .wq-row span.wq-t { grid-column: 1 / -1; margin-top: 4px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .wq-card .wq-row.is-open span.wq-t { -webkit-line-clamp: unset; display: block; }
+  #hist-overlay .wq-side .why-src { padding: 0; border: 0; border-radius: 0; background: none; font: inherit; letter-spacing: 0; text-transform: none; color: inherit; }
+  .wq-card .wq-row + .wq-row { border-top: 1px solid var(--hair); }
+  body[data-dark] .wq-card { background: var(--row); }
   .sp-sec { display: block; margin: 0; }
   .sp-court { margin: 10px 0 0; font: 400 var(--fs-lead)/1.45 'Barlow', sans-serif; color: var(--ink); text-wrap: pretty; }
 
@@ -13460,7 +13495,7 @@ const YP_IC = {
 };
 // Why your plan looks like this · N reasons: the row under Amir's note card, to the Why page. Only with a reason to show.
 function roadDoorHTML(n) {
-  return `<button type="button" class="yp-why road-why-door" onclick="openWhyPlan()"><span class="yp-why-ic" aria-hidden="true">${YP_IC.why}</span>`
+  return `<button type="button" class="yp-why road-why-door" onclick="openWhyPlan({})"><span class="yp-why-ic" aria-hidden="true">${YP_IC.why}</span>`
     + `<span class="yp-why-b"><b>Why your plan looks like this</b><small>${n === 1 ? '1 reason' : n + ' reasons, one per exercise'}</small></span><i class="rd-chev" aria-hidden="true"></i></button>`;
 }
 var _ypGoalsOpen = false;
@@ -40006,8 +40041,14 @@ function circuitIdField(exId) { return typeof exId === 'string' && exId.trim() ?
 const WHY_SRC = { goal: 'Your goal', body: 'Your body', test: 'Your test', cycle: 'Last cycle', you: 'You said', court: 'Your game' };
 const WHY_ORDER = ['goal', 'body', 'test', 'court', 'cycle', 'you'];
 function whyValid(w) { return !!(w && typeof w === 'object' && WHY_SRC[w.src] && typeof w.text === 'string' && w.text.trim()); }
+// Parts the Farsi lists name (the "Your <part>" pattern in 17-lines and the three in i18n.js's CTX for .why-src): any other part reads as the generic «بدن تو» in Farsi, never half English.
+const WHY_PARTS_FA = ['ankle & foot', 'calf & achilles', 'knee', 'hip & groin', 'hamstring', 'low back', 'trunk', 'shoulder', 'elbow, forearm & wrist', 'neck', 'hip', 'ankle', 'back', 'hips', 'feet', 'wrist', 'elbow', 'calf', 'calves', 'quads', 'glutes', 'core', 'groin', 'left hip', 'lower back'];
 function whyLabel(w) {
-  if (w.src === 'body' && w.part) return 'Your ' + String(w.part).toLowerCase();
+  if (w.src === 'body' && w.part) {
+    const part = String(w.part).toLowerCase();
+    if (document.documentElement.classList.contains('is-fa') && WHY_PARTS_FA.indexOf(part) < 0) return 'Your body';
+    return 'Your ' + part;
+  }
   return WHY_SRC[w.src];
 }
 // The programme exercise behind a card, found by its day and name (the card
@@ -40378,46 +40419,101 @@ function openExerciseSheet(id, card, fromLib, tab, name) {
 }
 window.openExerciseSheet = openExerciseSheet;
 
-// The Why page: every reason in the current programme, grouped by where it came
-// from. Each row opens that exercise's sheet (with its card when it is on the
-// page, so History comes along). Same frame as the About and History sheets.
-function openWhyPlan() {
+// The Why page, the Quick scan (Amir and Codex, 2026-12-17): every reason in the current programme, in one compact list. The cycle's picture
+// (or the day's, once a day is picked) sits over the title and the count; under it a sticky row of filters, All and one per training day that has
+// a reason. All groups the exercises by the reason's kind (the old page's groups); a day lists them in the day's own order with the kind beside
+// each name. A row shows the reason Amir already wrote (ex.why.text), cut to two lines; tapping opens that exercise's sheet (with its card when it
+// is on the page, so History comes along), where the whole reason stands under Why am I doing this?. Nothing is written or generated here.
+// The page's state is the object the door hands in ({}): ‹ Back from an exercise redraws the page with the same object, so the filter comes back
+// (sheetWrap() puts the scroll back).
+function whyDays() {
+  const out = [];
+  ((DATA && DATA.workouts && DATA.workouts.days) || []).forEach(d => {
+    const rows = [], seen = {};
+    (d.blocks || []).forEach(b => (b.exercises || []).forEach(ex => {
+      if (ex.type === 'circuit' || !whyValid(ex.why)) return;
+      const k = ex.name + '|' + ex.why.text;
+      if (seen[k]) return;
+      seen[k] = 1;
+      rows.push({ name: ex.name, exId: ex.exId || '', why: ex.why, days: [d.id] });
+    }));
+    if (rows.length) out.push({ day: d, rows });
+  });
+  return out;
+}
+function openWhyPlan(st) {
   const ov = document.getElementById('hist-overlay');
   const list = whyList();
   if (!ov || !list.length) return;
+  st = st && typeof st === 'object' ? st : {};
+  const m = ov.querySelector('.readiness-modal');
   const cycles = Array.isArray(DATA.cycles) ? DATA.cycles : [];
   const cur = cycles[Number.isInteger(DATA.currentCycleIndex) ? DATA.currentCycleIndex : 0];
   const title = cur && cur.num != null ? `Why Cycle ${cur.num} looks like this` : 'Why your plan looks like this';
-  const groups = {};
-  list.forEach((w, i) => {
-    const k = w.why.src === 'body' ? 'body:' + String(w.why.part || '').toLowerCase() : w.why.src;
-    (groups[k] = groups[k] || []).push(Object.assign({ i }, w));
-  });
-  const keys = Object.keys(groups).sort((a, b) =>
-    WHY_ORDER.indexOf(a.split(':')[0]) - WHY_ORDER.indexOf(b.split(':')[0]) || groups[b].length - groups[a].length);
-  const days = ds => 'Day ' + ds.join(' · ');
-  ov.querySelector('.readiness-modal').innerHTML = `
-    <div class="readiness-eyebrow">Your plan</div>
-    <h2 class="readiness-title">${esc(title)}</h2>
-    <p class="sp-purpose">Every exercise below is here because of something about you. Tap one to see more.</p>
-    ${keys.map(k => {
-      const g = groups[k], w0 = g[0].why;
-      return `<div class="wp-grp"><div class="wp-head"><span class="why-src ${esc(w0.src)}">${esc(whyLabel(w0))}</span><small>${
-        g.length} exercise${g.length === 1 ? '' : 's'}</small></div>${
-        g.map(r => `<button type="button" class="wp-row" data-i="${r.i}"><b>${esc(r.name)}<small>${esc(days(r.days))}</small></b><span>${esc(r.why.text.trim())}</span></button>`).join('')}</div>`;
-    }).join('')}`;
-  ov.querySelectorAll('.wp-row').forEach(b => b.addEventListener('click', () => {
-    const w = list[+b.dataset.i];
+  const byDay = whyDays();
+  const plural = n => n + ' exercise' + (n === 1 ? '' : 's');
+  // Where a row leads: that exercise's sheet (its Spine page, or its card on Home), or nowhere (the tap then reads the whole reason in place).
+  const pageOf = w => {
     const card = [...document.querySelectorAll('#screen-home .checklist-item')].find(c => {
       const n = c.querySelector('.item-name');
       return n && n.textContent.trim() === w.name && String(c.dataset.day) === String(w.days[0]);
     }) || null;
     const e = SPINE ? spineFor(w.name, w.exId) : null;
-    if (!e && !card) return;
-    openExerciseSheet(e ? e.id : null, card);
-    ov.querySelector('.readiness-modal').scrollTop = 0;
-  }));
+    return { card, e, open: !!(e || card) };
+  };
+  const showTab = () => {   // the picked filter stays in view in the sideways row, either direction
+    const t = m.querySelector('.wq-tab[aria-pressed="true"]'), row = m.querySelector('.wq-tabs');
+    if (!t || !row) return;
+    const a = t.getBoundingClientRect(), b = row.getBoundingClientRect();
+    if (a.width) row.scrollLeft += (a.left + a.width / 2) - (b.left + b.width / 2);
+  };
+  const draw = () => {
+    let pick = byDay.find(x => String(x.day.id) === String(st.day));
+    if (byDay.length < 2) pick = null;
+    if (!pick) st.day = null;
+    const rows = pick ? pick.rows : list;
+    const view = [];
+    const rowHtml = (r, side) => { view.push(r); const inline = !pageOf(r).open; return `<button type="button" class="wq-row${inline ? ' is-inline' : ''}" data-i="${view.length - 1}"${inline ? ' aria-expanded="false"' : ''}><b translate="no"><bdi dir="ltr">${esc(r.name)}</bdi></b><span class="wq-side">${side}</span><span class="wq-t">${esc(r.why.text.trim())}</span></button>`; };
+    let body;
+    if (pick) body = `<div class="wq-card">${rows.map(r => rowHtml(r, `<span class="why-src ${esc(r.why.src)}">${esc(whyLabel(r.why))}</span>`)).join('')}</div>`;
+    else {
+      const groups = {};
+      list.forEach(w => { const k = w.why.src === 'body' ? 'body:' + String(w.why.part || '').toLowerCase() : w.why.src; (groups[k] = groups[k] || []).push(w); });
+      const keys = Object.keys(groups).sort((x, y) => WHY_ORDER.indexOf(x.split(':')[0]) - WHY_ORDER.indexOf(y.split(':')[0]) || groups[y].length - groups[x].length);
+      body = keys.map(k => { const g = groups[k], w0 = g[0].why;
+        return `<div class="wp-grp"><div class="wp-head"><span class="why-src ${esc(w0.src)}">${esc(whyLabel(w0))}</span><small>${plural(g.length)}</small></div><div class="wq-card">${
+          g.map(r => rowHtml(r, `<span class="wq-day">${esc('Day ' + r.days.join(' · '))}</span>`)).join('')}</div></div>`; }).join('');
+    }
+    const dayName = d => d.title || d.focusTag || ('Day ' + d.id);
+    const hero = pick
+      ? `<div class="wq-hero is-day"><img class="wq-img" alt="" aria-hidden="true" decoding="async" src="${dayArtSrc(pick.day)}" onerror="dayImgError(this)"></div>`
+      : `<div class="wq-hero"><img class="wq-img" alt="" aria-hidden="true" decoding="async" src="${cycleArtUrl(cur)}" style="object-position:${cycleFacePos(cur)}" onerror="cycleImgError(this)"></div>`;
+    const lead = pick ? 'Day ' + pick.day.id : (cur && cur.num != null ? 'Cycle ' + cur.num : 'Your plan');
+    const tabs = byDay.length < 2 ? '' : `<div class="wq-tabs" role="group" aria-label="Filter by training day"><button type="button" class="wq-tab" data-d="" aria-pressed="${!pick}">All</button>${
+      byDay.map(x => `<button type="button" class="wq-tab" data-d="${esc(String(x.day.id))}" aria-pressed="${pick === x}">Day ${esc(String(x.day.id))}</button>`).join('')}</div>`;
+    m.innerHTML = `${hero}<div class="wq-head"><div class="readiness-eyebrow"><span>${esc(lead)}</span><span>${plural(rows.length)}</span></div>
+      <h2 class="readiness-title"${pick ? ' translate="no"' : ''}>${esc(pick ? dayName(pick.day) : title)}</h2></div>${tabs}${body}`;
+    m.querySelectorAll('.wq-tab').forEach(b => b.addEventListener('click', () => {
+      const d = b.dataset.d;
+      if (String(st.day == null ? '' : st.day) === d) return;
+      st.day = d === '' ? null : d;
+      draw();
+      showTab();
+      m.scrollTop = 0;
+      const again = [...m.querySelectorAll('.wq-tab')].find(x => x.dataset.d === d);
+      if (again) again.focus({ preventScroll: true });
+    }));
+    m.querySelectorAll('.wq-row').forEach(b => b.addEventListener('click', () => {
+      const w = view[+b.dataset.i];
+      const { card, e, open } = pageOf(w);
+      if (!open) { b.setAttribute('aria-expanded', String(b.classList.toggle('is-open'))); return; }   // no page to open: the tap reads the whole reason in place
+      openExerciseSheet(e ? e.id : null, card);
+      ov.querySelector('.readiness-modal').scrollTop = 0;
+    }));
+  };
+  draw();
   ov.classList.add('visible');
+  showTab();
 }
 window.openWhyPlan = openWhyPlan;
 

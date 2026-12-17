@@ -463,6 +463,8 @@
     ['.sheet-back,.wd-prev', { 'Back': 'برگشت' }],
     // The finished card's XP breakdown (2026-12-14, Codex): the check-in's part reads as what it is there; «چک‌این» stays its name everywhere else.
     ['.fs-why', { 'Check-in': 'بررسی آمادگی' }],
+    // Why your plan looks like this (2026-12-17, Codex): body parts the generic "Your <part>" pattern has no word for; casual possessive.
+    ['.why-src,.ax-src', { "Your shoulder": "شونه‌ت", "Your knee": "زانوت", "Your ankle": "مچ پات", "Your wrist": "مچ دستت", "Your elbow": "آرنجت", "Your neck": "گردنت", "Your back": "کمرت", "Your low back": "کمرت", "Your lower back": "کمرت", "Your body": "بدنت", "Your calf": "ساق پات", "Your groin": "کشاله‌ی رانت", "Your left hip": "مفصل ران چپت", "Your ankle & foot": "مچ و کف پات", "Your calf & achilles": "ساق و تاندون آشیلت", "Your hip & groin": "مفصل ران و کشاله‌ات", "Your hamstring": "پشت رانت", "Your trunk": "تنه‌ت", "Your elbow, forearm & wrist": "آرنج، ساعد و مچ دستت", "Your hip": "مفصل رانت", "Your hips": "مفصل‌های رانت", "Your feet": "کف پاهات", "Your calves": "ساق پاهات", "Your quads": "جلوی رانت", "Your glutes": "باسنت", "Your core": "مرکز بدنت" }],
     // Personal records (records Phase 0, 2026-12-13, Codex's approved Farsi): words other screens use with another meaning. "Your history"
     // here is this one lift's; "Log a max" saves a result typed in by hand (a test only when a retest opens it), so ثبت دستی نتیجه, on the
     // records screen and on the History sheet's door to the same form.
