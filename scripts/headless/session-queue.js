@@ -120,6 +120,11 @@ async function finishDay1(p, rpe) {
     t.check('…under the day it was trained', got && got.p_completed_on === ymd(trained), got && got.p_completed_on);
     t.check('…as a partial session with its sets', got && /^Partial \(2 of/.test(got.p_session.status) && /70 ×6 @7 ✓/.test(got.p_session.summary), got && got.p_session.status);
     t.check('…with that day\'s check-in', got && got.p_session.readiness && got.p_session.readiness.composite === 4, got && JSON.stringify(got.p_session.readiness));
+    // The session habit: only Done ticked it, so a day the app filed itself stayed empty on the athlete's habits (Ghazal, 2026-12-14).
+    await H.until(p, ([id, on]) => { try { return (JSON.parse(localStorage.getItem(id + '_hab_log') || '{}')[on] || {}).strength === 1; } catch (e) { return false; } }, 5000, [ID, ymd(trained)]);
+    const hab = await p.evaluate(id => ({ log: JSON.parse(localStorage.getItem(id + '_hab_log') || '{}'), notes: JSON.parse(localStorage.getItem(id + '_autofiled') || '[]') }), ID);
+    t.check('…and it ticks the session habit on the day it was trained, not on today', (hab.log[ymd(trained)] || {}).strength === 1 && !(hab.log[today] || {}).strength, JSON.stringify(hab.log));
+    t.check('…once: the note says it has ticked', hab.notes.length === 1 && hab.notes[0].hab === 1, JSON.stringify(hab.notes));
     await reopen(p, { stall: {} });
     await H.until(p, id => JSON.parse(localStorage.getItem(id + '_csq') || '[]').length === 0, 5000, ID);
     t.check('the server answers: it arrives under that day', (await saves(p)).some(x => x.p_day === 1 && x.p_completed_on === ymd(trained)) && (await queue(p)).length === 0);

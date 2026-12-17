@@ -18361,6 +18361,7 @@ function habLoad() {
     Object.keys(HAB_LOG).forEach(day => { const row = HAB_LOG[day]; if (row && typeof row === 'object' && gid in row) { delete row[gid]; pruned = true; } });
   });
   if (pruned) { HAB_VIEW = habViewOf(HAB_LOG); H.bind(HAB_CFG, HAB_VIEW, HAB_UI); habSaveLog(); }
+  habTickFiled();   // a day the app filed by itself (fileUnfinished()) ticks the session habit on its own day
 }
 // ⚠️ saveCfg() in AA Proof stamps the roster on every write, because every path that can change which
 // habits count goes through it. The same rule here.
@@ -19189,6 +19190,23 @@ window.habStart = habStart;
 // A finished session ticks the session habit, on the day it was trained. AA Proof read this off the server
 // (fetchWorkoutDays) because it could not trust another app's storage; one app has no such problem.
 function habTickSession(dayKey) { habTickOn('strength', dayKey); }
+// A day the app filed by itself ticks the session habit too, on the day it was trained (Amir, 2026-12-17: Ghazal trained on Monday, never
+// pressed Done, the session reached the server and still the habit stayed empty: habTickSession() was only ever called by Done, and the
+// session row is locked, so she could not tick it herself). fileUnfinished() runs at boot and the page then opens again, and the habit
+// engine can arrive after it, so fileUnfinished() only NOTES the day (`_autofiled`, this phone's own) and this ticks from it, from habLoad()
+// when the engine is there: each note once (`hab: 1`), only a day with a set done, only a day still inside the window (habTickOn()).
+function habTickFiled() {
+  if (!habOn() || !HAB_CFG) return;
+  let notes = [];
+  try { notes = JSON.parse(localStorage.getItem(ATHLETE_ID + '_autofiled') || '[]') || []; } catch (e) { return; }
+  if (!Array.isArray(notes)) return;
+  let changed = false;
+  notes.forEach(n => {
+    if (!n || n.hab || !n.on || !(Number(n.done) > 0)) return;
+    if (habTickOn('strength', n.on)) { n.hab = 1; changed = true; }
+  });
+  if (changed) { try { _lsRawSet(ATHLETE_ID + '_autofiled', JSON.stringify(notes)); } catch (e) {} }
+}
 // One habit ticked to its target on a day: the session habit when a session finishes, and the habit a Library session counts
 // as when it is marked done (markLibraryDone(), 2026-10-20: AA Proof did that from the server, and since it was retired nothing
 // did). Only a habit that day's roster holds, as AA Proof's importLibraryDays() kept it: one the athlete does not track would add

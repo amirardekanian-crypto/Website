@@ -1195,7 +1195,7 @@ function cfgViaApp(raw, log) {
   const store = { 'x_test_hab_log': JSON.stringify(log) };
   if (raw !== undefined) store['x_test_hab_cfg'] = JSON.stringify(raw);
   ctx.localStorage = { getItem: k => (k in store ? store[k] : null) };
-  vm.runInContext(['let HAB_CFG = null, HAB_LOG = {}, HAB_VIEW = {}, HAB_UI = { day: null };', "const ATHLETE_ID = 'x_test';", 'function habViewOf(l) { return l; }',
+  vm.runInContext(['let HAB_CFG = null, HAB_LOG = {}, HAB_VIEW = {}, HAB_UI = { day: null };', "const ATHLETE_ID = 'x_test';", 'function habViewOf(l) { return l; }', 'function habTickFiled() {}',   // habLoad() ends by ticking days the app filed itself; this check is the config merge only
     lineSrc(A_SRC, 'const habKeyCfg', 'program.html'), lineSrc(A_SRC, 'const habKeyLog', 'program.html')].concat(fromA('habOn', 'habLoad')).join('\n') + '\nhabLoad();', ctx);
   return vm.runInContext('HAB_CFG', ctx);
 }
