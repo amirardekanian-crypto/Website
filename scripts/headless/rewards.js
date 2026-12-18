@@ -128,11 +128,14 @@ async function checks(browser, C) {
     const ids = await p.evaluate(async () => {
       const sb = await _sbReady(), orig = sb.rpc.bind(sb), seen = []; let fail = 1;
       sb.rpc = (n, a) => { if (n === 'log_activity') { seen.push(a.p_id); if (fail-- > 0) return Promise.reject(new Error('timed out')); } return orig(n, a); };
-      const go = async () => { openActivitySheet(); _act.kind = 'padel'; _act.mins = 45; _act.effort = 'normal'; await saveActivity(); };
-      await go(); _act = null; await go(); _act = null; _actSaved = null; await go();
+      const go = async (kind, mins) => { openActivitySheet(); _act.kind = kind || 'padel'; _act.mins = mins || 45; _act.effort = 'normal'; await saveActivity(); _act = null; _actSaved = null; };
+      await go(); await go(); await go();
+      // A times out (it may have landed), B saves, then A is retried: A keeps its id
+      fail = 1; await go('tennis', 60); await go('squash', 30); await go('tennis', 60);
       sb.rpc = orig; return seen;
     });
-    C.check('a save that timed out, then the same activity saved again: the same id (one row); a third save after it worked: a new id (a separate session counts)', ids.length === 3 && ids[0] === ids[1] && ids[2] !== ids[1], JSON.stringify(ids));
+    C.check('a save that timed out, then the same activity saved again: the same id (one row); a third save after it worked: a new id (a separate session counts)', ids.length === 6 && ids[0] === ids[1] && ids[2] !== ids[1], JSON.stringify(ids));
+    C.check('A times out, B saves, A is retried: A\'s retry carries A\'s id (never a second A), B its own', ids[3] === ids[5] && ids[4] !== ids[3] && ids[3] !== ids[2], JSON.stringify(ids.slice(3)));
     C.check('no page errors (English)', !p.errs.length, JSON.stringify(p.errs));
     await ctx.close();
   }
@@ -154,7 +157,7 @@ async function checks(browser, C) {
     await p.evaluate(() => { const b = document.querySelector('#pf-wrap .pf-card'); if (b && b.dataset.k) openEmblem(b.dataset.k); }); await H.settle(p);
     const md = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return ov.classList.contains('visible') ? ov.querySelector('.tr-detail') && ov.querySelector('.tr-detail').textContent.trim() : null; });
     const say = await p.evaluate(() => { const ov = document.getElementById('hist-overlay'); return ov.classList.contains('visible') ? [...ov.querySelectorAll('.cab-sh-p, .cab-sh-kind')].map(e => e.textContent).join(' | ') : null; });
-    if (fa) C.check('results fa: the medal\'s sheet has no English (Green glaze is «لعاب سبز»)', !!say && /لعاب سبز/.test(say) && !latin(say).length, say);
+    if (fa) C.check('results fa: the medal\'s sheet has no English (Green glaze is «لاجوردی»)', !!say && /لاجوردی/.test(say) && !latin(say).length, say);
     C.check(`results ${fa ? 'fa' : 'en'}: the medal's details say how levels work`, md === (fa ? 'با انجام تمرین‌ها، ثبت رکوردها و گرفتن نشان‌ها امتیاز می‌گیری و سطح بالاتری می‌ری.' : 'You earn XP by training, setting records and winning badges, and your level goes up.'), md);
     await closeSheet(p);
     C.check(`results ${fa ? 'fa' : 'en'}: nothing sideways at 320, no page errors`, r.side <= 0 && !p.errs.length, JSON.stringify(p.errs));

@@ -3,7 +3,7 @@
 //
 //     PGLITE=<scratch>/node_modules/@electric-sql/pglite node scripts/career/rehearse_rewards.mjs
 //
-// ONE database: the stand-in for Supabase's auth, the schema snapshot (the live structure), the rulebook of HEAD (version 18) as the live one. The boundary
+// ONE database: the stand-in for Supabase's auth, the schema snapshot (the live structure), the rulebook of 89e6abe3 (version 18, live before this stage) as the live one. The boundary
 // day B is a week ago here (the release puts it on the seed day): every date in the working tree's version 19 that is "2026-12-21" becomes B.
 //   A the stage on its own: it applies, a second run changes nothing, the way back gives every function its old text, it goes on again.
 //   B history under version 18 (rows in with triggers off, then the server works them out as it did live): Exercise, Steps, Court Log, Move minutes.
@@ -40,13 +40,13 @@ console.log(`  ·    today ${TODAY}, the boundary B ${B}`);
 
 // ---- the live rulebook: HEAD's version 18, for every day (starts_on null), the catalogue switch on
 {
-  const head = filesAt('HEAD'), out = seedFrom(head), parts = [...out.matchAll(/\$career_seed\$(.*?)\$career_seed\$/gs)].map(m => m[1]);
+  const head = filesAt('89e6abe3'), out = seedFrom(head), parts = [...out.matchAll(/\$career_seed\$(.*?)\$career_seed\$/gs)].map(m => m[1]);
   const rules = JSON.parse(parts[0]), cat = JSON.parse(parts[1]);
-  ok(rules.version === 18 && rules.fact.move_week.xp === 150, 'HEAD is rulebook version 18, the Move-minute week at 150');
+  ok(rules.version === 18 && rules.fact.move_week.xp === 150, '89e6abe3 (the last release before this one) is rulebook version 18, the Move-minute week at 150');
   const xr = JSON.parse(read(path.join(ROOT, 'supabase/xp_rules_snapshot.json'))).rules;
   await q(`insert into public.xp_rules (id, rules) values (1, $1::jsonb)`, [J({ ...xr, questRuns: [] })]);
   await q(`insert into public.seasons (name, starts_on) values ('Pre-Season', current_date - 400)`);
-  await q(`insert into public.career_rules (version, rules, source, starts_on) values (18, $1::jsonb, 'rehearsal: HEAD', null)`, [J(rules)]);
+  await q(`insert into public.career_rules (version, rules, source, starts_on) values (18, $1::jsonb, 'rehearsal: 89e6abe3', null)`, [J(rules)]);
   await q(`insert into public.career_catalogue (kind, id, body, version) select x.kind, x.id, x.body, 18 from jsonb_to_recordset($1::jsonb) as x(kind text, id text, body jsonb)`, [J(cat)]);
 }
 
@@ -136,7 +136,7 @@ console.log('C the release: version 19, the back-fill, the silent batch');
 await runSql(db, STAGE, 'stage174');
 // The real seed takes version 19 only with starts_on = today (D20), so B is the seed day at release. Here: a dry run with B = today proves the seed takes
 // the files and undoes itself; then the same rows go in as the seed puts them, with B a week ago, so both sides of B can be lived through.
-const filesWith = day => { const w = filesAt(null); for (const f of ['rulebook', 'achievements']) { const p = path.join(w, 'career', f + '.toml'); fs.writeFileSync(p, fs.readFileSync(p, 'utf8').split('"2026-12-21"').join(`"${day}"`)); } return w; };
+const filesWith = day => { const w = filesAt(null); for (const f of ['rulebook', 'achievements']) { const p = path.join(w, 'career', f + '.toml'); fs.writeFileSync(p, fs.readFileSync(p, 'utf8').split('"2026-12-18"').join(`"${day}"`)); } return w; };
 const dry = (await q(seedSql(seedFrom(filesWith(TODAY), ['--dry-run']))))[0].r;
 ok(dry && dry.version === 19 && dry.dry_run === true, 'the seed takes rulebook version 19 with starts_on today (a dry run: worked out, then undone)', J(dry).slice(0, 300));
 ok((await q(`select max(version)::int as v from public.career_rules`))[0].v === 18, 'and the dry run left version 18 the newest');

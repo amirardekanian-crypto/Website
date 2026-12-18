@@ -29903,14 +29903,20 @@ function actPick(group, v) {
 }
 window.actPick = actPick;
 // ONE SAVE, ONE ROW (stage174, 2026-12-18, Codex): log_activity() takes a row's id once, so a resend of the same id is the same row. A save that failed
-// (no answer, a timeout) may still have landed, so its id is kept on this phone, and the next save of the SAME activity (day, kind, minutes, effort)
-// reuses it: a retry can never make a second row. A save that worked forgets it, so a genuinely separate session, identical or not and however soon,
-// gets its own id and counts.
+// (no answer, a timeout) may still have landed, so its id is kept on this phone under the activity it was for (day, kind, minutes, effort), and a later
+// save of the SAME activity reuses it: a retry can never make a second row, even after other activities were saved in between (A fails, B saves, A is
+// retried: A keeps its id). A save that worked forgets only its own entry, so a genuinely separate session, identical or not, gets its own id and counts.
+// Entries older than 4 days go (log_activity() takes only today and the last 3 days).
 function actPendKey() { return ATHLETE_ID + '_act_pend'; }
 function actSig(a, mins) { return [a.day, a.kind, mins, a.effort].join('|'); }
-function actPendGet(sig) { try { const p = JSON.parse(localStorage.getItem(actPendKey()) || 'null'); return p && p.sig === sig && p.key ? p.key : null; } catch (e) { return null; } }
-function actPendSet(sig, key) { try { localStorage.setItem(actPendKey(), JSON.stringify({ sig, key })); } catch (e) { /* storage blocked: the retry gets a new id, as before */ } }
-function actPendClear() { try { localStorage.removeItem(actPendKey()); } catch (e) { /* nothing to clear */ } }
+function actPendAll() {
+  try { const p = JSON.parse(localStorage.getItem(actPendKey()) || '{}'); if (!p || typeof p !== 'object' || Array.isArray(p)) return {};
+    const now = Date.now(), out = {}; Object.keys(p).forEach(k => { const e = p[k]; if (e && e.key && now - (Number(e.at) || 0) < 4 * 864e5) out[k] = e; }); return out; } catch (e) { return {}; }
+}
+function actPendSave(all) { try { if (Object.keys(all).length) localStorage.setItem(actPendKey(), JSON.stringify(all)); else localStorage.removeItem(actPendKey()); } catch (e) { /* storage blocked: the retry gets a new id, as before */ } }
+function actPendGet(sig) { const e = actPendAll()[sig]; return e ? e.key : null; }
+function actPendSet(sig, key) { const all = actPendAll(); all[sig] = { key, at: Date.now() }; actPendSave(all); }
+function actPendClear(sig) { const all = actPendAll(); delete all[sig]; actPendSave(all); }
 async function saveActivity() {
   if (!_act || _act.busy) return;
   const mins = Math.round(Number(normDigits(_act.mins)));
@@ -29930,7 +29936,7 @@ async function saveActivity() {
     const wk0 = mv ? mvcWeeks().find(x => _act.day >= x.from && _act.day <= x.to) : null, wB = wk0 ? { ex: wk0.ex, total: wk0.total } : null;
     const res = await _withTimeout(sb.rpc('log_activity', args), 10000);
     if (!res || res.error) throw (res && res.error) || new Error('no answer');
-    actPendClear();
+    actPendClear(sig);   // only this activity's own entry: another that failed keeps its id
     const day = _act.day, quick = !!_act.quick, mvB = mv ? null : mvBefore(day);   // #150: the week as the server last said, before this row
     const sent = _act;
     _act = null;

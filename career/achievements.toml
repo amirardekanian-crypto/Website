@@ -1845,7 +1845,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
-closes_on = "2026-12-21"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
+closes_on = "2026-12-18"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.full_weeks_4]
 name = "4 Full Weeks"
@@ -1861,7 +1861,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
-closes_on = "2026-12-21"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
+closes_on = "2026-12-18"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.full_weeks_12]
 name = "12 Full Weeks"
@@ -1877,7 +1877,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
-closes_on = "2026-12-21"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
+closes_on = "2026-12-18"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.full_weeks_26]
 name = "26 Full Weeks"
@@ -1893,7 +1893,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
-closes_on = "2026-12-21"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
+closes_on = "2026-12-18"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.full_weeks_row_2]
 name = "2 Full Weeks in a Row"
@@ -1909,7 +1909,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
-closes_on = "2026-12-21"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
+closes_on = "2026-12-18"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.full_weeks_row_4]
 name = "4 Full Weeks in a Row"
@@ -1925,7 +1925,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
-closes_on = "2026-12-21"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
+closes_on = "2026-12-18"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.full_weeks_row_8]
 name = "8 Full Weeks in a Row"
@@ -1941,7 +1941,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
-closes_on = "2026-12-21"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
+closes_on = "2026-12-18"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.court_hours_10]
 name = "10 Hours"
@@ -1958,7 +1958,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
-closes_on = "2026-12-21"   # version 19 (stage174): the combined hours give way to hours per sport (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
+closes_on = "2026-12-18"   # version 19 (stage174): the combined hours give way to hours per sport (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.court_hours_25]
 name = "25 Hours"
@@ -1975,7 +1975,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
-closes_on = "2026-12-21"   # version 19 (stage174): the combined hours give way to hours per sport (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
+closes_on = "2026-12-18"   # version 19 (stage174): the combined hours give way to hours per sport (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.court_hours_100]
 name = "100 Hours"
@@ -1992,7 +1992,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
-closes_on = "2026-12-21"   # version 19 (stage174): the combined hours give way to hours per sport (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
+closes_on = "2026-12-18"   # version 19 (stage174): the combined hours give way to hours per sport (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.match_day]
 name = "Match Day"
@@ -2329,7 +2329,7 @@ free = false
 origin = "new"
 added_in = 16
 paid_from = "2026-11-25"
-closes_on = "2026-12-21"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
+closes_on = "2026-12-18"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.library_month]
 name = "Library Regular"
@@ -2506,7 +2506,7 @@ caption = "20 days on target in one month."
 free = true
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.steps_days_100]
 name = "100 Days of Steps"
@@ -2523,7 +2523,7 @@ caption = "I hit my Steps goal on 100 days."
 free = true
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.steps_days_365]
 name = "365 Days of Steps"
@@ -2540,7 +2540,7 @@ caption = "I hit my Steps goal on 365 days."
 free = true
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.steps_total_2_5m]
 name = "2.5 Million Steps"
@@ -2557,7 +2557,7 @@ caption = "2.5 million steps and counting."
 free = true
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.steps_total_5m]
 name = "5 Million Steps"
@@ -2574,7 +2574,7 @@ caption = "5 million steps and counting."
 free = true
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.steps_total_10m]
 name = "10 Million Steps"
@@ -2591,7 +2591,7 @@ caption = "10 million steps and counting."
 free = true
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.exercise_first_150]
 name = "First 150"
@@ -2605,7 +2605,7 @@ caption = "My first week with 150 Exercise minutes."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.exercise_weeks_4]
 name = "4 Weeks at 150"
@@ -2620,7 +2620,7 @@ caption = "4 weeks with at least 150 Exercise minutes each."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.exercise_weeks_12]
 name = "12 Weeks at 150"
@@ -2635,7 +2635,7 @@ caption = "12 weeks with at least 150 Exercise minutes each."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.exercise_weeks_26]
 name = "26 Weeks at 150"
@@ -2650,7 +2650,7 @@ caption = "26 weeks with at least 150 Exercise minutes each."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.exercise_week_300]
 name = "Twice the Target"
@@ -2666,7 +2666,7 @@ caption = "300 Exercise minutes in one week."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.exercise_week_500]
 name = "500 Club"
@@ -2682,7 +2682,7 @@ caption = "500 Exercise minutes in one week."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.balanced_week_1]
 name = "First Balanced Week"
@@ -2696,7 +2696,7 @@ caption = "My first week hitting both goals."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.balanced_weeks_4]
 name = "4 Balanced Weeks"
@@ -2711,7 +2711,7 @@ caption = "I met both goals in 4 training weeks."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.balanced_weeks_12]
 name = "12 Balanced Weeks"
@@ -2726,7 +2726,7 @@ caption = "I met both goals in 12 training weeks."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 
 # ── Version 19 (stage174): hours per sport ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -2749,7 +2749,7 @@ caption = "5 hours of tennis on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_tennis_25]
 name = "25 Hours of Tennis"
@@ -2765,7 +2765,7 @@ caption = "25 hours of tennis on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_tennis_50]
 name = "50 Hours of Tennis"
@@ -2781,7 +2781,7 @@ caption = "50 hours of tennis on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_tennis_100]
 name = "100 Hours of Tennis"
@@ -2797,7 +2797,7 @@ caption = "100 hours of tennis on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_tennis_250]
 name = "250 Hours of Tennis"
@@ -2813,7 +2813,7 @@ caption = "250 hours of tennis on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_tennis_500]
 name = "500 Hours of Tennis"
@@ -2829,7 +2829,7 @@ caption = "500 hours of tennis on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_tennis_1000]
 name = "1,000 Hours of Tennis"
@@ -2845,7 +2845,7 @@ caption = "1,000 hours of tennis on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_padel_5]
 name = "5 Hours of Padel"
@@ -2861,7 +2861,7 @@ caption = "5 hours of padel on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_padel_25]
 name = "25 Hours of Padel"
@@ -2877,7 +2877,7 @@ caption = "25 hours of padel on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_padel_50]
 name = "50 Hours of Padel"
@@ -2893,7 +2893,7 @@ caption = "50 hours of padel on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_padel_100]
 name = "100 Hours of Padel"
@@ -2909,7 +2909,7 @@ caption = "100 hours of padel on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_padel_250]
 name = "250 Hours of Padel"
@@ -2925,7 +2925,7 @@ caption = "250 hours of padel on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_padel_500]
 name = "500 Hours of Padel"
@@ -2941,7 +2941,7 @@ caption = "500 hours of padel on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_padel_1000]
 name = "1,000 Hours of Padel"
@@ -2957,7 +2957,7 @@ caption = "1,000 hours of padel on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_beach_tennis_5]
 name = "5 Hours of Beach Tennis"
@@ -2973,7 +2973,7 @@ caption = "5 hours of beach tennis on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_beach_tennis_25]
 name = "25 Hours of Beach Tennis"
@@ -2989,7 +2989,7 @@ caption = "25 hours of beach tennis on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_beach_tennis_50]
 name = "50 Hours of Beach Tennis"
@@ -3005,7 +3005,7 @@ caption = "50 hours of beach tennis on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_beach_tennis_100]
 name = "100 Hours of Beach Tennis"
@@ -3021,7 +3021,7 @@ caption = "100 hours of beach tennis on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_beach_tennis_250]
 name = "250 Hours of Beach Tennis"
@@ -3037,7 +3037,7 @@ caption = "250 hours of beach tennis on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_beach_tennis_500]
 name = "500 Hours of Beach Tennis"
@@ -3053,7 +3053,7 @@ caption = "500 hours of beach tennis on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_beach_tennis_1000]
 name = "1,000 Hours of Beach Tennis"
@@ -3069,7 +3069,7 @@ caption = "1,000 hours of beach tennis on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_pickleball_5]
 name = "5 Hours of Pickleball"
@@ -3085,7 +3085,7 @@ caption = "5 hours of pickleball on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_pickleball_25]
 name = "25 Hours of Pickleball"
@@ -3101,7 +3101,7 @@ caption = "25 hours of pickleball on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_pickleball_50]
 name = "50 Hours of Pickleball"
@@ -3117,7 +3117,7 @@ caption = "50 hours of pickleball on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_pickleball_100]
 name = "100 Hours of Pickleball"
@@ -3133,7 +3133,7 @@ caption = "100 hours of pickleball on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_pickleball_250]
 name = "250 Hours of Pickleball"
@@ -3149,7 +3149,7 @@ caption = "250 hours of pickleball on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_pickleball_500]
 name = "500 Hours of Pickleball"
@@ -3165,7 +3165,7 @@ caption = "500 hours of pickleball on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_pickleball_1000]
 name = "1,000 Hours of Pickleball"
@@ -3181,7 +3181,7 @@ caption = "1,000 hours of pickleball on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_squash_5]
 name = "5 Hours of Squash"
@@ -3197,7 +3197,7 @@ caption = "5 hours of squash on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_squash_25]
 name = "25 Hours of Squash"
@@ -3213,7 +3213,7 @@ caption = "25 hours of squash on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_squash_50]
 name = "50 Hours of Squash"
@@ -3229,7 +3229,7 @@ caption = "50 hours of squash on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_squash_100]
 name = "100 Hours of Squash"
@@ -3245,7 +3245,7 @@ caption = "100 hours of squash on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_squash_250]
 name = "250 Hours of Squash"
@@ -3261,7 +3261,7 @@ caption = "250 hours of squash on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_squash_500]
 name = "500 Hours of Squash"
@@ -3277,7 +3277,7 @@ caption = "500 hours of squash on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_squash_1000]
 name = "1,000 Hours of Squash"
@@ -3293,7 +3293,7 @@ caption = "1,000 hours of squash on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_badminton_5]
 name = "5 Hours of Badminton"
@@ -3309,7 +3309,7 @@ caption = "5 hours of badminton on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_badminton_25]
 name = "25 Hours of Badminton"
@@ -3325,7 +3325,7 @@ caption = "25 hours of badminton on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_badminton_50]
 name = "50 Hours of Badminton"
@@ -3341,7 +3341,7 @@ caption = "50 hours of badminton on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_badminton_100]
 name = "100 Hours of Badminton"
@@ -3357,7 +3357,7 @@ caption = "100 hours of badminton on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_badminton_250]
 name = "250 Hours of Badminton"
@@ -3373,7 +3373,7 @@ caption = "250 hours of badminton on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_badminton_500]
 name = "500 Hours of Badminton"
@@ -3389,7 +3389,7 @@ caption = "500 hours of badminton on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_badminton_1000]
 name = "1,000 Hours of Badminton"
@@ -3405,7 +3405,7 @@ caption = "1,000 hours of badminton on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_run_5]
 name = "5 Hours of Running"
@@ -3421,7 +3421,7 @@ caption = "5 hours of running on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_run_25]
 name = "25 Hours of Running"
@@ -3437,7 +3437,7 @@ caption = "25 hours of running on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_run_50]
 name = "50 Hours of Running"
@@ -3453,7 +3453,7 @@ caption = "50 hours of running on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_run_100]
 name = "100 Hours of Running"
@@ -3469,7 +3469,7 @@ caption = "100 hours of running on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_run_250]
 name = "250 Hours of Running"
@@ -3485,7 +3485,7 @@ caption = "250 hours of running on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_run_500]
 name = "500 Hours of Running"
@@ -3501,7 +3501,7 @@ caption = "500 hours of running on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_run_1000]
 name = "1,000 Hours of Running"
@@ -3517,7 +3517,7 @@ caption = "1,000 hours of running on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_cycling_5]
 name = "5 Hours of Cycling"
@@ -3533,7 +3533,7 @@ caption = "5 hours of cycling on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_cycling_25]
 name = "25 Hours of Cycling"
@@ -3549,7 +3549,7 @@ caption = "25 hours of cycling on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_cycling_50]
 name = "50 Hours of Cycling"
@@ -3565,7 +3565,7 @@ caption = "50 hours of cycling on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_cycling_100]
 name = "100 Hours of Cycling"
@@ -3581,7 +3581,7 @@ caption = "100 hours of cycling on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_cycling_250]
 name = "250 Hours of Cycling"
@@ -3597,7 +3597,7 @@ caption = "250 hours of cycling on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_cycling_500]
 name = "500 Hours of Cycling"
@@ -3613,7 +3613,7 @@ caption = "500 hours of cycling on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_cycling_1000]
 name = "1,000 Hours of Cycling"
@@ -3629,7 +3629,7 @@ caption = "1,000 hours of cycling on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_swim_5]
 name = "5 Hours of Swimming"
@@ -3645,7 +3645,7 @@ caption = "5 hours of swimming on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_swim_25]
 name = "25 Hours of Swimming"
@@ -3661,7 +3661,7 @@ caption = "25 hours of swimming on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_swim_50]
 name = "50 Hours of Swimming"
@@ -3677,7 +3677,7 @@ caption = "50 hours of swimming on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_swim_100]
 name = "100 Hours of Swimming"
@@ -3693,7 +3693,7 @@ caption = "100 hours of swimming on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_swim_250]
 name = "250 Hours of Swimming"
@@ -3709,7 +3709,7 @@ caption = "250 hours of swimming on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_swim_500]
 name = "500 Hours of Swimming"
@@ -3725,7 +3725,7 @@ caption = "500 hours of swimming on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_swim_1000]
 name = "1,000 Hours of Swimming"
@@ -3741,7 +3741,7 @@ caption = "1,000 hours of swimming on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_football_5]
 name = "5 Hours of Football"
@@ -3757,7 +3757,7 @@ caption = "5 hours of football on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_football_25]
 name = "25 Hours of Football"
@@ -3773,7 +3773,7 @@ caption = "25 hours of football on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_football_50]
 name = "50 Hours of Football"
@@ -3789,7 +3789,7 @@ caption = "50 hours of football on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_football_100]
 name = "100 Hours of Football"
@@ -3805,7 +3805,7 @@ caption = "100 hours of football on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_football_250]
 name = "250 Hours of Football"
@@ -3821,7 +3821,7 @@ caption = "250 hours of football on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_football_500]
 name = "500 Hours of Football"
@@ -3837,7 +3837,7 @@ caption = "500 hours of football on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"
 
 [achievement.sport_football_1000]
 name = "1,000 Hours of Football"
@@ -3853,4 +3853,4 @@ caption = "1,000 hours of football on record."
 free = false
 origin = "new"
 added_in = 19
-paid_from = "2026-12-21"
+paid_from = "2026-12-18"

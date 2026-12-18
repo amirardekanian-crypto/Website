@@ -1,4 +1,4 @@
-# Stage 174: the approved rewards and the legacy transition (2026-12-18, LOCAL, not applied, rulebook version 19)
+# Stage 174: the approved rewards and the legacy transition (2026-12-18, released the same day, rulebook version 19)
 
 Amir and Codex, the combined achievements handoff of 2026-12-17 (option A: one-off milestones only). Files: `supabase/stage174_rewards.sql`, its way back
 `scripts/career/rollback_stage174.sql`, `career/rulebook.toml` (version 19), `career/achievements.toml` (the version 19 block), the app (`assets/js/emblems.js`,
@@ -30,8 +30,7 @@ day priced it, so every moment before B stays and none comes after.
 
 **B is the seed day.** `career_seed()` takes a new version only with `starts_on` = today (D20), and every `paid_from` and `closes_on` of version 19 is the same day,
 so the new rewards, the retirement and the closed badges all turn at once and nothing pays twice for the same week: a week that started before B pays its 150 and
-its Exercise and Balanced Week milestones come silently (0 XP), a week that starts on or after B pays the new ones and not the 150. In the files the day is
-`2026-12-21`, a placeholder: replace every `"2026-12-21"` in `career/rulebook.toml` and `career/achievements.toml` with the seed day before seeding.
+its Exercise and Balanced Week milestones come silently (0 XP), a week that starts on or after B pays the new ones and not the 150. The release (Amir: go live today) made B 2026-12-18.
 
 ## The facts (stage174)
 

@@ -285,14 +285,14 @@
     "You earn XP by training, setting records and winning badges, and your level goes up.": "با انجام تمرین‌ها، ثبت رکوردها و گرفتن نشان‌ها امتیاز می‌گیری و سطح بالاتری می‌ری.",
     "Log at least 30 minutes of activity in total on a day and you get 25 XP. You can get it on up to 5 days each training week. Your plan and Library workouts earn their own XP.": "روزهایی که در مجموع حداقل ۳۰ دقیقه فعالیت ورزشی ثبت کنی، ۲۵ امتیاز می‌گیری. هر هفته تا ۵ روز می‌تونی این امتیاز رو بگیری. تمرین‌های برنامه و کتابخونه امتیاز جداگانه دارن.",
     "Chalk": "گچی",
-    "Slate": "تخته‌سنگی",
-    "Green glaze": "لعاب سبز",
+    "Slate": "سنگی",
+    "Green glaze": "لاجوردی",
     "Terracotta": "سفالی",
     "Glazed": "لعابی",
-    "Rosette": "روزت",
-    "Wreath": "تاج گل",
-    "Sunburst": "خورشید",
-    "Centenary": "صدساله"
+    "Rosette": "گل‌نشان",
+    "Wreath": "تاج افتخار",
+    "Sunburst": "خورشیدی",
+    "Centenary": "نشان صد"
   },
   "patterns": [
     [
