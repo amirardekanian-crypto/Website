@@ -1,0 +1,16 @@
+{
+  "area": "stage175 (2026-12-18): what deleting one of your own habits does to its points. The explanation is Amir's Farsi; the two short lines reuse its clauses (Codex to read).",
+  "exact": {
+    "Tap Delete again. Only the last few days’ points may change. Points from earlier days stay yours.": "دوباره «حذف» رو بزن. فقط امتیازهای چند روز اخیر ممکنه تغییر کنن. امتیازهای قطعی قبلیت محفوظ می‌مونن."
+  },
+  "patterns": [
+    [
+      "You can keep (\\d+) habits of your own\\. Each pays (\\d+) XP a day\\. If you switch a habit off, its points are kept\\. If you delete it, only the last few days' points may change\\. Points from earlier days are final and stay yours\\.",
+      "می‌تونی {n1} عادت مال خودت داشته باشی. هرکدوم روزی {n2} امتیاز می‌ده. اگه یه عادت رو غیرفعال کنی، امتیازهاش حفظ می‌شن. اگه حذفش کنی، فقط امتیازهای چند روز اخیر ممکنه تغییر کنن. امتیازهای قطعی قبلیت محفوظ می‌مونن."
+    ],
+    [
+      "(.+) is deleted\\. Points from earlier days stay yours\\.",
+      "«{t1}» حذف شد. امتیازهای قطعی قبلیت محفوظ می‌مونن."
+    ]
+  ]
+}

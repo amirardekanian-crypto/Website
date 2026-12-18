@@ -84,7 +84,8 @@ files: a procedure never hard-codes a number (GAME-10).
 | 43 | [Stage 131: Three Shapes, phases 2 and 3 (2026-11-24, applied, rulebook version 16)](../docs/ref/career-procedures/43-stage-131-three-shapes-more.md) | 4 KB |
 | 44 | [Stage 132: Whole Week (2026-11-24, applied, rulebook version 17)](../docs/ref/career-procedures/44-stage-132-whole-week.md) | 2 KB |
 | 45 | [Stage 174: the approved rewards and the legacy transition (2026-12-18, released, rulebook version 19)](../docs/ref/career-procedures/45-stage-174-rewards.md) | 5 KB |
+| 46 | [Stage 175: a session save refreshes the day's Steps; career_compare() knows rest days (2026-12-18, LOCAL, not applied)](../docs/ref/career-procedures/46-stage-175-session-refresh.md) | 3 KB |
 
 ---
 
-*45 sections, split 2026-10-19. Every word is where it was; only the file changed. A reference written "`PROCEDURES.md` → *Section*" is the row with that name.*
+*46 sections, split 2026-10-19. Every word is where it was; only the file changed. A reference written "`PROCEDURES.md` → *Section*" is the row with that name.*

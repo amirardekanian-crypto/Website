@@ -895,7 +895,8 @@
 // v501: app files changed (2026-12-17): A day the app files by itself now ticks the session habit on the day it was trained.
 // v502: app files changed (2026-12-18): The session tick survives a sync with a phone edited more recently, and the OK on the filed-day card; the saved-day news entry is dropped ([no news]).
 // v503: program.html, assets/js/emblems.js ?v=10 and i18n-fa ?v=164 changed (2026-12-18, stage174 / rulebook version 19, released the same day): the approved Steps, Exercise and Balanced Week rewards, the hours of each sport (a Your sports section), the activity day in What training pays, and the cabinet's units and notes for them.
-const CACHE = 'aap-v503';
+// v504: program.html and i18n-fa ?v=165 changed (2026-12-18, LOCAL, stage175): what deleting one of your own habits does to its points, said truly (only the last few days' points may change; earlier ones stay).
+const CACHE = 'aap-v504';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -947,7 +948,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=26',
-  '/assets/js/i18n-fa.js?v=164',
+  '/assets/js/i18n-fa.js?v=165',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

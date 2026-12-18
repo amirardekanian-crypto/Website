@@ -139,10 +139,10 @@ const key = n => { const d = new Date(Date.now() - n * DAY); return d.getFullYea
     await p.evaluate(() => habRemoveOwn(HAB_CFG.custom[0].id));
     const armedDel = await p.evaluate(() => { const b = document.querySelector('#screen-habits .hl-del'); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
       return { n: HAB_CFG.custom.length, word: b.textContent, warn: (b.closest('.hl-nm').querySelector('small.is-warn') || {}).textContent || '', onTop: top === b || b.contains(top) }; });
-    t.check('the first Delete changes nothing and says, in the row, what the second does; the button it asks for is not covered', armedDel.n === 3 && armedDel.word === 'Delete for good' && /every point/.test(armedDel.warn) && armedDel.onTop, JSON.stringify(armedDel));
+    t.check('the first Delete changes nothing and says, in the row, what the second does; the button it asks for is not covered', armedDel.n === 3 && armedDel.word === 'Delete for good' && /Points from earlier days stay yours/.test(armedDel.warn)   /* stage175: the true account of what deleting does */ && armedDel.onTop, JSON.stringify(armedDel));
     await p.evaluate(() => habRemoveOwn(HAB_CFG.custom[0].id));
     const after = await p.evaluate(() => ({ n: (HAB_CFG.custom || []).length, log: JSON.stringify(JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_log') || '{}')), said: document.querySelector('.hl-said').textContent }));
-    t.check('the second Delete takes the habit and every day of it, and says so in the page', before.logged === 1 && after.n === 2 && !/c_/.test(after.log) && /deleted/.test(after.said), JSON.stringify([before, after]));
+    t.check('the second Delete takes the habit and every day of it, and says so in the page', before.logged === 1 && after.n === 2 && !/c_/.test(after.log) && /deleted\. Points from earlier days stay yours/.test(after.said), JSON.stringify([before, after]));
     const goneRec = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem(ATHLETE_ID + '_hab_cfg')).gone || {}));
     t.check('a delete is remembered in the config (gone), so another phone cannot bring it back', goneRec.length === 1 && /^c_/.test(goneRec[0]), JSON.stringify(goneRec));
     // One of their own switched off BEFORE today: it used to vanish from every list while still taking one of the three places

@@ -123,6 +123,7 @@ async function checks(browser, C) {
     C.check('a won closed badge keeps its sheet as it was (Won …, its rule)', /Won /.test(won.meta.join('|')) && won.rule === 'A week at 300 Move minutes, the first time.', JSON.stringify(won));
     await closeSheet(p);
     const sys = await p.evaluate(() => { try { renderSystemGuide(); } catch (e) { return 'ERR ' + e.message; } const b = document.getElementById('sys-body'); return b ? b.textContent.replace(/\s+/g, ' ') : ''; });
+    C.check('What your habits pay: deleting keeps earlier points (stage175)', /If you switch a habit off, its points are kept\. If you delete it, only the last few days' points may change\. Points from earlier days are final and stay yours\./.test(sys) && !/takes its points with it/.test(sys), sys.slice(0, 300));
     C.check('What training pays: a day with 30 minutes of activity +25 XP; the full moving week (0 now) is not listed', /A day with 30 minutes of activity\s*\+25 XP/.test(sys) && !/A full moving week/.test(sys), sys.slice(0, 400));
     // one save, one row (Codex, 2026-12-18): a save that timed out keeps its id for an identical retry; after a save that worked, the same activity is a new row
     const ids = await p.evaluate(async () => {
@@ -182,6 +183,9 @@ async function checks(browser, C) {
     await closeSheet(p);
     const sys = await p.evaluate(async () => { renderSystemGuide(); await new Promise(r => setTimeout(r, 400)); return document.getElementById('sys-body').textContent.replace(/\s+/g, ' '); });
     C.check('farsi: What training pays says the activity day in Codex\'s words', sys.includes('روزهایی که در مجموع حداقل ۳۰ دقیقه فعالیت ورزشی ثبت کنی، ۲۵ امتیاز می‌گیری. هر هفته تا ۵ روز می‌تونی این امتیاز رو بگیری. تمرین‌های برنامه و کتابخونه امتیاز جداگانه دارن.'), sys.slice(0, 300));
+    C.check('farsi: What your habits pay explains deleting one of your own in Amir\'s words (stage175)', sys.includes('اگه یه عادت رو غیرفعال کنی، امتیازهاش حفظ می‌شن. اگه حذفش کنی، فقط امتیازهای چند روز اخیر ممکنه تغییر کنن. امتیازهای قطعی قبلیت محفوظ می‌مونن.') && !/امتیازهاش رو هم با خودش/.test(sys), sys.slice(0, 200));
+    const toast = await p.evaluate(async () => { habSay('Stretch is deleted. Points from earlier days stay yours.'); goTo('habits'); renderHabitList(); await new Promise(r => setTimeout(r, 600)); return (document.getElementById('hab-list-body') || {}).textContent || ''; });
+    C.check('farsi: the message after deleting says earlier points stay', /امتیازهای قطعی قبلیت محفوظ می‌مونن/.test(toast), toast);
     C.check('farsi: Within reach has no English left', !latin(lines).length, JSON.stringify(latin(lines)));
     C.check('farsi: Your sports is «ورزش‌هات»', await p.evaluate(() => !![...document.querySelectorAll('#ach-body .cab-t')].find(e => e.textContent.trim() === 'ورزش‌هات')), '');
     C.check('farsi: nothing on the page goes sideways at 320', (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, '');

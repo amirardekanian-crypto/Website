@@ -55,7 +55,8 @@ console.log(`  ·    today ${TODAY}, the boundary B ${B}`);
 const FNS = ['career_move_safe(text)', 'career_more_key(jsonb)', 'career_more_kinds(jsonb)', 'career_measures(text,jsonb,text[])', 'career_entry_keys(text,jsonb,jsonb)',
   'career_entry_kinds(text,jsonb)', 'career_achievement_eval(text,text,jsonb,jsonb,jsonb)', 'get_achievements(text)', 'get_profile(text)'];
 const defs = async () => { const o = {}; for (const f of FNS) o[f] = md5((await q(`select pg_get_functiondef($1::regprocedure) as d`, ['public.' + f]))[0].d); return o; };
-const STAGE = read(path.join(ROOT, 'supabase/stage174_rewards.sql')), BACK = read(path.join(ROOT, 'scripts/career/rollback_stage174.sql'));
+const LF = s => s.replace(/\r\n/g, '\n');   // the files as they are sent to the server (a checkout on Windows may give them CRLF)
+const STAGE = LF(read(path.join(ROOT, 'supabase/stage174_rewards.sql'))), BACK = LF(read(path.join(ROOT, 'scripts/career/rollback_stage174.sql')));
 console.log('A the stage on its own');
 const D0 = await defs();
 let e = null; try { await runSql(db, STAGE, 'stage174'); } catch (x) { e = x.message; }

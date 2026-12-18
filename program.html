@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=26" data-fa="/assets/js/i18n-fa.js?v=164"></script>
+<script src="/assets/js/i18n.js?v=26" data-fa="/assets/js/i18n-fa.js?v=165"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -19401,7 +19401,7 @@ function renderSystemGuide() {
       + `<p>Part of one pays part of its base. Five of eight glasses pays five eighths of ${n((H.XP_RULES.weights || {}).water || 30)}. The bonus comes only when the whole target is met.</p>`
       + `<p>Your session is on that list too, but the session itself pays for it, so nothing is paid twice.</p>`
       + `<p>A counter stops counting at ${n(R.dailyCap)} times its target in a day.</p>`
-      + `<p>You can keep ${n(H.MAX_CUSTOM)} habits of your own. Each pays ${Math.round(n(R.customXp) * n(R.completionBonus))} XP a day. Switching one off keeps every point it has earned. Deleting one of yours, once it is off, takes its points with it.</p>`);
+      + `<p>You can keep ${n(H.MAX_CUSTOM)} habits of your own. Each pays ${Math.round(n(R.customXp) * n(R.completionBonus))} XP a day. If you switch a habit off, its points are kept. If you delete it, only the last few days' points may change. Points from earlier days are final and stay yours.</p>`);   // 2026-12-18 (stage175 review): days past the open window are settled and keep their points
   }
 
   // 4. what training pays
@@ -19585,7 +19585,7 @@ function renderHabitList() {
     const arming = _habArm === hb.id, delArm = _habArm === 'x' + hb.id;
     const on = state === 'on';
     const said = arming ? 'Tap again to switch it on. It counts from today, and it cannot come off until tomorrow.'
-      : delArm ? 'Tap Delete again. It goes, and every point it earned goes with it.'
+      : delArm ? 'Tap Delete again. Only the last few days\u2019 points may change. Points from earlier days stay yours.'
       : state === 'off' ? 'Off from tomorrow. It still counts today.'
       : state === 'gone' ? 'Off. Every point it earned is kept.'
       : line;
@@ -19701,7 +19701,7 @@ function habRemoveOwn(id) {
   Object.keys(HAB_LOG).forEach(day => { if (HAB_LOG[day] && typeof HAB_LOG[day] === 'object') delete HAB_LOG[day][id]; });
   habSaveLog();
   habSaveCfg();
-  habSay(name + ' is deleted, and its points with it.');
+  habSay(name + ' is deleted. Points from earlier days stay yours.');   // the server keeps every settled day's points (career_sync()'s settled days)
   renderHabitList();
   paintTodayCard();
 }
