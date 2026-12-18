@@ -893,7 +893,8 @@
 // v499: program.html, sharecard.js, steps-records.js (new, ?v=1) and i18n-fa.js changed (2026-12-17): Steps records, comparisons and progress since the first recorded session (stage172, Amir and Codex): the Steps sheet keeps its own card and gains one quiet line after the goal and the door Records and progress; the records sheet holds the comparisons, the records with dates, coverage and Share, and progress since the first recorded session; no popup, no XP. [no news]
 // v500: program.html, assets/js/sharecard.js and i18n-fa ?v=163 changed (2026-12-17, Amir and Codex): Exercise records and the finish card's optional 'How long did your workout take?' when there is no trustworthy clock, and Exercise personal records and self-comparison (stage171, Amir and Codex): the Exercise row's lines after the goal, the Exercise sheet's comparison, week-by-week chart and records, the New record moment and its share card. Display only: no XP, no scoring change.
 // v501: app files changed (2026-12-17): A day the app files by itself now ticks the session habit on the day it was trained.
-const CACHE = 'aap-v501';
+// v502: app files changed (2026-12-18): The session tick survives a sync with a phone edited more recently, and the OK on the filed-day card; the saved-day news entry is dropped ([no news]).
+const CACHE = 'aap-v502';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

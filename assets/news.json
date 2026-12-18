@@ -2,24 +2,6 @@
   "_about": "What's new in the app, shown in every athlete's Inbox for 14 days (program.html, newsRows/openNews): one row a week, never on the Inbox badge (2026-12-07). Newest first. Each entry: id (unique), at (ISO time), free (optional: false keeps it out of the free version, for an entry about Career, the crew, the account or sending to Amir), en and fa: { title, items: [one short line each], sign }. Written in Amir's voice (COM-3) in both languages (COM-1). THE RULE (docs/rules/working-with-amir.md): a change to program.html that an athlete would notice ships with its entry here in the same commit; .githooks/commit-msg blocks a program.html commit without this file unless the message says [no news].",
   "items": [
     {
-      "id": "2026-12-17-saved-day-ticks",
-      "at": "2026-12-17T20:30:00Z",
-      "en": {
-        "title": "A saved day ticks your session",
-        "items": [
-          "Forgot to tap Done? The app saves your session for you. Now it ticks Session on your habits for that day too."
-        ],
-        "sign": "Amir"
-      },
-      "fa": {
-        "title": "تمرینِ ذخیره‌شده تیک می‌خوره",
-        "items": [
-          "اگه آخر تمرین «تمام» رو نزدی، اپ خودش تمرینت رو ذخیره می‌کنه. از این به بعد «جلسه» تو عادت‌های اون روز هم تیک می‌خوره."
-        ],
-        "sign": "امیر"
-      }
-    },
-    {
       "id": "2026-12-13-perfect-day",
       "at": "2026-12-13T10:24:13Z",
       "en": {

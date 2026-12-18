@@ -176,6 +176,44 @@ const hoursAgo = h => new Date(Date.now() - h * 3600e3).toISOString();
     t.check('2c. …and the smaller one is never pushed over it', lows.length === 0, lows.length + ' pushes');
     await done(ctx, p);
   }
+  {
+    // 2d. The session tick on the server, an older copy of the SAME day on a phone that was edited more recently (Codex, 2026-12-17).
+    //     The phone's day row has no word on the session habit: the server's tick stands, and the push that follows carries it.
+    const today = ymd(new Date());
+    const { ctx, p } = await H.openProgram(browser);
+    await p.evaluate(([id, today, t3]) => {
+      localStorage.setItem(id + '_hab_log', JSON.stringify({ [today]: { sleep: 7.5, steps: 500, mobility: 1 } }));
+      Storage.prototype.setItem.call(localStorage, id + '_lastEditAt', t3);
+    }, [ID, today, hoursAgo(0.5)]);
+    await cloudRow(p, { [ID + '_hab_log']: JSON.stringify({ [today]: { sleep: 7.5, steps: 500, mobility: 1, strength: 1 } }), [ID + '_snapAt']: hoursAgo(1) });
+    await reload(p);
+    await pulled(p);
+    const log = JSON.parse((await stored(p, '_hab_log')) || '{}');
+    t.check('2d. the phone was edited more recently: the server\'s session tick on the same day still lands', (log[today] || {}).strength === 1 && log[today].sleep === 7.5, JSON.stringify(log[today]));
+    const without = (await pushes(p)).filter(x => { try { return !JSON.parse((x.p_data || {})[ID + '_hab_log'])[today].strength; } catch (e) { return false; } });
+    t.check('2d. …and no push sends the day back without it', without.length === 0, without.length + ' pushes');
+    await done(ctx, p);
+  }
+  {
+    // 2e. A deliberate correction still holds: water was 4 on the server, the athlete took it back to 0 on this phone (edited since).
+    //     And a lower number typed here holds too (2 against 4). Only a habit the phone has NO word on comes from the server.
+    const today = ymd(new Date());
+    const { ctx, p } = await H.openProgram(browser);
+    await p.evaluate(([id, today, t3]) => {
+      localStorage.setItem(id + '_hab_log', JSON.stringify({ [today]: { water: 0, fuel: 2 } }));
+      Storage.prototype.setItem.call(localStorage, id + '_lastEditAt', t3);
+    }, [ID, today, hoursAgo(0.5)]);
+    await cloudRow(p, { [ID + '_hab_log']: JSON.stringify({ [today]: { water: 4, fuel: 3, supps: 1 } }), [ID + '_snapAt']: hoursAgo(1) });
+    await reload(p);
+    await pulled(p);
+    const log = JSON.parse((await stored(p, '_hab_log')) || '{}');
+    t.check('2e. a habit taken back to 0 on this phone stays 0 (the deliberate correction wins)', (log[today] || {}).water === 0, JSON.stringify(log[today]));
+    t.check('2e. a lower number typed on this phone holds (fuel 2, not the server\'s 3)', (log[today] || {}).fuel === 2, JSON.stringify(log[today]));
+    t.check('2e. a habit this phone has no word on comes from the server (supps 1)', (log[today] || {}).supps === 1, JSON.stringify(log[today]));
+    const back = (await pushes(p)).filter(x => { try { return JSON.parse((x.p_data || {})[ID + '_hab_log'])[today].water > 0; } catch (e) { return false; } });
+    t.check('2e. …and the old 4 glasses are never pushed back', back.length === 0, back.length + ' pushes');
+    await done(ctx, p);
+  }
 
   // 3. A delete made with no signal, still waiting to go up, is not undone by the next open's pull.
   {

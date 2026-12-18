@@ -147,6 +147,38 @@ async function finishDay1(p, rpe) {
     await ctx.close();
   }
 
+  // 5b. OK / Skip on the "Saved for you" card puts the card away, never the session habit's tick (Codex, 2026-12-17). The day is filed and
+  //     waiting for its tick; OK is pressed while the habit engine is not there; the tick is kept and lands on its own day when it is.
+  {
+    const trained = new Date(Date.now() - 1 * DAY); trained.setHours(18, 0, 0, 0);
+    const note = { day: '1', on: ymd(trained), done: 2, total: 19, at: Date.now(), from: 0, to: 0, min: 0, rated: true, p: null };
+    const { ctx, p } = await H.openProgram(browser, { seed: { _autofiled: [note], _hab_log: { [ymd(new Date(Date.now() - 6 * DAY))]: { sleep: 7.5 } } } });
+    const at0 = await H.until(p, ([id, on]) => { try { return (JSON.parse(localStorage.getItem(id + '_hab_log') || '{}')[on] || {}).strength === 1; } catch (e) { return false; } }, 5000, [ID, note.on]);
+    t.check('5b. the filed day ticks the session habit at the open, before anything is tapped', !!at0);
+    // Back to the moment before the tick: no tick, the note still waiting, the card showing, and the engine absent when OK is pressed.
+    const r = await p.evaluate(([id, note]) => {
+      const raw = (k, v) => Storage.prototype.setItem.call(localStorage, id + k, v);
+      raw('_hab_log', JSON.stringify({})); raw('_autofiled', JSON.stringify([note]));
+      paintUnfinished();
+      const shown = !!document.querySelector('#home-unfinished-wrap .uf-card');
+      const H = window.AAHabits; window.AAHabits = undefined;
+      dismissFiled();
+      window.AAHabits = H;
+      return { shown, gone: !document.querySelector('#home-unfinished-wrap .uf-card'), kept: JSON.parse(localStorage.getItem(id + '_autofiled') || '[]') };
+    }, [ID, note]);
+    t.check('5b. OK puts the card away', r.shown && r.gone, JSON.stringify(r));
+    t.check('5b. …and keeps the day waiting for its tick, marked as put away', r.kept.length === 1 && r.kept[0].dismissed === 1 && !r.kept[0].hab, JSON.stringify(r.kept));
+    await p.evaluate(() => habLoad());
+    const after = await p.evaluate(id => ({ log: JSON.parse(localStorage.getItem(id + '_hab_log') || '{}'), kept: localStorage.getItem(id + '_autofiled') }), ID);
+    t.check('5b. the habit engine is back: the tick lands on the day it was trained, and the waiting note is gone', (after.log[note.on] || {}).strength === 1 && after.kept === null, JSON.stringify(after));
+    // And OK with the engine there: ticked at once, nothing kept.
+    await p.evaluate(([id, note]) => { Storage.prototype.setItem.call(localStorage, id + '_hab_log', '{}'); Storage.prototype.setItem.call(localStorage, id + '_autofiled', JSON.stringify([note])); habLoad(); }, [ID, Object.assign({}, note, { hab: undefined })]);
+    const ok2 = await p.evaluate(id => { dismissFiled(); return { log: JSON.parse(localStorage.getItem(id + '_hab_log') || '{}'), kept: localStorage.getItem(id + '_autofiled') }; }, ID);
+    t.check('5b. OK with the engine there: ticked on its day, nothing left behind', (ok2.log[note.on] || {}).strength === 1 && ok2.kept === null, JSON.stringify(ok2));
+    t.check('no page errors (5b)', p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
   // 6. Offline at the next open (the app opens from the plan saved on the phone): the unfinished day is still
   //    filed into the queue, and goes once there is signal.
   {
