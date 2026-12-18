@@ -8,7 +8,7 @@
 -- schemas is here: Supabase makes the first four itself, and `backup` held one-off rollback copies, not part of the product.
 -- The extensions the live project has: pg_cron (pg_catalog), pg_net (extensions), pg_stat_statements (extensions), pgcrypto (extensions), plpgsql (pg_catalog), supabase_vault (vault), uuid-ossp (extensions).
 -- A new Supabase project already has all of them (plpgsql, pgcrypto, uuid-ossp, pg_stat_statements, supabase_vault).
--- 86 tables, 491 functions, 12 sequences.
+-- 86 tables, 493 functions, 12 sequences.
 
 set check_function_bodies = off;
 set search_path = public;
@@ -1856,6 +1856,7 @@ begin
     p_all := public.hab_xp(v_log, '1970-01-01', v_t, v_xp) + public.hab_bonus_xp(v_log, v_cfg, '1970-01-01', '1970-01-01', v_t, v_xb);
     c_all := public.hab_xp(v_cl, '1970-01-01', v_t, v_rp) + public.hab_bonus_xp(v_cl, v_cc, '1970-01-01', '1970-01-01', v_t, v_rb);
     v_probe := public.career_probe(v_log, v_cfg, v_s, v_t, v_x);
+    v_probe := jsonb_set(v_probe, '{perfect}', to_jsonb(public.career_compare_perfect(v_log, v_cfg, v_s, v_t, v_x)));   /* stage175: the rest-day rule (stage151) */
     select jsonb_build_object(
              'perfect', count(*) filter (where f.kind = 'perfect_day' and f.day between v_s and v_t),
              'on_target', count(*) filter (where f.kind = 'day_on_target' and f.day between v_s and v_t),
@@ -1907,6 +1908,33 @@ begin
   if v_cat is not null then v_out := v_out || jsonb_build_object('catalogue_switch', v_cat); end if;
   return v_out;
 end $function$;
+
+CREATE OR REPLACE FUNCTION public.career_compare_perfect(p_log jsonb, p_cfg jsonb, p_season date, p_to date, p_rules jsonb)
+ RETURNS bigint
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+  with k as (select public.career_perfect_skip_from() as skip),
+  -- before the rule: AA Proof's own formula, as career_probe() counts it
+  old as (select case when least(p_to, k.skip - 1) >= p_season
+                      then coalesce((public.career_probe(p_log, p_cfg, p_season, least(p_to, k.skip - 1), p_rules) ->> 'perfect')::bigint, 0) else 0 end as n from k),
+  -- from it: every habit on the day's list but the locked ones (the session) is done, and there is at least one
+  dl as (select (e.key)::date as d, e.value as vals from k, jsonb_each(coalesce(p_log, '{}'::jsonb)) e
+          where e.key ~ '^\d{4}-\d{2}-\d{2}$' and jsonb_typeof(e.value) = 'object' and (e.key)::date between greatest(p_season, k.skip) and p_to),
+  habits as (select t.key as hid, t.value::numeric as tgt from jsonb_each_text(coalesce(p_rules -> 'targets', '{}'::jsonb)) t
+             union all
+             select c.value ->> 'id', 1::numeric from jsonb_array_elements(coalesce(p_cfg -> 'custom', '[]'::jsonb)) c where c.value ->> 'id' is not null),
+  roster as (select dl.d, (select r.value -> 'ids' from jsonb_array_elements(coalesce(p_cfg -> 'roster', '[]'::jsonb)) r(value)
+                            where (r.value ->> 'from')::date <= dl.d order by (r.value ->> 'from')::date desc limit 1) as ids from dl),
+  live as (select r.d, h.hid, h.tgt from roster r cross join habits h
+            where case when r.ids is null then coalesce(p_cfg -> 'on' ->> h.hid, 'true') <> 'false' else jsonb_exists(r.ids, h.hid) end
+              and not jsonb_exists(coalesce(p_rules -> 'unearnable', '[]'::jsonb), h.hid)),
+  per as (select dl.d, count(l.hid) as n,
+                 count(l.hid) filter (where jsonb_typeof(dl.vals -> l.hid) = 'number' and (dl.vals ->> l.hid)::numeric >= l.tgt) as done
+            from dl left join live l on l.d = dl.d group by dl.d)
+  select old.n + (select count(*) from per where per.n > 0 and per.done >= per.n) from old
+$function$;
 
 CREATE OR REPLACE FUNCTION public.career_compute(p_athlete text)
  RETURNS jsonb
@@ -4014,7 +4042,7 @@ begin
    where ls.athlete_id = p_athlete and (p_slug is null or (ls.slug = p_slug and ls.completed_on = p_on));
   perform public.career_sync(p_athlete, array['library_session'], v_want, 'training',
                              case when p_slug is null then null else array[p_slug || '|' || p_on::text] end);
-  perform public.career_move_safe(p_athlete);   -- stage127
+  perform public.career_proof_safe(p_athlete);   /* stage175: the day's Steps and habit facts, then the Move minutes (stage127, stage174) */
 end $function$;
 
 CREATE OR REPLACE FUNCTION public.career_observe_proof(p_athlete text)
@@ -4101,7 +4129,7 @@ begin
   perform public.career_sync(p_athlete, array['session_finished', 'session_finished_early', 'full_log', 'checkin_done'],
                              public.career_session_want(p_athlete, p_day, p_on), 'training',
                              case when p_day is null then null else array['d' || p_day || '|' || p_on::text] end);
-  perform public.career_move_safe(p_athlete);   -- stage127
+  perform public.career_proof_safe(p_athlete);   /* stage175: the day's Steps and habit facts, then the Move minutes (stage127, stage174) */
 end $function$;
 
 CREATE OR REPLACE FUNCTION public.career_on_activity()
@@ -4139,7 +4167,9 @@ CREATE OR REPLACE FUNCTION public.career_on_library()
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
+declare v_changed text[];
 begin
+  perform set_config('career.changed', '', true);   /* stage175 */
   begin
     if tg_op in ('UPDATE', 'DELETE') then
       perform public.career_observe_library(old.athlete_id, old.slug, old.completed_on);
@@ -4150,6 +4180,14 @@ begin
   exception when others then
     raise warning 'Career Mode (shadow) could not read a Library session of %: % (%). The save itself went through.',
                   coalesce(new.athlete_id, old.athlete_id), sqlerrm, sqlstate;
+  end;
+  begin   /* stage175: what the save changed is worked out now, as a programme session's is */
+    if tg_op <> 'DELETE' and public.career_catalogue_on() then
+      v_changed := public.career_changed_kinds();
+      if v_changed is not null then perform public.career_evaluate(new.athlete_id, v_changed, 'live'); end if;
+    end if;
+  exception when others then
+    raise warning 'Career Mode could not work out the awards of %: % (%). The save itself went through.', new.athlete_id, sqlerrm, sqlstate;
   end;
   return null;
 end $function$;
@@ -4328,6 +4366,19 @@ AS $function$
               when p_measure = 'comebacksStuck' then 'stuck'
          end
 $function$;
+
+CREATE OR REPLACE FUNCTION public.career_proof_safe(p_athlete text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+begin
+  perform public.career_observe_proof(p_athlete);   -- the habit facts, the derived days, then the Move minutes and reward weeks (career_move_safe())
+exception when others then
+  raise warning 'Career Mode could not refresh the habit facts of %: % (%). The save itself went through.', p_athlete, sqlerrm, sqlstate;
+  -- the habit refresh failed part-way (and was undone): the Movement calculation must still run, as it did before this stage
+  perform public.career_move_safe(p_athlete);
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.career_proof_sum(p_athlete text, p_to date)
  RETURNS bigint
@@ -16761,6 +16812,8 @@ revoke all on function public.career_changed_kinds() from public, anon, authenti
 grant execute on function public.career_changed_kinds() to service_role;
 revoke all on function public.career_compare(p_season date) from public, anon, authenticated, service_role;
 grant execute on function public.career_compare(p_season date) to service_role;
+revoke all on function public.career_compare_perfect(p_log jsonb, p_cfg jsonb, p_season date, p_to date, p_rules jsonb) from public, anon, authenticated, service_role;
+grant execute on function public.career_compare_perfect(p_log jsonb, p_cfg jsonb, p_season date, p_to date, p_rules jsonb) to service_role;
 revoke all on function public.career_compute(p_athlete text) from public, anon, authenticated, service_role;
 grant execute on function public.career_compute(p_athlete text) to service_role;
 revoke all on function public.career_cycle_wins(p_athlete text, p_from date, p_to date, p_plan text[], p_rules jsonb) from public, anon, authenticated, service_role;
@@ -16877,6 +16930,8 @@ revoke all on function public.career_probe(p_log jsonb, p_cfg jsonb, p_season da
 grant execute on function public.career_probe(p_log jsonb, p_cfg jsonb, p_season date, p_to date, p_rules jsonb) to service_role;
 revoke all on function public.career_proof_key(p_measure text) from public, anon, authenticated, service_role;
 grant execute on function public.career_proof_key(p_measure text) to service_role;
+revoke all on function public.career_proof_safe(p_athlete text) from public, anon, authenticated, service_role;
+grant execute on function public.career_proof_safe(p_athlete text) to service_role;
 revoke all on function public.career_proof_sum(p_athlete text, p_to date) from public, anon, authenticated, service_role;
 grant execute on function public.career_proof_sum(p_athlete text, p_to date) to service_role;
 revoke all on function public.career_reads_kinds(p_body jsonb) from public, anon, authenticated, service_role;

@@ -1,4 +1,4 @@
-# Stage 175: a session save refreshes the day's Steps; career_compare() knows rest days (2026-12-18, LOCAL, not applied)
+# Stage 175: a session save refreshes the day's Steps; career_compare() knows rest days (2026-12-18, released the same day)
 
 Files: `supabase/stage175_session_refresh.sql`, its way back `scripts/career/rollback_stage175.sql`; the wording in `program.html` and
 `scripts/i18n/fa/99-zz-habit-delete.json`. Checks: `node scripts/career/rehearse_session_refresh.mjs` (PGlite, 30) and `node scripts/headless/rewards.js` (50).
@@ -28,3 +28,12 @@ switch-over (13 athlete-days, 5 with a session) all matched, because the ruleboo
 A fresh verified backup; the stage (one transaction, guarded); then `select public.career_backfill(null)` is NOT needed (nothing is recomputed retroactively), but a
 `select public.career_proof_safe(id)` per athlete is harmless and refreshes open days. Then the app (CACHE aap-v504, i18n-fa ?v=165) and `career_compare()` should
 answer `ok`.
+
+## The release as run (2026-12-18; Amir and Codex: go live)
+
+Codex added one safeguard first: `career_proof_safe()` calls `career_move_safe()` from its exception handler, so a failed habit refresh never stops the Movement
+calculation (rehearsed: the session saved, the Exercise week written, the failed refresh undone, then repaired by the open-day refresh). Backup
+`aa-backup-2026-12-18.json` taken again at 17:22 UTC: complete, 67 tables equal live (18,617 rows). The four live functions were byte-identical to the rehearsed
+snapshot (`893783a7…`). stage175 applied in one transaction; `career_proof_safe()` run once for the 43 athletes with a habit log (open days only; no historical
+backfill): 0 facts changed, every open day was already current. After: `career_compare()` **ok** (42 matched, 1 settled); the 969 awards, every fact before
+2026-12-14, every record and every athlete's settled XP byte-identical to before. Snapshot regenerated (86 tables, 493 functions), restore rehearsal 49/49.

@@ -15,7 +15,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { openDb, runSql, read } from '../restore/lib.mjs';
-import { filesAt, seedFrom } from './rehearse_lib.mjs';
+import { filesAt, seedFrom, snapshotWithout } from './rehearse_lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 let pass = 0, fail = 0;
@@ -26,7 +26,7 @@ const md5 = s => crypto.createHash('md5').update(s).digest('hex');
 const db = await openDb();
 const q = async (sql, p) => (await db.query(sql, p)).rows;
 await runSql(db, read(path.join(ROOT, 'scripts/restore/stand_in_supabase.sql')), 'stand-in');
-await runSql(db, read(path.join(ROOT, 'supabase/schema_snapshot.sql')), 'snapshot');
+await runSql(db, snapshotWithout(/career_proof_safe/).sql, 'snapshot');   // the snapshot from before this stage (the working copy holds it once live)
 await db.exec(`create or replace function public.is_coach() returns boolean language sql stable as $$ select true $$;`);
 const TODAY = (await q(`select current_date::text as d`))[0].d;
 const add = (iso, n) => { const t = new Date(iso + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
