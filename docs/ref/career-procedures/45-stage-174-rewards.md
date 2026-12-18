@@ -72,3 +72,17 @@ The Level card keeps its photo and medal and says the XP still to go under its b
 **Next badges** («نشان‌های بعدی») with four indicators for everyone: Consecutive completed weeks, Sessions with Amir, Personal records, and **Active Weeks**
 (the 150 Exercise-minute weeks, read from First 150 and 4, 12 and 26 Weeks at 150 in `get_achievements()`), in Comebacks' place. Comebacks and the Balanced
 Week stay in Achievements. Each indicator opens its own badge's sheet (`scoreDoor()`). Nothing is counted a new way. Check: `scripts/headless/rewards.js`.
+
+## The release as run (2026-12-18; Amir: "go live today")
+
+1. Backup `aa-backup-2026-12-18.json` (14:55 UTC, Amir's, from the dashboard): `complete: true`, nothing unread, its own row counts equal its rows, and all 67
+   tables equal the live counts (18,393 rows). Before: rulebook 18, 934 awards (md5 `6d6953ca…`), every athlete's XP recorded; `career_compare()` was already
+   `false` before anything changed.
+2. The eleven functions stage174 patches were byte-identical to the snapshot the rehearsal and its rollback were proven on (md5 `95ae4f3f…` both sides).
+3. stage174 applied in one transaction. Rulebook 19 seeded at 15:05 UTC, built on the server from the live version 18 rows plus the diff and seeded only after
+   its rules and catalogue hashes equalled the local payload (`92edf7b8…`, `d0386a35…`); the one catalogue row live had differently was `message.honour_improved`,
+   whose newer wording (cc2d5a3f) had never been seeded. `career_reward_backfill(null)`: 56 athletes, 29 Exercise weeks, 1 Balanced Week, 47 activity days.
+   The silent batch: 47 athletes, every line ok.
+4. After: the 934 earlier award rows byte-identical; 30 new-reward unlocks, all 0 XP. Three athletes' XP moved, none by the release: an activity day on the
+   boundary day itself (+25, the new rule), and two older achievements earned on 15 and 17 December that the batch minted (+300, +100 and a Library session).
+5. Schema snapshot regenerated from the live catalogue (86 tables, 491 functions; only stage174's functions differ).
