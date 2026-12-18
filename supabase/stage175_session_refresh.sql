@@ -8,7 +8,7 @@
 --      credit reached therefore stayed short until the next habit save, and if none came within the open window (career_settled_before(), 4 days) it settled
 --      short: no Steps habit XP, no day on target or perfect day, no streak day, a goal day missing from Steady Steps, 100 / 365 Days and the Balanced Week.
 --      Now both observers end with career_proof_safe(): career_observe_proof() (the habit facts, the derived days, the Move minutes and the stage174 reward
---      weeks), in its own exception block so a failure never loses the session's own facts. It runs on every insert, update (an edit, a hidden session) and
+--      weeks), in its own exception block so a failure never loses the session's own facts, and if it fails the Movement calculation (career_move_safe()) still runs. It runs on every insert, update (an edit, a hidden session) and
 --      delete, because the triggers call the observers on each. Settled days are never rewritten (career_sync()'s p_settled_before), awards are unique per
 --      athlete and award id, and nothing minted is taken back (GAME-1), so a refresh can only add what the day earned.
 --   2. THE LIBRARY TRIGGER EVALUATES WHAT CHANGED, as the session trigger already does: career_on_library() resets career.changed and, after the observer,
@@ -41,9 +41,11 @@ language plpgsql
 set search_path to 'public'
 as $function$
 begin
-  perform public.career_observe_proof(p_athlete);
+  perform public.career_observe_proof(p_athlete);   -- the habit facts, the derived days, then the Move minutes and reward weeks (career_move_safe())
 exception when others then
   raise warning 'Career Mode could not refresh the habit facts of %: % (%). The save itself went through.', p_athlete, sqlerrm, sqlstate;
+  -- the habit refresh failed part-way (and was undone): the Movement calculation must still run, as it did before this stage
+  perform public.career_move_safe(p_athlete);
 end $function$;
 revoke all on function public.career_proof_safe(text) from public, anon, authenticated;
 grant execute on function public.career_proof_safe(text) to service_role;

@@ -144,6 +144,22 @@ ok((await perfect('zz_old', OLD)) === 0 && xpOldHab <= xpOld0, 'and no perfect d
 const dup = await q(`select athlete_id, kind, ref, count(*)::int n from public.career_facts where void_at is null group by 1,2,3 having count(*) > 1`);
 ok(dup.length === 0, 'no fact twice anywhere', J(dup));
 
+console.log('E2 a failing habit refresh never stops the Movement calculation');
+await athlete('zz_fail', ago(20));
+await habits('zz_fail', { [D]: DAY });
+const DD = (await q(`select pg_get_functiondef('public.career_derive_days(text)'::regprocedure) d`))[0].d;
+await db.exec(DD.replace("begin", "begin if p_athlete = 'zz_fail' then raise exception 'made to fail'; end if;"));   // the habit refresh fails for this athlete only
+await session('zz_fail', 1, D, 240, 9);
+const sf = (await q(`select count(*)::int n from public.career_facts where athlete_id = 'zz_fail' and kind = 'session_finished' and void_at is null`))[0].n;
+const xwf = (await q(`select count(*)::int n from public.career_facts where athlete_id = 'zz_fail' and kind = 'exercise_week' and void_at is null`))[0].n;
+const stf = await stepsFact('zz_fail', D);
+ok(sf === 1, 'the session itself is saved when the habit refresh fails');
+ok(xwf >= 1, 'and the Movement calculation still ran: the Exercise week is written', xwf);
+ok(stf === 8000, 'the failed habit refresh changed nothing (its work was undone)', stf);
+await db.exec(DD);   // put it back
+await q(`select public.career_proof_safe('zz_fail')`);   // the open-day refresh the release runs once
+ok((await stepsFact('zz_fail', D)) === (await progress('zz_fail', D)).p, 'the open-day refresh repairs it afterwards');
+
 console.log('F career_compare()');
 await athlete('zz_rest', ago(20));
 await habits('zz_rest', { [ago(2)]: { steps: 11000, sleep: 8, water: 8, fuel: 3, mobility: 1, breathe: 1, supps: 1 }, [ago(3)]: { strength: 1 } });
