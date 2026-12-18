@@ -75,6 +75,16 @@
   const ticks = (n, r1, r2, cx = 60, cy = 60) => Array.from({ length: n }, (_, i) => { const a = i * 2 * Math.PI / n, c = Math.cos(a), s = Math.sin(a); return `M${(cx + r1 * c).toFixed(1)} ${(cy + r1 * s).toFixed(1)}L${(cx + r2 * c).toFixed(1)} ${(cy + r2 * s).toFixed(1)}`; }).join('');
   const RC = 'stroke-linecap:round', RJ = 'stroke-linecap:round;stroke-linejoin:round';
 
+  // version 19 (stage174): the app's own activity icons (program.html window.__ICONS, actIcon()), line drawings on the same 24 grid, for the
+  // Exercise and Balanced Week rings and the sport roundels: the pulse line (Exercise, every other kind), the runner, the bike, the swimmer
+  const ICO = {
+    pulse: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+    running: '<circle cx="15" cy="4.5" r="2"/><path d="M11.5 21l1.5-5-3-2 1-5 3 2 2.5 1"/><path d="M9.5 9.5 7 11l-1.5 3"/><path d="M14 16l3 .5 1.5 3"/>',
+    cycling: '<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5h7L10 9.5M5.5 16.5 10 9.5h5l3.5 7M15 9.5l-1-3h2.5M8.5 8h3"/>',
+    swim: '<circle cx="17.5" cy="6.5" r="2"/><path d="M3 12l5-4 3.5 3 3-2.5"/><path d="M2 16.5c1.5 0 2-1 3.3-1s1.8 1 3.3 1 2-1 3.4-1 1.9 1 3.4 1 1.9-1 3.3-1 1.8 1 2.3 1"/><path d="M2 20.5c1.5 0 2-1 3.3-1s1.8 1 3.3 1 2-1 3.4-1 1.9 1 3.4 1 1.9-1 3.3-1 1.8 1 2.3 1"/>',
+  };
+  const ico = (k, c, w) => `<g style="fill:none;stroke:${c};stroke-width:${w || 2.2};stroke-linecap:round;stroke-linejoin:round">${ICO[k] || ICO.pulse}</g>`;
+
   // ── glyphs on a 24 grid: (colour, the ground behind a cut-out) ──
   const GL = {
     water: c => `<path d="M12 2.5C12 2.5 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-12.5-7-12.5z" ${S(c)}/>`,
@@ -137,6 +147,13 @@
   const dumb = (p, n) => { const d = String(n); return `<rect x="45" y="56" width="30" height="8" rx="2" ${S(p.ink)}/><rect x="25" y="45" width="23" height="30" rx="6" ${S(p.ink)}/><rect x="72" y="45" width="23" height="30" rx="6" ${S(p.ink)}/>` + num(d[0], 36.5, 60, p.nu, 22) + num(d.slice(1), 83.5, 60, p.nu, 22); };
   const AA_DK = p => p.lk ? GHOST_DK : p.aa;
 
+  // version 19: the line mark of a ring, as symbols (one, or two side by side): Exercise's pulse; the Balanced Week's steps and pulse
+  function ringMarks(marks, p) {
+    const c = p.lk ? GHOST_DK : p.acc, n = marks.length;
+    return marks.map((m, i) => { const x = 60 + (i - (n - 1) / 2) * 15;
+      return `<g transform="translate(${x} 25) scale(.55) translate(-12 -12)">${m === 'steps' ? GL.steps(c) : ico(m, c, 3)}</g>`; }).join('');
+  }
+
   // ── the families ──
   const DRAW = {
     // version 15 (round 15 'Over the Line'): THE LINE, a ring for weeks at 300 Move minutes: the week as a ring nearly closed, the line as a
@@ -144,16 +161,17 @@
     ring(s, p) {
       return `<circle cx="60" cy="60" r="52" ${S('none', p.fr, 5)}/><circle cx="60" cy="60" r="45.5" ${S('none', p.ed, 1, `opacity:${p.edOp}`)}/><circle cx="60" cy="60" r="42" ${S(p.ink)}/>`
         + `<circle cx="60" cy="60" r="33" ${S('none', p.lk ? GPAPER : p.det, 4.5, 'stroke-dasharray:178 30;opacity:.9')} transform="rotate(-78 60 60)"/>`
-        + `<rect x="57" y="16" width="6" height="17" rx="2" ${S(p.lk ? GHOST_DK : p.acc)}/>`
+        + (s.marks ? ringMarks(s.marks, p) : `<rect x="57" y="16" width="6" height="17" rx="2" ${S(p.lk ? GHOST_DK : p.acc)}/>`)
         + num(s.n, 60, 56, p.nu, nsz(s.n, 26, 24, 19)) + word(s.w || '', 60, 75, 6.5, p.lk ? GPAPER : p.det, 1.2);
     },
     // COURT, a roundel for Court Log: a racket head with its strings, the handle in the accent, a short word under it (10H, MATCH, 4 WKS)
     roundel(s, p) {
       return `<path d="M60 6 L108 32 L108 88 L60 114 L12 88 L12 32 Z" ${S('none', p.fr, 4.5, 'stroke-linejoin:round')}/>`
         + `<path d="M60 16 L99 37 L99 83 L60 104 L21 83 L21 37 Z" ${S(p.ink, p.ink, 2, 'stroke-linejoin:round')}/>`
-        + `<ellipse cx="60" cy="47" rx="17" ry="21" ${S('none', p.nu, 3.6)}/>`
+        + (s.icon ? `<g transform="translate(60 49) scale(1.75) translate(-12 -12)">${ico(s.icon, p.lk ? GPAPER : p.nu, 1.9)}</g>` :
+          `<ellipse cx="60" cy="47" rx="17" ry="21" ${S('none', p.nu, 3.6)}/>`
         + `<path d="M49 37h22M46 47h28M49 57h22M53 28v38M60 26v42M67 28v38" ${S('none', p.lk ? GPAPER : p.det, 1.4, 'opacity:.6')}/>`
-        + `<rect x="57" y="67" width="6" height="12" rx="2" ${S(p.lk ? GHOST_DK : p.acc)}/>`
+        + `<rect x="57" y="67" width="6" height="12" rx="2" ${S(p.lk ? GHOST_DK : p.acc)}/>`)
         + word(s.text || '', 60, 92, s.text && s.text.length > 4 ? 8 : 10, p.nu, 1);
     },
     // sessions: Nike's object ladder. A ball for the first, a kettlebell to 7, a dumbbell 10 to 25 (its digits on the two heads), a plate from 30
@@ -337,6 +355,22 @@
   ['house_rules_1', 'house_rules_2', 'house_rules_3'].forEach((id, i) => put(id, { sec: 'habits', fam: 'rung', glyph: 'star', rn: ['I', 'II', 'III'][i], tier: i, order: 200 + i, ladder: 'house' }));
   put('full_moving_month', { sec: 'move', fam: 'ring', n: 4, w: 'A MONTH', tier: 3, order: 150, ladder: 'line' });
   put('library_month', { sec: 'trophies', fam: 'trophy', frame: 'square', glyph: 'book', tier: 2, order: 40 });
+  // Version 19 (stage174, the combined achievements handoff, 2026-12-17): six for Steps, six for Exercise, three for the Balanced Week, then the hours of
+  // each sport. Each wears its own threshold as its numeral. `solo`: its caption stands alone (the crew line is the caption, never "Just won …" before it).
+  // Steps: the coin with the steps glyph (20 days of a month, 100 and 365 goal days) and the lifetime trophies after 250K and 1M.
+  put('steady_steps', { sec: 'habits', fam: 'rung', glyph: 'steps', rn: '20/MONTH', tier: 1, order: 36, ladder: 'steps_steady', solo: true });
+  [[100, 2], [365, 3]].forEach(([n, tier], i) => put('steps_days_' + n, { sec: 'habits', fam: 'rung', glyph: 'steps', rn: n + ' DAYS', tier, order: 37 + i, ladder: 'steps_days', solo: true }));
+  [['2_5m', '2.5M'], ['5m', '5M'], ['10m', '10M']].forEach(([k, text], i) => put('steps_total_' + k, { sec: 'habits', fam: 'trophy', frame: 'notch', text, tier: 4, order: 1007.1 + i / 10, ladder: 'steps_total', solo: true }));
+  // Exercise: The Line's ring with Exercise's pulse in the line's place: 150 minutes in 1, 4, 12 and 26 weeks, a 300 and a 500 week
+  put('exercise_first_150', { sec: 'move', fam: 'ring', n: 150, w: 'MIN', marks: ['pulse'], tier: 0, order: 600, ladder: 'ex_weeks', solo: true });
+  [[4, 1], [12, 2], [26, 3]].forEach(([n, tier]) => put('exercise_weeks_' + n, { sec: 'move', fam: 'ring', n, w: 'WEEKS · 150', marks: ['pulse'], tier, order: 600 + n, ladder: 'ex_weeks', solo: true }));
+  [[300, 2], [500, 3]].forEach(([n, tier]) => put('exercise_week_' + n, { sec: 'move', fam: 'ring', n, w: 'MIN · WEEK', marks: ['pulse'], tier, order: 700 + n / 100, ladder: 'ex_best', solo: true }));
+  // the Balanced Week: the same ring with the steps glyph and the pulse side by side
+  [[1, 0], [4, 1], [12, 2]].forEach(([n, tier]) => put(n === 1 ? 'balanced_week_1' : 'balanced_weeks_' + n, { sec: 'move', fam: 'ring', n, w: 'BALANCED', marks: ['steps', 'pulse'], tier, order: 800 + n, ladder: 'balanced', solo: true }));
+  // the hours of each sport: Court Log's roundel, the racket for the court sports, its own icon for the rest; the hours under it
+  [['tennis'], ['padel'], ['beach_tennis'], ['pickleball'], ['squash'], ['badminton'], ['run', 'running'], ['cycling', 'cycling'], ['swim', 'swim'], ['football', 'pulse']]
+    .forEach(([k, icon], si) => [5, 25, 50, 100, 250, 500, 1000].forEach((h, ri) => put('sport_' + k + '_' + h,
+      { sec: 'sport', fam: 'roundel', text: h.toLocaleString('en-US') + 'H', icon, tier: [0, 1, 1, 2, 3, 4, 4][ri], order: si * 10 + ri, ladder: 'sport_' + k, solo: true })));
   put('library_weeks_3', { sec: 'trophies', fam: 'trophy', frame: 'square', text: '3 WKS', tier: 1, order: 41 });
   put('library_weeks_6', { sec: 'trophies', fam: 'trophy', frame: 'square', text: '6 WKS', tier: 2, order: 42 });
   put('first_checkin', { sec: 'trophies', fam: 'trophy', frame: 'notch', glyph: 'bubble', tier: 0, order: 43 });
@@ -384,7 +418,7 @@
 
   const SECTIONS = [
     { k: 'sessions', t: 'Sessions' }, { k: 'weeks', t: 'Weeks in a row', group: 'streaks' }, { k: 'months', t: 'Months in a row', group: 'streaks' },
-    { k: 'stronger', t: 'Getting stronger' }, { k: 'comebacks', t: 'Comebacks' }, { k: 'habits', t: 'Habits' }, { k: 'move', t: 'Moving' }, { k: 'amir', t: 'With Amir' }, { k: 'trophies', t: 'Trophies' },
+    { k: 'stronger', t: 'Getting stronger' }, { k: 'comebacks', t: 'Comebacks' }, { k: 'habits', t: 'Habits' }, { k: 'move', t: 'Moving' }, { k: 'sport', t: 'Your sports' }, { k: 'amir', t: 'With Amir' }, { k: 'trophies', t: 'Trophies' },
   ];
 
   function svgWrap(inner, label) {

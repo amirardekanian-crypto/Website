@@ -201,7 +201,7 @@
 <!-- The app in Farsi (2026-11-20): parser-blocking on purpose, before anything is drawn. In English it sets nothing and
      returns; in Farsi it turns the page right to left and loads the words (data-fa) before the app's scripts run. Settings →
      Language is for every athlete since 2026-11-20, and it starts in the programme's athlete.lang. See the file's header. -->
-<script src="/assets/js/i18n.js?v=26" data-fa="/assets/js/i18n-fa.js?v=163"></script>
+<script src="/assets/js/i18n.js?v=26" data-fa="/assets/js/i18n-fa.js?v=164"></script>
 <!-- Reminders on the phone (stage84). One copy, shared with habits.html: the two apps are one
      website, with one service worker and one notification permission between them. -->
 <script defer src="/assets/js/push.js?v=2"></script>
@@ -214,7 +214,7 @@
 <!-- The emblem cabinet's art (2026-10-25, Amir: direction A of the Emblem Cabinet): every achievement, mark tier and level medal is drawn in
      code (window.AAEmblem), no pictures. `defer`, like the habit engine, so boot() can get here first: every caller asks for it only when it
      draws (cabEmblem()) and the page repaints itself once it has loaded (emblemsReady()). -->
-<script defer src="/assets/js/emblems.js?v=9" onload="window.emblemsReady && emblemsReady()"></script>
+<script defer src="/assets/js/emblems.js?v=10" onload="window.emblemsReady && emblemsReady()"></script>
 <!-- The recovery rules (round 14 'The Changeover', 2026-11-24): Footprint's thresholds, The Last Word's lines, Matched Pair's map, as
      window.AAREC, generated from recovery/*.toml by scripts/build_recovery.py (coach.html reads the same file). `defer`: whatever drew
      before it arrived is drawn again by recReady() (the finished cards, Home's suggestion). -->
@@ -9301,6 +9301,7 @@
   .pf-lv { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
   .pf-lv b { font: 800 var(--fs-title)/1.1 'Barlow', sans-serif; }
   .pf-lv small { font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); white-space: nowrap; }
+  .pf-xp { display: block; margin-top: 6px; font: 500 var(--fs-small)/1.2 'Barlow', sans-serif; color: var(--grey); }
   .pf-bar { display: block; height: 8px; border-radius: 4px; background: var(--sand); overflow: hidden; }
   .pf-bar i { display: block; height: 100%; border-radius: inherit; background: var(--k-pow-f, var(--look)); }
   /* Share your card, on the Achievements page's head now that Your numbers is gone (its level is there). */
@@ -19368,10 +19369,11 @@ function renderSystemGuide() {
                ['Every set logged, on top', pr.full_log], ['The readiness check, on top', pr.checkin_done],
                ['A retest', pr.retest_done], ['A session from the Library', pr.library_session],
                ['A week held', pr.week_held], ['Holding a week after a broken one', pr.bounce_back],
-               ['A full moving week (300 Move minutes)', pr.move_week]])
+               ['A full moving week (300 Move minutes)', pr.move_week], ['A day with 30 minutes of activity', pr.activity_day]])
     + `<p>A week is <strong>held</strong> when you finish every session in it. Stopping a session early still counts. Workouts you pick yourself do not.</p>`
     + `<p>The weeks between cycles never count against you.</p>`
-    + (pr.move_week ? `<p>A full moving week is 300 Move minutes from everything you do: your plan, the Library, your sport and your walking. It is on Your weeks, on Progress.</p>` : ''));
+    + (pr.move_week ? `<p>A full moving week is 300 Move minutes from everything you do: your plan, the Library, your sport and your walking. It is on Your weeks, on Progress.</p>` : '')
+    + (pr.activity_day ? `<p>Log at least 30 minutes of activity in total on a day and you get ${Number(pr.activity_day)} XP. You can get it on up to 5 days each training week. Your plan and Library workouts earn their own XP.</p>` : ''));
 
   // 5. the level
   h += sysCard('Your level', 'progress',
@@ -20930,13 +20932,35 @@ function progSessionTotal() {
   (HIST || []).forEach(x => { if (x) seen.add(String(x.date).slice(0, 10) + '|' + x.day); });
   return seen.size;
 }
-const SB_KIND = { weeks_held: 'hk-hab', sessions_with_amir: 'hk-pow', personal_bests: 'hk-str', comebacks: 'hk-cond' };
-const SB_UNIT = { weeks_held: 'weeks', sessions_with_amir: 'sessions', personal_bests: 'records', comebacks: 'comebacks' };
+const SB_KIND = { weeks_held: 'hk-hab', sessions_with_amir: 'hk-pow', personal_bests: 'hk-str', comebacks: 'hk-cond', active_weeks: 'hk-cond' };
+const SB_UNIT = { weeks_held: 'weeks', sessions_with_amir: 'sessions', personal_bests: 'records', comebacks: 'comebacks', active_weeks: 'weeks' };
+// ACTIVE WEEKS (Amir, 2026-12-18, Progress → Results): the fourth indicator, in Comebacks' place (Comebacks stays in Achievements): the training weeks with 150
+// Exercise minutes, counted as the server counts them for First 150 and 4, 12 and 26 Weeks at 150 (get_achievements(): exercise_week facts, stage174). Read from
+// those four items: the count is the first rung not won's `have` (all won: 26 or more). Without the achievements answer there is no cell, as Comebacks had none
+// without the server. Its door is the rung's own sheet.
+const SB_ACTIVE = [['exercise_first_150', 1], ['exercise_weeks_4', 4], ['exercise_weeks_12', 12], ['exercise_weeks_26', 26]];
+function activeWeeksCell() {
+  let items = [];
+  try { items = cabItems(); } catch (e) { items = []; }
+  const rungs = SB_ACTIVE.map(([id, n]) => ({ id, n, c: items.find(x => x.kind === 'ach' && x.id === id) }));
+  if (rungs.some(r => !r.c)) return null;
+  const nx = rungs.find(r => !r.c.won);
+  const value = !nx ? 26 : nx.n === 1 ? 0 : Math.max(Number(nx.c.have) || 0, rungs.filter(r => r.c.won).reduce((m, r) => Math.max(m, r.n), 0));
+  return { id: 'active', key: 'active_weeks', value, next: nx ? nx.n : null, pct: nx ? Math.round(value / nx.n * 100) : 100, open: (nx || rungs[rungs.length - 1]).id };
+}
+// The badge sheet an indicator opens: its mark's next tier (the last one, every tier won), or Active Weeks' rung.
+function scoreDoor(c) {
+  if (c.key === 'active_weeks') return c.open;
+  const marks = careerMarks(), mk = marks[c.id];
+  if (!mk) return '';
+  const i = c.next ? mk.at.indexOf(c.next) : mk.at.length - 1;
+  return 'mark:' + c.id + ':' + (i >= 0 ? i : mk.at.length - 1);
+}
 function scoreCells() {
   let cells = null;
   try { if (careerOnT() && catalogueOnT()) cells = careerMarkCells(CAREER_T.p); } catch (e) { cells = null; }
   const marks = careerMarks(), out = [];
-  [['held_weeks', 'weeks_held'], ['century', 'sessions_with_amir'], ['bests', 'personal_bests'], ['comebacks', 'comebacks']].forEach(([id, key]) => {
+  [['held_weeks', 'weeks_held'], ['century', 'sessions_with_amir'], ['bests', 'personal_bests']].forEach(([id, key]) => {
     let c = cells && cells.find(x => x.key === key);
     // personal_bests: the career's count whenever a profile is in, the cached one included (prCountNow(), 2026-12-14); the phone's own only without one
     if (!c) {
@@ -20950,6 +20974,8 @@ function scoreCells() {
     }
     out.push(c);
   });
+  const aw = activeWeeksCell();   // 2026-12-18: Active Weeks in Comebacks' place
+  if (aw) out.push(aw);
   return out;
 }
 function scoreboardHTML() {
@@ -20961,15 +20987,17 @@ function scoreboardHTML() {
   try { door = cabItems().length > 0; } catch (e) { door = false; }
   // MILESTONES (Amir and Codex, 2026-12-14, "results-board"): the same four numbers and marks, two by two in one card under its own title: the name,
   // the number "of" its next mark, the bar (a screen reader hears the same: "Sessions with Amir 64 of 100"). The mark's emblem is in the cabinet.
-  return `<div class="sb-card" role="group" aria-labelledby="sb-t"><h2 class="sb-t" id="sb-t">Milestones</h2><div class="sb-g">` + cells.map(c => {
+  // 2026-12-18 (Amir): Milestones is Next badges, and each number opens its own badge's sheet (scoreDoor()), no longer the whole cabinet
+  return `<div class="sb-card" role="group" aria-labelledby="sb-t"><h2 class="sb-t" id="sb-t">Next badges</h2><div class="sb-g">` + cells.map(c => {
     const line = c.next ? `${f(c.next - c.value)} more to ${f(c.next)} ${SB_UNIT[c.key]}` : 'Every mark reached';
     const pct = Math.max(0, Math.min(100, Math.round(Number(c.pct) || 0)));
     const inner = `<span class="sb-l">${esc(SB_NAME[c.key])}</span><span class="sb-v"><b class="sb-n">${f(c.value)}</b>${c.next ? `<small class="sb-of">of ${f(c.next)}</small>` : ''}</span>`
       + `<span class="sb-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>${c.next ? '' : `<small class="sb-x">${esc(line)}</small>`}`;
-    return door ? `<button type="button" class="sb-c ${SB_KIND[c.key]}" onclick="goTo('achievements')">${inner}</button>` : `<div class="sb-c ${SB_KIND[c.key]}">${inner}</div>`;
+    const k = door ? scoreDoor(c) : '';
+    return k ? `<button type="button" class="sb-c ${SB_KIND[c.key]}" data-k="${esc(k)}" onclick="openEmblem(this.dataset.k)">${inner}</button>` : `<div class="sb-c ${SB_KIND[c.key]}">${inner}</div>`;
   }).join('') + `</div></div>`;
 }
-const SB_NAME = { weeks_held: 'Weeks in a row', sessions_with_amir: 'Sessions with Amir', personal_bests: 'Personal records', comebacks: 'Comebacks' };
+const SB_NAME = { weeks_held: 'Consecutive completed weeks', sessions_with_amir: 'Sessions with Amir', personal_bests: 'Personal records', comebacks: 'Comebacks', active_weeks: 'Active Weeks' };
 // THE ATHLETE CARD (Amir and Codex, 2026-12-14, "results-board"): Results opens on the current cycle's picture with the level's own medal on its edge,
 // "Level N", its bar and the next level, as achLevelHTML() reads them from the career (get_profile(): no XP figure, the bar says how far). A tap opens the
 // medal's sheet (openEmblem(), as the cabinet's cover does), which says the XP to the next level. Without a profile: the picture alone; with neither, nothing.
@@ -20984,9 +21012,9 @@ function pfHeroHTML() {
   const pct = L.level_cost > 0 ? Math.max(0, Math.min(100, Math.round(L.xp_in_level / L.level_cost * 100))) : 0;
   let md = null;
   try { md = cabMedals().find(m => m.cur) || null; } catch (e) { md = null; }
-  const body = `${pic}<span class="pf-row">${cabMedal(L.level, 'pf-md')}<span class="pf-t"><span class="pf-lv"><b>Level ${L.level}</b><small>Level ${L.level + 1}</small></span>`
-    + `<span class="pf-bar" aria-hidden="true"><i style="width:${pct}%"></i></span></span></span>`;
-  const say = `Level ${L.level}. Next: level ${L.level + 1}`;
+  const body = `${pic}<span class="pf-row">${cabMedal(L.level, 'pf-md')}<span class="pf-t"><span class="pf-lv"><b>Level ${L.level}</b></span>`
+    + `<span class="pf-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><small class="pf-xp">${Math.max(0, Math.round(L.to_next)).toLocaleString('en-US')} XP to level ${L.level + 1}</small></span></span>`;   // 2026-12-18 (Amir): the XP still to go, on the card
+  const say = `Level ${L.level}. ${Math.max(0, Math.round(L.to_next)).toLocaleString('en-US')} XP to level ${L.level + 1}`;
   return md ? `<button type="button" class="pf-card" data-k="${esc(md.key)}" onclick="openEmblem(this.dataset.k)" aria-label="${esc(say)}">${body}</button>`
     : `<div class="pf-card" role="group" aria-label="${esc(say)}">${body}</div>`;
 }
@@ -21454,7 +21482,7 @@ function cabCell(c, o) {
   const E = cabE();
   const svg = cabSvg(c, o);
   const hl = c.times ? c.times + ' times' : c.day ? cabDay(c.day) : '';
-  let sub = c.kind === 'level' ? c.sub : c.won ? hl : (c.it && c.it.test === 'best_value' && c.have > 0 ? Math.round(c.have) + '% of ' + Math.round(c.need) + '%' : c.need > 1 && cabNow(c) > 0 ? cabNum(cabNow(c)) + ' of ' + cabNum(c.need) : 'Not yet');
+  let sub = c.kind === 'level' ? c.sub : c.won ? hl : (c.it && c.it.test === 'best_value' && c.have > 0 ? Math.round(c.have) + '% of ' + Math.round(c.need) + '%' : c.need > 1 && cabNow(c) > 0 ? cabNum(cabFig(c, cabNow(c))) + ' of ' + cabNum(cabFig(c, c.need)) + (cabFam(c) === 'sport' ? ' hours' : '') : 'Not yet');   // a sport's minutes, said in hours (version 19)
   if (o.sub != null) sub = o.sub;
   const lab = (c.kind === 'level' ? c.label : c.short) + '. ' + (c.won || c.reached ? (c.kind === 'level' ? sub : 'Won' + (c.day ? ' ' + cabDay(c.day) : '') + (c.times ? ', ' + c.times + ' times' : '')) : 'Not won yet. ' + sub) + (o.fresh ? '. New' : '');
   const lk = c.kind === 'level' ? !c.reached : !c.won, cls = 'cab-cell' + (lk ? ' is-lk' : '');
@@ -21555,7 +21583,13 @@ function cabLeft(c) {
   else if (c.kind === 'ach') {
     const it = c.it || {}, t = it.test, r = [].concat(it.reads || []).map(String);
     if (t === 'best_value' || t === 'month_held') return achLine(it);
-    if (t === 'goals') u = ['goal', 'goals'];
+    const fm = cabFam(c);   // version 19
+    if (fm === 'sport') { const hl = Math.ceil(left / 60); return hl.toLocaleString('en-US') + ' more ' + (hl === 1 ? 'hour' : 'hours'); }
+    if (fm === 'ex_best') return left.toLocaleString('en-US') + ' more Exercise minutes in one week';
+    if (fm === 'steps_days') u = ['goal day', 'goal days'];
+    else if (fm === 'steps_total') u = ['step', 'steps'];
+    else if (fm === 'ex_weeks' || fm === 'balanced') u = ['week', 'weeks'];
+    else if (t === 'goals') u = ['goal', 'goals'];
     else if (t === 'runs_together') u = ['day with all four', 'days with all four'];
     else if (t === 'best_run' && r.indexOf('week_held') >= 0) u = ['week in a row', 'weeks in a row'];
     else if (r.indexOf('library_session') >= 0) u = ['Library session', 'Library sessions'];
@@ -21648,10 +21682,24 @@ function cabTodayLine(c) {
   const w = CAB_HABIT_WORD[c.info && c.info.ladder];
   return w ? 'Hit your ' + w + ' goal today' : 'One more day. Today finishes it.';
 }
-function cabIsSteps(c) { return !!c && c.kind === 'ach' && ((c.info && c.info.ladder) === 'steps' || /^steps_month_/.test(c.id)) && cabShape(c) !== 'total'; }
+function cabIsSteps(c) { return !!c && c.kind === 'ach' && (['steps', 'steps_steady'].indexOf(c.info && c.info.ladder) >= 0 || /^steps_month_/.test(c.id)) && cabShape(c) !== 'total'; }
+// Version 19 (stage174, 2026-12-18): the new families by their ladder (assets/js/emblems.js): Steps' goal days and totals, Exercise's weeks and best week, the
+// Balanced Week, the hours of a sport (counted in minutes on the server, said in hours here).
+function cabFam(c) { const l = String((c && c.kind === 'ach' && c.info && c.info.ladder) || ''); return /^sport_/.test(l) ? 'sport' : l; }
+function cabFig(c, x) { return cabFam(c) === 'sport' ? x / 60 : x; }
+// The one short line under the details, only the one that belongs to the badge (the approved copy, 2026-12-17)
+var CAB_NOTE = {
+  steps_steady: 'Each day uses that day\u2019s Steps goal. Exercise credit can cover up to half of it.',
+  steps_days: 'Each day uses that day\u2019s Steps goal. Exercise credit can cover up to half of it.',
+  steps_total: 'From 17 December 2026, only recorded steps add to your total. Exercise credit is excluded. Earlier totals stay as they were.',
+  ex_weeks: 'Check Exercise minutes in Your weeks. Everyday walking doesn\u2019t count towards this number.',
+  ex_best: 'Check Exercise minutes in Your weeks. Everyday walking doesn\u2019t count towards this number.',
+  balanced: 'The 5 days can be apart. Each week counts once, even if you go over 150 minutes.',
+};
 // One line under the numbers on what counts, from the movement rules (docs/rules/movement.md): the daily goal counts the exercise credit, a month adds recorded steps only.
 function cabDetail(c) {
   const sh = cabShape(c);
+  if (CAB_NOTE[cabFam(c)]) return CAB_NOTE[cabFam(c)];
   if (c.kind === 'ach' && sh === 'month' && /^steps_month_/.test(c.id)) return 'Only recorded steps count. Exercise credit is separate.';
   if (sh === 'run' && cabUnitOf(c) === 'days') return cabIsSteps(c) ? 'Your daily goal includes eligible exercise credit. A missed day breaks the streak.' : 'A missed day breaks the streak.';
   if (sh === 'total' && c.info && c.info.fam === 'sessions') return 'Your total carries over between training cycles.';
@@ -21728,7 +21776,7 @@ function cabReachHTML(items, md) {
     const p = cabProg(c), l = cabLeft(c) || cabRule(c);
     return `<button type="button" class="tr-tile" data-k="${esc(c.key)}" onclick="openEmblem(this.dataset.k)"><span class="tr-ring" style="--done:${p ? p.pct : 0}%">${cabArt(c, 44)}</span>`
       + `<span class="tr-tt"><span class="tr-row"><b>${esc(cabShortOf(c))}</b>${cabXpTag(c)}</span><span class="tr-row"><small>${esc(l)}</small>`
-      + `${c.need > 1 ? `<small class="tr-n">${cabShape(c) === 'month' ? Math.round(100 * cabNow(c) / c.need) + '%' : cabNum(cabNow(c)) + '/' + cabNum(c.need)}</small>` : ''}</span></span></button>`;
+      + `${c.need > 1 ? `<small class="tr-n">${cabShape(c) === 'month' ? Math.round(100 * cabNow(c) / c.need) + '%' : cabNum(cabFig(c, cabNow(c))) + '/' + cabNum(cabFig(c, c.need))}</small>` : ''}</span></span></button>`;
   }).join('');
   return head + `<div class="tr-box tr-reach">${h}${more ? `<div class="tr-tiles">${more}</div>` : ''}</div>`;
 }
@@ -21748,7 +21796,7 @@ function cabCollHTML(items, md, f, c0) {
     if (!shown.length) return;
     let inner = '';
     if (s.group) inner = group.map(g => { const l = shown.filter(c => c.sec === g.k); return l.length ? `<p class="cab-k">${esc(g.t)}</p>${grid(l)}` : ''; }).join('');
-    else if (s.k === 'habits') {
+    else if (s.k === 'habits' || s.k === 'sport') {
       const lad = {}, ones = [];   // one ladder per row, then the habits' one-offs
       shown.forEach(c => { const k = c.info && c.info.ladder; if (k) (lad[k] = lad[k] || []).push(c); else ones.push(c); });
       inner = Object.keys(lad).map(k => grid(lad[k])).join('') + (ones.length ? grid(ones) : '');
@@ -21824,6 +21872,12 @@ function cabProg(c) {
   if (c.kind === 'ach' && c.it.test === 'best_value') return { pct, text: `Your best lift is up ${Math.round(h)}%. ${Math.round(n)}% gets it.` };
   if (c.kind === 'ach' && c.it.test === 'goals') return { pct, text: `${cabNum(h)} of ${cabNum(n)} done` };
   if (c.kind === 'ach' && c.it.test === 'runs_together') return { pct, text: `${cabNum(h)} of ${cabNum(n)} days with all four` };
+  const fm = cabFam(c);   // version 19
+  if (fm === 'sport') return { pct, text: `${cabNum(h / 60)} of ${cabNum(n / 60)} hours` };
+  if (fm === 'ex_best') return { pct, text: `Best week · ${cabNum(h)} of ${cabNum(n)} Exercise minutes` };
+  if (fm === 'ex_weeks' || fm === 'balanced') return { pct, text: `${cabNum(h)} of ${cabNum(n)} weeks` };
+  if (fm === 'steps_days') return { pct, text: `${cabNum(h)} of ${cabNum(n)} goal days` };
+  if (fm === 'steps_total') return { pct, text: `${cabNum(h)} of ${cabNum(n)} steps` };
   // what the number counts, in a word
   const r = c.kind === 'mark' ? [] : [].concat(c.it.reads || []).map(String), t = c.kind === 'mark' ? '' : c.it.test;
   const u = cabUnitOf(c) || (c.kind === 'mark' ? c.unit : (t === 'best_run' || t === 'month_held') ? 'weeks' : r.indexOf('month_with_amir') >= 0 ? 'months' : r.indexOf('personal_best') >= 0 ? 'bests'
@@ -21853,7 +21907,9 @@ function openEmblem(key) {
     if (c.times) tail += `<p class="cab-times">Won ${c.times} times</p>`;
     if (!window.IS_PREVIEW && !window.IS_DEMO && c.day) tail += `<button type="button" class="sh-ic cab-go" onclick="cabGo('share', this.dataset.k)" data-k="${esc(c.key)}" aria-label="Share it">${SH_IC}</button>`;
     // the one line for the Bell, in the athlete's own words, sent only on the tap
-    const line = c.kind === 'mark' ? 'Just reached ' + c.name + '.' : 'Just won ' + c.name + '.' + (c.it && c.it.caption ? ' ' + String(c.it.caption).replace(/\.$/, '') + '.' : '');
+    const line = c.kind === 'mark' ? 'Just reached ' + c.name + '.'
+      : c.info && c.info.solo && c.it && c.it.caption ? String(c.it.caption)   // version 19: the caption stands alone (no title before it, no second sentence)
+      : 'Just won ' + c.name + '.' + (c.it && c.it.caption ? ' ' + String(c.it.caption).replace(/\.$/, '') + '.' : '');
     if (crewCanTell()) tail += `<button type="button" class="cab-tell" data-line="${esc(line)}" onclick="crewTellMoment(this)">Tell the crew</button>`;
   } else {
     // the Trophy Room (2026-12-15): how far along and what is left, on Power's tint, then what it pays as a tag.
@@ -21919,10 +21975,12 @@ function openLevelMedal(from) {
     <div class="cab-sh-em${m.reached ? '' : ' is-lk'}" role="img" aria-label="${esc('Level ' + shown + (m.reached ? '' : ', not reached yet')).replace(/"/g, '&quot;')}">${E.level(shown, { won: m.reached })}</div>
     <p class="cab-sh-kind">Level medal · ${esc(m.from === 1 ? '1 to 9' : last ? '100 and up' : m.from + ' to ' + (m.from + 9))}</p>
     <h2 class="readiness-title${m.reached ? '' : ' is-ghost'}">Level ${shown}</h2>
-    <p class="cab-sh-p">${esc(say)}</p>${bar}</div>`;
+    <p class="cab-sh-p">${esc(say)}</p>${bar}<p class="cab-sh-p tr-detail">${esc(LEVEL_HOW)}</p></div>`;
   ov.classList.add('visible');
 }
 window.openLevelMedal = openLevelMedal;
+// How levels work, in the medal's details (Amir, 2026-12-18; the Farsi is his)
+const LEVEL_HOW = 'You earn XP by training, setting records and winning badges, and your level goes up.';
 // A kind, opened in the sheet: earned ones newest first with their caption and day, then the rest, furthest along first, with what earns
 // them; the kind's nearest wears Next. `focus` scrolls to one (Next up's tap).
 function openCourt(kind, focus) {
@@ -29844,6 +29902,15 @@ function actPick(group, v) {
   if (group === 'kind') { try { document.querySelector('#hist-overlay .act-kind').focus({ preventScroll: true }); } catch (e) { /* focus is a courtesy */ } }
 }
 window.actPick = actPick;
+// ONE SAVE, ONE ROW (stage174, 2026-12-18, Codex): log_activity() takes a row's id once, so a resend of the same id is the same row. A save that failed
+// (no answer, a timeout) may still have landed, so its id is kept on this phone, and the next save of the SAME activity (day, kind, minutes, effort)
+// reuses it: a retry can never make a second row. A save that worked forgets it, so a genuinely separate session, identical or not and however soon,
+// gets its own id and counts.
+function actPendKey() { return ATHLETE_ID + '_act_pend'; }
+function actSig(a, mins) { return [a.day, a.kind, mins, a.effort].join('|'); }
+function actPendGet(sig) { try { const p = JSON.parse(localStorage.getItem(actPendKey()) || 'null'); return p && p.sig === sig && p.key ? p.key : null; } catch (e) { return null; } }
+function actPendSet(sig, key) { try { localStorage.setItem(actPendKey(), JSON.stringify({ sig, key })); } catch (e) { /* storage blocked: the retry gets a new id, as before */ } }
+function actPendClear() { try { localStorage.removeItem(actPendKey()); } catch (e) { /* nothing to clear */ } }
 async function saveActivity() {
   if (!_act || _act.busy) return;
   const mins = Math.round(Number(normDigits(_act.mins)));
@@ -29851,6 +29918,8 @@ async function saveActivity() {
   const mv = mvcOk(), stErr = mv ? actStepsErr(Object.assign({}, _act, { mins })) : '';   // stage169
   if (stErr) { _act.err = stErr; paintActivitySheet(); return; }
   _act.mins = mins; _act.busy = true; _act.err = ''; paintActivitySheet();
+  const sig = actSig(_act, mins), pend = actPendGet(sig);
+  if (pend) _act.key = pend;   // the retry of a save that may have landed: the same id, so never a second row
   const MSG = { 'activity:full': 'That day already has 8 activities.', 'activity:day': 'Only today and the last 3 days can be added.' };
   try {
     const sb = await _sbReady();
@@ -29861,6 +29930,7 @@ async function saveActivity() {
     const wk0 = mv ? mvcWeeks().find(x => _act.day >= x.from && _act.day <= x.to) : null, wB = wk0 ? { ex: wk0.ex, total: wk0.total } : null;
     const res = await _withTimeout(sb.rpc('log_activity', args), 10000);
     if (!res || res.error) throw (res && res.error) || new Error('no answer');
+    actPendClear();
     const day = _act.day, quick = !!_act.quick, mvB = mv ? null : mvBefore(day);   // #150: the week as the server last said, before this row
     const sent = _act;
     _act = null;
@@ -29892,6 +29962,7 @@ async function saveActivity() {
   } catch (e) {
     const m = String((e && e.message) || '');
     if (_act) {
+      if (!MSG[m]) actPendSet(sig, _act.key);   // it may have landed: an identical retry reuses this id
       _act.busy = false; _act.err = MSG[m] || (/offline|fetch|no answer|timed? ?out/i.test(m) ? 'No signal. Try again when you have one.' : 'That did not save. Try again.');
       if (_act.quick) { aaToast(_act.err); _act = null; try { paintTodayCard(); } catch (e2) { /* next paint */ } }   // #126: no sheet is open
       else paintActivitySheet();

@@ -892,7 +892,8 @@
 // v498: program.html and i18n-fa.js changed (2026-12-17): Activity history by sport (stage173, Amir and Codex): a small History link in an activity's row on the day's sheet opens one sheet per activity (this week, last week to the same day, the average of four completed weeks, a weekly chart, the best completed week and month, the lifetime), neutral, actual minutes, read on the tap. i18n-fa ?v=159.
 // v499: program.html, sharecard.js, steps-records.js (new, ?v=1) and i18n-fa.js changed (2026-12-17): Steps records, comparisons and progress since the first recorded session (stage172, Amir and Codex): the Steps sheet keeps its own card and gains one quiet line after the goal and the door Records and progress; the records sheet holds the comparisons, the records with dates, coverage and Share, and progress since the first recorded session; no popup, no XP. [no news]
 // v500: program.html, assets/js/sharecard.js and i18n-fa ?v=163 changed (2026-12-17, Amir and Codex): Exercise records and the finish card's optional 'How long did your workout take?' when there is no trustworthy clock, and Exercise personal records and self-comparison (stage171, Amir and Codex): the Exercise row's lines after the goal, the Exercise sheet's comparison, week-by-week chart and records, the New record moment and its share card. Display only: no XP, no scoring change.
-const CACHE = 'aap-v500';
+// v501: program.html, assets/js/emblems.js ?v=10 and i18n-fa ?v=164 changed (2026-12-18, LOCAL, stage174 / rulebook version 19, not released): the approved Steps, Exercise and Balanced Week rewards, the hours of each sport (a Your sports section), the activity day in What training pays, and the cabinet's units and notes for them.
+const CACHE = 'aap-v501';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.
@@ -930,7 +931,7 @@ const SHELL = [
   // Steps records and comparisons (v496): the arithmetic, by the exact URL the page asks for.
   '/assets/js/steps-records.js?v=1',
   // The emblem cabinet's art (v226): the achievements, the marks and the level medals, drawn in code. By the exact URL the page asks for.
-  '/assets/js/emblems.js?v=9',
+  '/assets/js/emblems.js?v=10',
   // The face the emblems' numbers are drawn in (the training day's title uses the 900 one above).
   '/assets/fonts/BarlowCondensed-800.woff2',
   // The Farsi font, by the exact URL i18n.js asks for: a phone that never opened Farsi online has no Farsi letters offline without it.
@@ -944,7 +945,7 @@ const SHELL = [
   // The app in Farsi (v245): the engine, loaded in program.html's <head> for everyone (in English it only returns), and the words,
   // loaded only in Farsi. By the exact URLs the page asks for: a change to either is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/i18n.js?v=26',
-  '/assets/js/i18n-fa.js?v=163',
+  '/assets/js/i18n-fa.js?v=164',
   // The recovery rules (v295, round 14): Footprint's thresholds and The Last Word's lines, generated from recovery/*.toml. The finished card
   // reads them at Done, signal or not. By the exact URL the page asks for: a change is a ?v= bump there, here, and a CACHE bump.
   '/assets/js/recovery.js?v=1',

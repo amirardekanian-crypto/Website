@@ -953,11 +953,11 @@ class CareerCheckerTests(unittest.TestCase):
 
     def test_rule_18_every_real_achievement_has_a_test(self):
         # 65 since rulebook version 10 (2026-10-20): AA Proof's habit ladders, 20 of them, on top of version 9's ten. 98 since version 11
-        # (2026-10-25): the Emblem Cabinet's 33. 114 since version 14 (2026-11-24): #159 phase 1's 16. 130 since version 15 (stage130): the week and the court's 16. 154 since version 16 (stage131): #159 phases 2 and 3's 24. 155 since version 17 (stage132): Whole Week.
+        # (2026-10-25): the Emblem Cabinet's 33. 114 since version 14 (2026-11-24): #159 phase 1's 16. 130 since version 15 (stage130): the week and the court's 16. 154 since version 16 (stage131): #159 phases 2 and 3's 24. 155 since version 17 (stage132): Whole Week. 240 since version 19 (stage174): the 15 approved rewards and 70 sport rungs.
         text = (self.dir / "achievements.toml").read_text(encoding="utf-8")
-        self.assertEqual(len(re.findall(r"(?m)^test = ", text)), 155)
+        self.assertEqual(len(re.findall(r"(?m)^test = ", text)), 240)
         self.assertEqual(text.count('test = "goals"'), 5)
-        self.assertEqual(text.count('test = "proof"'), 52)   # 33, version 14's 16 and version 16's 3 (HOUSE RULES)
+        self.assertEqual(text.count('test = "proof"'), 57)   # 33, version 14's 16, version 16's 3 (HOUSE RULES) and version 19's 5 (goal days, step totals)
 
     def test_rule_18_a_missing_or_unknown_test_fails(self):
         self.append("achievements.toml", swap(GOOD_ACHIEVEMENT, 'test = "first"\n', ""))
@@ -1121,7 +1121,7 @@ class CareerCheckerTests(unittest.TestCase):
         self.assertEqual(text.count("added_in = 14"), 16)   # version 14 (2026-11-24): #159 phase 1
         self.assertEqual(text.count("added_in = 15"), 16)   # version 15 (2026-11-24): stage130
         self.assertEqual(text.count("added_in = 16"), 24)   # version 16 (2026-11-24): stage131
-        self.assertEqual(len(re.findall(r'(?m)^paid_from = "\d{4}-\d{2}-\d{2}"', text)), 90)
+        self.assertEqual(len(re.findall(r'(?m)^paid_from = "\d{4}-\d{2}-\d{2}"', text)), 175)   # version 19 (stage174): 85 more
         for aid, fact in (("held", "week_held"), ("rebound", "bounce_back"), ("rematch_won", "retest_beaten"), ("complete_day", "perfect_day")):
             block = text.split(f"[achievement.{aid}]")[1].split("[achievement.")[0]
             self.assertIn(f'repeats = "{fact}"', block)

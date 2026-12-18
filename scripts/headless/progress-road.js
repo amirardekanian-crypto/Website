@@ -405,7 +405,7 @@ const road = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .yp
       await p.evaluate(() => { goTo('plan'); pgView('results'); }); await H.until(p, () => document.querySelectorAll('#trend-wrap .im-cmp').length === 3, 5000); await H.settle(p);
       const r = await p.evaluate(read);
       t.check('Results: Milestones leads (2026-12-14), with no career the phone\'s numbers (weeks in a row, sessions with Amir, records), each named, with its number and "of" its next mark',
-        r.sbTitle === 'Milestones' && r.cells.length >= 3 && r.cells[0].l === 'Weeks in a row' && r.cells[1].l === 'Sessions with Amir' && r.cells[1].n === '3' && r.cells[1].of === 'of 25'
+        r.sbTitle === 'Next badges' && r.cells.length >= 3 && r.cells[0].l === 'Consecutive completed weeks'   /* 2026-12-18 (Amir): Milestones is Next badges */ && r.cells[1].l === 'Sessions with Amir' && r.cells[1].n === '3' && r.cells[1].of === 'of 25'
         && r.cells[2].l === 'Personal records' && /^of \d+$/.test(r.cells[2].of), JSON.stringify(r.cells));
       t.check('Results: Your goal is empty with no month\'s goal, and the sessions done of planned are no longer there (moved to Your weeks)',
         r.cyTitle === '' && !r.goal.sn && !r.goal.all, JSON.stringify([r.cyTitle, r.goal]));
@@ -428,7 +428,7 @@ const road = p => p.evaluate(() => [...document.querySelectorAll('#road-wrap .yp
       await fa.p.evaluate(() => { goTo('plan'); pgView('results'); }); await H.until(fa.p, () => document.querySelectorAll('#trend-wrap .im-cmp').length === 3 && document.documentElement.dir === 'rtl', 6000); await H.settle(fa.p);
       const f = await fa.p.evaluate(read);
       t.check('Farsi Results: the titles, the next-mark lines, the sessions, the lifts\' from → to and gains, and the tools\' counts are Farsi; lift names stay English',
-        f.sbTitle === 'هدف‌های مرحله‌ای' && f.toolsTitle === 'ابزارهای تو' && f.cells.every(c => !/[A-Za-z]/.test(c.l + c.of)) && f.lifts[0].n === 'Romanian Deadlift'
+        f.sbTitle === 'نشان‌های بعدی' &&   /* 2026-12-18 (Amir) */ f.toolsTitle === 'ابزارهای تو' && f.cells.every(c => !/[A-Za-z]/.test(c.l + c.of)) && f.lifts[0].n === 'Romanian Deadlift'
         && f.lifts[0].f.every(x => !/[A-Za-z]/.test(x.replace(/×/g, ''))) && /کیلو بیشتر$/.test(f.lifts[0].p) && f.tools.every(x => !/[A-Za-z]/.test(x.s)) && !/[A-Za-z]/.test(f.tools[0].w), JSON.stringify([f.cells, f.lifts, f.tools]).slice(0, 600));
       t.check('Farsi Results: no Latin digit in the new lines', ![...f.cells.map(c => c.of + c.n), ...f.lifts.map(x => x.f.join(' ') + x.meta.join(' ') + x.p), ...f.tools.map(x => x.s)].some(s => /\d/.test(s)), JSON.stringify([f.cells, f.lifts]).slice(0, 400));
       await fa.p.screenshot({ path: path.join(shots, 'results-fa-390.png'), fullPage: true });

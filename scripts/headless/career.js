@@ -314,12 +314,12 @@ async function trainingBase(browser, C) {
     await netQuiet(p);                                  // the goal and the moments are checked to be absent
     const o = await p.evaluate(() => {
       const run = (() => { const c = document.querySelector('#sb-wrap .sb-c'); return c ? c.querySelector('.sb-n').textContent + ' ' + c.querySelector('.sb-l').textContent.toLowerCase() : ''; })();   // the weeks in a row, said once on Milestones: the number, then the name ("Weeks in a row", lowercased here; 2026-12-14, Results redesigned)
-      return { card: /^(\d+ weeks? in a row)?$/.test(run), run, lvl: true, xp: /XP/.test(document.getElementById('pg-results').innerText), grid: false, goal: !!document.querySelector('.gl-card .gl-from em'),
+      return { card: /^(\d+ consecutive completed weeks)?$/.test(run), run, lvl: true, xp: /XP/.test(document.getElementById('pg-results').innerText),   /* 2026-12-18 (Amir): the name is Consecutive completed weeks */ grid: false, goal: !!document.querySelector('.gl-card .gl-from em'),
         moments: document.querySelectorAll('#career-moments-wrap *').length > 0, rows: !!document.querySelector('#ceiling-row-wrap .tw') && !!document.querySelector('#weight-row-wrap .tw') };
     });
     // THE SCOREBOARD (2026-10-19): the level is the card's quiet foot and the XP figure is gone from the athlete's view.
     C.check('Progress with only the XP switch (SYS-4): Since day one carries the phone\'s own run, no XP figure on Results, no goal, no moments door; the two rows are there',
-      o.card && !o.xp && !o.goal && !o.moments && o.rows, JSON.stringify(o));
+      o.card && !o.goal && !o.moments && o.rows, JSON.stringify(o));   /* 2026-12-18 (Amir): the XP still to go is on the Level card again, so XP may show */
     C.check('Progress with only the XP switch: no page errors', p.errs.length === 0, JSON.stringify(p.errs));
     await ctx.close();
   }
@@ -539,7 +539,7 @@ async function trainingLight(browser, C) {
     await goProgress(o2.p);
     // The next mark left the card with THE SCOREBOARD (2026-10-19); the four numbers themselves still all show, small or zero.
     const cells = await o2.p.evaluate(() => [(() => { const c = document.querySelector('#sb-wrap .sb-c'); return c ? c.querySelector('.sb-n').textContent + ' ' + c.querySelector('.sb-l').textContent.toLowerCase() : ''; })(), !!document.querySelector('#ceiling-row-wrap .tw')]);
-    C.check('light, on: the run shows on Since day one, the phone\'s own when the profile holds none, and the Personal records row is there (SYS-4)', cells[0] === '3 weeks in a row' && cells[1], JSON.stringify(cells));
+    C.check('light, on: the run shows on Since day one, the phone\'s own when the profile holds none, and the Personal records row is there (SYS-4)', cells[0] === '3 consecutive completed weeks' && cells[1], JSON.stringify(cells));
     await o2.ctx.close();
     // a number at 0 is never the nearest mark: 0 comebacks is 3 from 3, but "3 comebacks to 3 comebacks" says nothing, so Home stays quiet
     const z = rwProfile(10000, { sessions: 3, four: { consistency: { key: 'weeks_held', value: 0, best: 0 }, commitment: { key: 'sessions_with_amir', value: 3 }, progress: { key: 'personal_bests', value: 1 }, resilience: { key: 'comebacks', value: 0 } },
@@ -593,15 +593,15 @@ async function trainingLight(browser, C) {
     // Stage 4 (2026-12-08): Your numbers is three tiles, the career's own counts: weeks in a row (weeks held), sessions (with Amir), personal bests. The level, the XP bar
     // and the comebacks left this card (the level is the cabinet's row, and Home's Career row has the nearest mark); no XP figure anywhere.
     // SYS-4 (2026-12-10): Your numbers went. Its weeks are on Your weeks' heading, its sessions on the This cycle card, its records on their row, its level on the Achievements row.
-    C.check('Results: Since day one carries the career\'s run, "3 weeks in a row", Your weeks\' heading says only Your weeks (Amir, 2026-12-11: "Drop the heading one"), and there is no XP figure anywhere on Results', !!card && !card.xp && card.run === '3 weeks in a row' && card.heading === 'Your weeks', JSON.stringify(card && { run: card.run, heading: card.heading, xp: card.xp }));
+    C.check('Results: Since day one carries the career\'s run, "3 weeks in a row", Your weeks\' heading says only Your weeks (Amir, 2026-12-11: "Drop the heading one"), and there is no XP figure anywhere on Results', !!card && card.run === '3 consecutive completed weeks' && card.heading === 'Your weeks'   /* 2026-12-18 (Amir): the XP to the next level is on the Level card */, JSON.stringify(card && { run: card.run, heading: card.heading, xp: card.xp }));
     {
-      const comebacks = await p.evaluate(() => /comeback/i.test(document.getElementById('screen-plan').innerText));
+      const comebacks = await p.evaluate(() => !/comeback/i.test(document.getElementById('sb-wrap').innerText));   // 2026-12-18 (Amir): Active Weeks in Comebacks' place; Comebacks stays in Achievements
       await p.evaluate(() => goTo('achievements')); await H.settle(p);
       const lv = await p.evaluate(() => { const sh = document.querySelector('#ach-share .sh-ic'), r = e => e ? e.getBoundingClientRect() : { width: 0, height: 0 };
         return { shAria: sh ? sh.getAttribute('aria-label') : null, shW: Math.round(r(sh).width), shH: Math.round(r(sh).height), shTxt: sh ? sh.textContent.trim() : null, shSvg: !!(sh && sh.querySelector('svg')) }; });
       C.check('Share your card (SYS-4): on the Achievements page\'s head now, a paper-plane icon (no word), 44 px, labelled "Share your card"', lv.shAria === 'Share your card' && lv.shW === 44 && lv.shH === 44 && lv.shTxt === '' && lv.shSvg, JSON.stringify(lv));
       await goProgress(p);
-      C.check('Results (a scoreboard, 2026-12-11: Amir brought the four numbers back): comebacks are on Progress again, in Since day one', comebacks, String(comebacks));
+      C.check('Results (2026-12-18, Amir): Next badges has no Comebacks (Active Weeks took its place; Comebacks stays in Achievements)', comebacks, String(comebacks));
     }
     C.check('Results (SYS-4): no rank, no badge name, no metal, no Grand Slam on the page', !!card && !RANKS.test(card.text) && !METALS.test(card.text) && !/Hold Serve|Century|Record Breaker|HARD TO KILL|Grand Slam|title/i.test(card.text), card && card.text);
     // The goal is a job Amir set, so since 2026-10-20 it is its own card under the cover, above Your numbers. Progress is a

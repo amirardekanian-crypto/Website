@@ -1845,6 +1845,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
+closes_on = "2026-12-21"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.full_weeks_4]
 name = "4 Full Weeks"
@@ -1860,6 +1861,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
+closes_on = "2026-12-21"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.full_weeks_12]
 name = "12 Full Weeks"
@@ -1875,6 +1877,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
+closes_on = "2026-12-21"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.full_weeks_26]
 name = "26 Full Weeks"
@@ -1890,6 +1893,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
+closes_on = "2026-12-21"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.full_weeks_row_2]
 name = "2 Full Weeks in a Row"
@@ -1905,6 +1909,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
+closes_on = "2026-12-21"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.full_weeks_row_4]
 name = "4 Full Weeks in a Row"
@@ -1920,6 +1925,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
+closes_on = "2026-12-21"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.full_weeks_row_8]
 name = "8 Full Weeks in a Row"
@@ -1935,6 +1941,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
+closes_on = "2026-12-21"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.court_hours_10]
 name = "10 Hours"
@@ -1951,6 +1958,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
+closes_on = "2026-12-21"   # version 19 (stage174): the combined hours give way to hours per sport (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.court_hours_25]
 name = "25 Hours"
@@ -1967,6 +1975,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
+closes_on = "2026-12-21"   # version 19 (stage174): the combined hours give way to hours per sport (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.court_hours_100]
 name = "100 Hours"
@@ -1983,6 +1992,7 @@ free = false
 origin = "new"
 added_in = 15
 paid_from = "2026-11-25"
+closes_on = "2026-12-21"   # version 19 (stage174): the combined hours give way to hours per sport (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.match_day]
 name = "Match Day"
@@ -2319,6 +2329,7 @@ free = false
 origin = "new"
 added_in = 16
 paid_from = "2026-11-25"
+closes_on = "2026-12-21"   # version 19 (stage174): the 300 Move-minute week is retired forward only (Amir, 2026-12-17); never won for anything reached on or after this day, every award already won stays
 
 [achievement.library_month]
 name = "Library Regular"
@@ -2472,3 +2483,1374 @@ free = false
 origin = "new"
 added_in = 17
 paid_from = "2026-11-25"
+
+
+# ── Version 19 (2026-12-18, stage174): the combined achievements handoff (Amir and Codex, 2026-12-17, option A) ─────────────────────────────
+# Fifteen one-off rewards (the names, requirements and share captions are the approved copy, word for word): six for Steps (a calendar month with 20 goal
+# days, 100 and 365 goal days, 2.5, 5 and 10 million steps), six for Exercise (150 Exercise minutes in 1, 4, 12 and 26 training weeks, gaps allowed;
+# a first 300 and a first 500 week) and three for the Balanced Week (the Steps goal on 5 days and 150 Exercise minutes in the same week, 1, 4 and 12
+# weeks). Each pays once; a goal day is judged against that day's own goal with eligible exercise credit (habit_done, scaled), a step total adds
+# recorded steps from the switch-over (stage169); Exercise and the Balanced Week read the server's week facts (rulebook.toml → [fact.exercise_week],
+# [fact.balanced_week]). paid_from is the boundary day B (D21): anything already reached is won at 0 XP and nobody's XP moves on the day.
+[achievement.steady_steps]
+name = "Steady Steps"
+meaning = "consistency"
+reads = "habit_done"
+test = "month_days"
+habit = "steps"
+at = 20
+rule = "Reach your daily Steps goal on 20 days in one calendar month. They don’t have to be in a row."
+xp = 150
+size = "highlight"
+caption = "20 days on target in one month."
+free = true
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.steps_days_100]
+name = "100 Days of Steps"
+meaning = "consistency"
+reads = "proof"
+test = "proof"
+proof_code = "ev_stepsdays100"
+proof_measure = "daysHit:steps"
+proof_need = 100
+rule = "Reach your daily Steps goal on 100 different days since you started. Gaps are fine."
+xp = 300
+size = "milestone"
+caption = "I hit my Steps goal on 100 days."
+free = true
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.steps_days_365]
+name = "365 Days of Steps"
+meaning = "consistency"
+reads = "proof"
+test = "proof"
+proof_code = "ev_stepsdays365"
+proof_measure = "daysHit:steps"
+proof_need = 365
+rule = "Reach your daily Steps goal on 365 different days since you started. Gaps are fine."
+xp = 750
+size = "milestone"
+caption = "I hit my Steps goal on 365 days."
+free = true
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.steps_total_2_5m]
+name = "2.5 Million Steps"
+meaning = "progress"
+reads = "proof"
+test = "proof"
+proof_code = "ev_steps2_5m"
+proof_measure = "total:steps"
+proof_need = 2500000
+rule = "Reach 2.5 million steps in total. Every month counts towards it."
+xp = 1250
+size = "legend"
+caption = "2.5 million steps and counting."
+free = true
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.steps_total_5m]
+name = "5 Million Steps"
+meaning = "progress"
+reads = "proof"
+test = "proof"
+proof_code = "ev_steps5m"
+proof_measure = "total:steps"
+proof_need = 5000000
+rule = "Reach 5 million steps in total. Every month counts towards it."
+xp = 1500
+size = "legend"
+caption = "5 million steps and counting."
+free = true
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.steps_total_10m]
+name = "10 Million Steps"
+meaning = "progress"
+reads = "proof"
+test = "proof"
+proof_code = "ev_steps10m"
+proof_measure = "total:steps"
+proof_need = 10000000
+rule = "Reach 10 million steps in total. Every month counts towards it."
+xp = 2000
+size = "legend"
+caption = "10 million steps and counting."
+free = true
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.exercise_first_150]
+name = "First 150"
+meaning = "commitment"
+reads = "exercise_week"
+test = "first"
+rule = "Reach 150 Exercise minutes in one training week for the first time."
+xp = 100
+size = "highlight"
+caption = "My first week with 150 Exercise minutes."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.exercise_weeks_4]
+name = "4 Weeks at 150"
+meaning = "commitment"
+reads = "exercise_week"
+test = "total"
+at = 4
+rule = "Reach at least 150 Exercise minutes in each of 4 training weeks. They don’t have to be in a row."
+xp = 200
+size = "highlight"
+caption = "4 weeks with at least 150 Exercise minutes each."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.exercise_weeks_12]
+name = "12 Weeks at 150"
+meaning = "commitment"
+reads = "exercise_week"
+test = "total"
+at = 12
+rule = "Reach at least 150 Exercise minutes in each of 12 training weeks. They don’t have to be in a row."
+xp = 400
+size = "milestone"
+caption = "12 weeks with at least 150 Exercise minutes each."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.exercise_weeks_26]
+name = "26 Weeks at 150"
+meaning = "commitment"
+reads = "exercise_week"
+test = "total"
+at = 26
+rule = "Reach at least 150 Exercise minutes in each of 26 training weeks. They don’t have to be in a row."
+xp = 750
+size = "milestone"
+caption = "26 weeks with at least 150 Exercise minutes each."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.exercise_week_300]
+name = "Twice the Target"
+meaning = "progress"
+reads = "exercise_week"
+test = "week_best"
+field = "mins"
+at = 300
+rule = "Reach 300 Exercise minutes in one training week for the first time."
+xp = 200
+size = "highlight"
+caption = "300 Exercise minutes in one week."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.exercise_week_500]
+name = "500 Club"
+meaning = "progress"
+reads = "exercise_week"
+test = "week_best"
+field = "mins"
+at = 500
+rule = "Reach 500 Exercise minutes in one training week for the first time."
+xp = 300
+size = "milestone"
+caption = "500 Exercise minutes in one week."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.balanced_week_1]
+name = "First Balanced Week"
+meaning = "consistency"
+reads = "balanced_week"
+test = "first"
+rule = "In the same training week, hit your Steps goal on at least 5 days and reach 150 Exercise minutes."
+xp = 50
+size = "win"
+caption = "My first week hitting both goals."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.balanced_weeks_4]
+name = "4 Balanced Weeks"
+meaning = "consistency"
+reads = "balanced_week"
+test = "total"
+at = 4
+rule = "In each of 4 training weeks, hit your Steps goal on at least 5 days and reach 150 Exercise minutes. The weeks can be apart."
+xp = 150
+size = "highlight"
+caption = "I met both goals in 4 training weeks."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.balanced_weeks_12]
+name = "12 Balanced Weeks"
+meaning = "consistency"
+reads = "balanced_week"
+test = "total"
+at = 12
+rule = "In each of 12 training weeks, hit your Steps goal on at least 5 days and reach 150 Exercise minutes. The weeks can be apart."
+xp = 300
+size = "milestone"
+caption = "I met both goals in 12 training weeks."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+
+# ── Version 19 (stage174): hours per sport ─────────────────────────────────────────────────────────────────────────────────────────────────
+# For each sport Court Log names explicitly (never a generic Match, never Other, never gym), the actual minutes logged for it alone, a row saved twice
+# within two minutes counted once: 5, 25, 50, 100, 250, 500 and 1,000 hours (+50, +150, +250, +400, +600, +1,000, +2,000). Tennis and padel are
+# separate. They replace the combined 10, 25 and 100 Hours (closes_on), never stack on the same criterion. D21: a rung already reached before B is
+# won at 0 XP and the progress stays (120 hours of tennis: 5 to 100 won, the next is 250 and pays +600). The cabinet shows a sport once it has been
+# played (get_achievements()). Names and captions are DRAFTS for Amir and Codex: the approved copy covers only the fifteen above.
+[achievement.sport_tennis_5]
+name = "5 Hours of Tennis"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["tennis"]
+at = 300
+rule = "5 hours of tennis logged in Court Log, from your first entry."
+xp = 50
+size = "win"
+caption = "5 hours of tennis on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_tennis_25]
+name = "25 Hours of Tennis"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["tennis"]
+at = 1500
+rule = "25 hours of tennis logged in Court Log, from your first entry."
+xp = 150
+size = "highlight"
+caption = "25 hours of tennis on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_tennis_50]
+name = "50 Hours of Tennis"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["tennis"]
+at = 3000
+rule = "50 hours of tennis logged in Court Log, from your first entry."
+xp = 250
+size = "highlight"
+caption = "50 hours of tennis on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_tennis_100]
+name = "100 Hours of Tennis"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["tennis"]
+at = 6000
+rule = "100 hours of tennis logged in Court Log, from your first entry."
+xp = 400
+size = "milestone"
+caption = "100 hours of tennis on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_tennis_250]
+name = "250 Hours of Tennis"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["tennis"]
+at = 15000
+rule = "250 hours of tennis logged in Court Log, from your first entry."
+xp = 600
+size = "milestone"
+caption = "250 hours of tennis on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_tennis_500]
+name = "500 Hours of Tennis"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["tennis"]
+at = 30000
+rule = "500 hours of tennis logged in Court Log, from your first entry."
+xp = 1000
+size = "legend"
+caption = "500 hours of tennis on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_tennis_1000]
+name = "1,000 Hours of Tennis"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["tennis"]
+at = 60000
+rule = "1,000 hours of tennis logged in Court Log, from your first entry."
+xp = 2000
+size = "legend"
+caption = "1,000 hours of tennis on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_padel_5]
+name = "5 Hours of Padel"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["padel"]
+at = 300
+rule = "5 hours of padel logged in Court Log, from your first entry."
+xp = 50
+size = "win"
+caption = "5 hours of padel on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_padel_25]
+name = "25 Hours of Padel"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["padel"]
+at = 1500
+rule = "25 hours of padel logged in Court Log, from your first entry."
+xp = 150
+size = "highlight"
+caption = "25 hours of padel on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_padel_50]
+name = "50 Hours of Padel"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["padel"]
+at = 3000
+rule = "50 hours of padel logged in Court Log, from your first entry."
+xp = 250
+size = "highlight"
+caption = "50 hours of padel on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_padel_100]
+name = "100 Hours of Padel"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["padel"]
+at = 6000
+rule = "100 hours of padel logged in Court Log, from your first entry."
+xp = 400
+size = "milestone"
+caption = "100 hours of padel on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_padel_250]
+name = "250 Hours of Padel"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["padel"]
+at = 15000
+rule = "250 hours of padel logged in Court Log, from your first entry."
+xp = 600
+size = "milestone"
+caption = "250 hours of padel on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_padel_500]
+name = "500 Hours of Padel"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["padel"]
+at = 30000
+rule = "500 hours of padel logged in Court Log, from your first entry."
+xp = 1000
+size = "legend"
+caption = "500 hours of padel on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_padel_1000]
+name = "1,000 Hours of Padel"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["padel"]
+at = 60000
+rule = "1,000 hours of padel logged in Court Log, from your first entry."
+xp = 2000
+size = "legend"
+caption = "1,000 hours of padel on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_beach_tennis_5]
+name = "5 Hours of Beach Tennis"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["beach_tennis"]
+at = 300
+rule = "5 hours of beach tennis logged in Court Log, from your first entry."
+xp = 50
+size = "win"
+caption = "5 hours of beach tennis on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_beach_tennis_25]
+name = "25 Hours of Beach Tennis"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["beach_tennis"]
+at = 1500
+rule = "25 hours of beach tennis logged in Court Log, from your first entry."
+xp = 150
+size = "highlight"
+caption = "25 hours of beach tennis on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_beach_tennis_50]
+name = "50 Hours of Beach Tennis"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["beach_tennis"]
+at = 3000
+rule = "50 hours of beach tennis logged in Court Log, from your first entry."
+xp = 250
+size = "highlight"
+caption = "50 hours of beach tennis on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_beach_tennis_100]
+name = "100 Hours of Beach Tennis"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["beach_tennis"]
+at = 6000
+rule = "100 hours of beach tennis logged in Court Log, from your first entry."
+xp = 400
+size = "milestone"
+caption = "100 hours of beach tennis on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_beach_tennis_250]
+name = "250 Hours of Beach Tennis"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["beach_tennis"]
+at = 15000
+rule = "250 hours of beach tennis logged in Court Log, from your first entry."
+xp = 600
+size = "milestone"
+caption = "250 hours of beach tennis on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_beach_tennis_500]
+name = "500 Hours of Beach Tennis"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["beach_tennis"]
+at = 30000
+rule = "500 hours of beach tennis logged in Court Log, from your first entry."
+xp = 1000
+size = "legend"
+caption = "500 hours of beach tennis on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_beach_tennis_1000]
+name = "1,000 Hours of Beach Tennis"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["beach_tennis"]
+at = 60000
+rule = "1,000 hours of beach tennis logged in Court Log, from your first entry."
+xp = 2000
+size = "legend"
+caption = "1,000 hours of beach tennis on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_pickleball_5]
+name = "5 Hours of Pickleball"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["pickleball"]
+at = 300
+rule = "5 hours of pickleball logged in Court Log, from your first entry."
+xp = 50
+size = "win"
+caption = "5 hours of pickleball on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_pickleball_25]
+name = "25 Hours of Pickleball"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["pickleball"]
+at = 1500
+rule = "25 hours of pickleball logged in Court Log, from your first entry."
+xp = 150
+size = "highlight"
+caption = "25 hours of pickleball on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_pickleball_50]
+name = "50 Hours of Pickleball"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["pickleball"]
+at = 3000
+rule = "50 hours of pickleball logged in Court Log, from your first entry."
+xp = 250
+size = "highlight"
+caption = "50 hours of pickleball on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_pickleball_100]
+name = "100 Hours of Pickleball"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["pickleball"]
+at = 6000
+rule = "100 hours of pickleball logged in Court Log, from your first entry."
+xp = 400
+size = "milestone"
+caption = "100 hours of pickleball on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_pickleball_250]
+name = "250 Hours of Pickleball"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["pickleball"]
+at = 15000
+rule = "250 hours of pickleball logged in Court Log, from your first entry."
+xp = 600
+size = "milestone"
+caption = "250 hours of pickleball on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_pickleball_500]
+name = "500 Hours of Pickleball"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["pickleball"]
+at = 30000
+rule = "500 hours of pickleball logged in Court Log, from your first entry."
+xp = 1000
+size = "legend"
+caption = "500 hours of pickleball on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_pickleball_1000]
+name = "1,000 Hours of Pickleball"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["pickleball"]
+at = 60000
+rule = "1,000 hours of pickleball logged in Court Log, from your first entry."
+xp = 2000
+size = "legend"
+caption = "1,000 hours of pickleball on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_squash_5]
+name = "5 Hours of Squash"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["squash"]
+at = 300
+rule = "5 hours of squash logged in Court Log, from your first entry."
+xp = 50
+size = "win"
+caption = "5 hours of squash on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_squash_25]
+name = "25 Hours of Squash"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["squash"]
+at = 1500
+rule = "25 hours of squash logged in Court Log, from your first entry."
+xp = 150
+size = "highlight"
+caption = "25 hours of squash on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_squash_50]
+name = "50 Hours of Squash"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["squash"]
+at = 3000
+rule = "50 hours of squash logged in Court Log, from your first entry."
+xp = 250
+size = "highlight"
+caption = "50 hours of squash on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_squash_100]
+name = "100 Hours of Squash"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["squash"]
+at = 6000
+rule = "100 hours of squash logged in Court Log, from your first entry."
+xp = 400
+size = "milestone"
+caption = "100 hours of squash on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_squash_250]
+name = "250 Hours of Squash"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["squash"]
+at = 15000
+rule = "250 hours of squash logged in Court Log, from your first entry."
+xp = 600
+size = "milestone"
+caption = "250 hours of squash on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_squash_500]
+name = "500 Hours of Squash"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["squash"]
+at = 30000
+rule = "500 hours of squash logged in Court Log, from your first entry."
+xp = 1000
+size = "legend"
+caption = "500 hours of squash on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_squash_1000]
+name = "1,000 Hours of Squash"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["squash"]
+at = 60000
+rule = "1,000 hours of squash logged in Court Log, from your first entry."
+xp = 2000
+size = "legend"
+caption = "1,000 hours of squash on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_badminton_5]
+name = "5 Hours of Badminton"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["badminton"]
+at = 300
+rule = "5 hours of badminton logged in Court Log, from your first entry."
+xp = 50
+size = "win"
+caption = "5 hours of badminton on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_badminton_25]
+name = "25 Hours of Badminton"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["badminton"]
+at = 1500
+rule = "25 hours of badminton logged in Court Log, from your first entry."
+xp = 150
+size = "highlight"
+caption = "25 hours of badminton on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_badminton_50]
+name = "50 Hours of Badminton"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["badminton"]
+at = 3000
+rule = "50 hours of badminton logged in Court Log, from your first entry."
+xp = 250
+size = "highlight"
+caption = "50 hours of badminton on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_badminton_100]
+name = "100 Hours of Badminton"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["badminton"]
+at = 6000
+rule = "100 hours of badminton logged in Court Log, from your first entry."
+xp = 400
+size = "milestone"
+caption = "100 hours of badminton on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_badminton_250]
+name = "250 Hours of Badminton"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["badminton"]
+at = 15000
+rule = "250 hours of badminton logged in Court Log, from your first entry."
+xp = 600
+size = "milestone"
+caption = "250 hours of badminton on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_badminton_500]
+name = "500 Hours of Badminton"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["badminton"]
+at = 30000
+rule = "500 hours of badminton logged in Court Log, from your first entry."
+xp = 1000
+size = "legend"
+caption = "500 hours of badminton on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_badminton_1000]
+name = "1,000 Hours of Badminton"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["badminton"]
+at = 60000
+rule = "1,000 hours of badminton logged in Court Log, from your first entry."
+xp = 2000
+size = "legend"
+caption = "1,000 hours of badminton on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_run_5]
+name = "5 Hours of Running"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["run"]
+at = 300
+rule = "5 hours of running logged in Court Log, from your first entry."
+xp = 50
+size = "win"
+caption = "5 hours of running on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_run_25]
+name = "25 Hours of Running"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["run"]
+at = 1500
+rule = "25 hours of running logged in Court Log, from your first entry."
+xp = 150
+size = "highlight"
+caption = "25 hours of running on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_run_50]
+name = "50 Hours of Running"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["run"]
+at = 3000
+rule = "50 hours of running logged in Court Log, from your first entry."
+xp = 250
+size = "highlight"
+caption = "50 hours of running on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_run_100]
+name = "100 Hours of Running"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["run"]
+at = 6000
+rule = "100 hours of running logged in Court Log, from your first entry."
+xp = 400
+size = "milestone"
+caption = "100 hours of running on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_run_250]
+name = "250 Hours of Running"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["run"]
+at = 15000
+rule = "250 hours of running logged in Court Log, from your first entry."
+xp = 600
+size = "milestone"
+caption = "250 hours of running on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_run_500]
+name = "500 Hours of Running"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["run"]
+at = 30000
+rule = "500 hours of running logged in Court Log, from your first entry."
+xp = 1000
+size = "legend"
+caption = "500 hours of running on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_run_1000]
+name = "1,000 Hours of Running"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["run"]
+at = 60000
+rule = "1,000 hours of running logged in Court Log, from your first entry."
+xp = 2000
+size = "legend"
+caption = "1,000 hours of running on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_cycling_5]
+name = "5 Hours of Cycling"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["cycling"]
+at = 300
+rule = "5 hours of cycling logged in Court Log, from your first entry."
+xp = 50
+size = "win"
+caption = "5 hours of cycling on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_cycling_25]
+name = "25 Hours of Cycling"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["cycling"]
+at = 1500
+rule = "25 hours of cycling logged in Court Log, from your first entry."
+xp = 150
+size = "highlight"
+caption = "25 hours of cycling on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_cycling_50]
+name = "50 Hours of Cycling"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["cycling"]
+at = 3000
+rule = "50 hours of cycling logged in Court Log, from your first entry."
+xp = 250
+size = "highlight"
+caption = "50 hours of cycling on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_cycling_100]
+name = "100 Hours of Cycling"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["cycling"]
+at = 6000
+rule = "100 hours of cycling logged in Court Log, from your first entry."
+xp = 400
+size = "milestone"
+caption = "100 hours of cycling on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_cycling_250]
+name = "250 Hours of Cycling"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["cycling"]
+at = 15000
+rule = "250 hours of cycling logged in Court Log, from your first entry."
+xp = 600
+size = "milestone"
+caption = "250 hours of cycling on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_cycling_500]
+name = "500 Hours of Cycling"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["cycling"]
+at = 30000
+rule = "500 hours of cycling logged in Court Log, from your first entry."
+xp = 1000
+size = "legend"
+caption = "500 hours of cycling on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_cycling_1000]
+name = "1,000 Hours of Cycling"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["cycling"]
+at = 60000
+rule = "1,000 hours of cycling logged in Court Log, from your first entry."
+xp = 2000
+size = "legend"
+caption = "1,000 hours of cycling on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_swim_5]
+name = "5 Hours of Swimming"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["swim"]
+at = 300
+rule = "5 hours of swimming logged in Court Log, from your first entry."
+xp = 50
+size = "win"
+caption = "5 hours of swimming on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_swim_25]
+name = "25 Hours of Swimming"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["swim"]
+at = 1500
+rule = "25 hours of swimming logged in Court Log, from your first entry."
+xp = 150
+size = "highlight"
+caption = "25 hours of swimming on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_swim_50]
+name = "50 Hours of Swimming"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["swim"]
+at = 3000
+rule = "50 hours of swimming logged in Court Log, from your first entry."
+xp = 250
+size = "highlight"
+caption = "50 hours of swimming on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_swim_100]
+name = "100 Hours of Swimming"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["swim"]
+at = 6000
+rule = "100 hours of swimming logged in Court Log, from your first entry."
+xp = 400
+size = "milestone"
+caption = "100 hours of swimming on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_swim_250]
+name = "250 Hours of Swimming"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["swim"]
+at = 15000
+rule = "250 hours of swimming logged in Court Log, from your first entry."
+xp = 600
+size = "milestone"
+caption = "250 hours of swimming on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_swim_500]
+name = "500 Hours of Swimming"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["swim"]
+at = 30000
+rule = "500 hours of swimming logged in Court Log, from your first entry."
+xp = 1000
+size = "legend"
+caption = "500 hours of swimming on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_swim_1000]
+name = "1,000 Hours of Swimming"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["swim"]
+at = 60000
+rule = "1,000 hours of swimming logged in Court Log, from your first entry."
+xp = 2000
+size = "legend"
+caption = "1,000 hours of swimming on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_football_5]
+name = "5 Hours of Football"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["football"]
+at = 300
+rule = "5 hours of football logged in Court Log, from your first entry."
+xp = 50
+size = "win"
+caption = "5 hours of football on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_football_25]
+name = "25 Hours of Football"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["football"]
+at = 1500
+rule = "25 hours of football logged in Court Log, from your first entry."
+xp = 150
+size = "highlight"
+caption = "25 hours of football on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_football_50]
+name = "50 Hours of Football"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["football"]
+at = 3000
+rule = "50 hours of football logged in Court Log, from your first entry."
+xp = 250
+size = "highlight"
+caption = "50 hours of football on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_football_100]
+name = "100 Hours of Football"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["football"]
+at = 6000
+rule = "100 hours of football logged in Court Log, from your first entry."
+xp = 400
+size = "milestone"
+caption = "100 hours of football on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_football_250]
+name = "250 Hours of Football"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["football"]
+at = 15000
+rule = "250 hours of football logged in Court Log, from your first entry."
+xp = 600
+size = "milestone"
+caption = "250 hours of football on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_football_500]
+name = "500 Hours of Football"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["football"]
+at = 30000
+rule = "500 hours of football logged in Court Log, from your first entry."
+xp = 1000
+size = "legend"
+caption = "500 hours of football on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"
+
+[achievement.sport_football_1000]
+name = "1,000 Hours of Football"
+meaning = "commitment"
+reads = "activity_done"
+test = "kind_sum"
+kinds = ["football"]
+at = 60000
+rule = "1,000 hours of football logged in Court Log, from your first entry."
+xp = 2000
+size = "legend"
+caption = "1,000 hours of football on record."
+free = false
+origin = "new"
+added_in = 19
+paid_from = "2026-12-21"

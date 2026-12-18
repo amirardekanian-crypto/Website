@@ -103,7 +103,8 @@ ACHIEVEMENT_TESTS = ["first", "proof", "goals", "cycle_all_held", "cycle_by_the_
                       "sum", "kind_first", "kinds_in_cycle", "weeks_running", "days_running", "month_sum", "month_days",
                       # stage131 (#159 phases 2 and 3): Full Moving Month, counts in a month, checked-in weeks in a row, cycles in a row
                       "month_count", "month_all", "weeks_checked_in", "cycles_running",
-                      "week_parts"]   # stage132 (#147 Whole Week)
+                      "week_parts",   # stage132 (#147 Whole Week)
+                      "kind_sum", "week_best"]   # stage174: hours per sport, the best week
 # Rule 18: the keys each test carries, and no others (a stray one is an error).
 TEST_PARAMS = {"first": set(), "proof": {"proof_measure", "proof_need"}, "goals": {"goals"}, "cycle_all_held": set(),
                "cycle_by_the_book": set(), "cycle_with_broken": set(), "runs_together": {"habits", "run"},
@@ -113,9 +114,11 @@ TEST_PARAMS = {"first": set(), "proof": {"proof_measure", "proof_need"}, "goals"
                "sum": {"at"}, "kind_first": {"at", "kinds"}, "kinds_in_cycle": {"at"}, "weeks_running": {"at"}, "days_running": {"at"},
                "month_sum": {"at"}, "month_days": {"at"},
                "month_count": {"at"}, "month_all": {"at"}, "weeks_checked_in": {"at"}, "cycles_running": {"at"},
-               "week_parts": {"at", "each"}}
+               "week_parts": {"at", "each"},
+               "kind_sum": {"at", "kinds"}, "week_best": {"at"}}   # stage174 (week_best also names field, as sum does: check_more_test())
 MORE_TESTS = ["sum", "kind_first", "kinds_in_cycle", "weeks_running", "days_running", "month_sum", "month_days",
-              "month_count", "month_all", "weeks_checked_in", "cycles_running", "week_parts"]   # stage130 / 131 / 132: career_more_key()
+              "month_count", "month_all", "weeks_checked_in", "cycles_running", "week_parts",   # stage130 / 131 / 132: career_more_key()
+              "kind_sum", "week_best"]   # stage174
 # stage99: a test that takes ONE of several keys (clock: finish_before or finish_from, exactly one)
 TEST_ONE_OF = {"clock": {"finish_before", "finish_from"}}
 FACT_TESTS = ["on_dates", "slam_year", "clock"]   # stage99: these three read the finished-session fact (reads = "session_finished")
@@ -134,7 +137,7 @@ MEASURES = ["count", "units", "days"]
 CLOSERS = ["fact", "coach_tick"]
 TOOLS = ["reaction", "commendation", "amirs_pick"]
 SIZE_AUDIENCES = ["athlete", "coach", "crew", "beyond"]
-LIMIT_PER = ["plan_day_week", "week", "cycle"]
+LIMIT_PER = ["plan_day_week", "week", "cycle", "plan_week"]   # stage174: plan_week, the athlete's training week
 # How Proof counts a milestone (hab_bonus_xp()'s measures) and a quest inside a run (its kinds). <habit> is a habit id.
 # "qualify" joined on 2026-10-20 with the ladders (version 10): career_proof_key() has always named it, and the ON TARGET
 # ladder is the first entry to ask for a day on target by itself rather than inside a goals list.
@@ -158,7 +161,8 @@ EXTRA_KEYS = {"tier_name", "mult", "title", "template", "proof_id", "proof_code"
 KNOWN_KEYS = {
     "fact": {"meaning", "xp", "xp_from", "source", "pays_for", "when", "cap", "min_share", "limit", "limit_per",
              "weeks_away", "window_days", "min_gain", "career_only",
-             "line", "mark", "per", "met_floor", "walk_floor", "walk_steps_per_min", "walk_cap", "walk_met"},   # stage127: move_week
+             "line", "mark", "per", "met_floor", "walk_floor", "walk_steps_per_min", "walk_cap", "walk_met",   # stage127: move_week
+             "goal_days"},   # stage174: balanced_week
     "badge": {"name", "meaning", "kind", "counts", "habit", "proof_codes", "caption", "free", "origin", "tiers",
               "retire_at", "starts_at", "superseded_by", "run", "history_twin_counts", "patterns", "qualities", "exclude",
               "paid_from"},   # century carries one on the live catalogue (2026-11-24)
@@ -167,7 +171,8 @@ KNOWN_KEYS = {
                     "retire_at", "starts_at", "superseded_by", "test", "goals", "habits", "run", "at", "groups", "bests",
                     "retests", "away_weeks", "weeks", "proof_measure", "proof_need", "patterns", "qualities", "exclude",
                     "windows", "of", "finish_before", "finish_from", "added_in", "paid_from", "repeats",   # stage99
-                    "kinds", "field", "habit", "each"},   # stage130 / stage132
+                    "kinds", "field", "habit", "each",   # stage130 / stage132
+                    "closes_on"},   # stage174: the day an entry stops being won (forward only)
     "title": {"name", "meaning", "from", "metal", "origin", "template", "proof_id", "retire_at", "superseded_by", "size"},
     "skin": {"name", "from", "origin", "proof_id"},
     "mission": {"name", "slot", "meaning", "asks", "counts", "habit", "measure", "target", "picked_when", "free",
@@ -929,6 +934,16 @@ def check_d21(c, a, w):
             c.error("paid_from is missing: an achievement added in this version pays only for wins from the day it is seeded (D21, rule 22)")
         elif pf is not None and so is not None and pf < so:
             c.error(f"paid_from {a['paid_from']} is before the rulebook's starts_on {w.starts_on}: the seed's back-fill would pay it (D21, rule 22)")
+    # stage174: closes_on, the day an entry stops being won (forward only, D20): a real day, never before the rulebook's starts_on (a close reaches
+    # back into nobody's past), on an entry that already exists in an earlier version (a new entry that closes is an entry nobody should add)
+    if "closes_on" in a:
+        cd, so = real_day(a["closes_on"]), real_day(w.starts_on)
+        if cd is None:
+            c.error(f'closes_on must be a real day, "YYYY-MM-DD" (the first day it is no longer won), found {a["closes_on"]!r} (rule 22)')
+        elif so is not None and cd < so:
+            c.error(f"closes_on {a['closes_on']} is before the rulebook's starts_on {w.starts_on}: it would take back a win already open (D20, rule 22)")
+        if is_int(a.get("added_in")) and version is not None and a["added_in"] == version:
+            c.error("closes_on on an entry added in this version: it would never be won (rule 22)")
 
 
 def check_test(c, a, w):
@@ -1036,7 +1051,7 @@ def check_more_test(c, a, w, test):
         get_number(c, a, "each", gt=0, integer=True)   # Move minutes each part adds (plan; Court Log; walking or the Library)
     if test == "month_all" and reads != "move_week":
         c.error('test "month_all" reads the fact move_week (each plan week of the month, dated its first day) (rule 18)')
-    if "field" in a and (test not in ("sum", "month_sum") or "habit" in a or not (is_text(a["field"]) and SNAKE_CASE.match(a["field"]))):
+    if "field" in a and (test not in ("sum", "month_sum", "week_best") or "habit" in a or not (is_text(a["field"]) and SNAKE_CASE.match(a["field"]))):
         c.error(f'field is a word naming a number in the fact (sum and month_sum, without habit), found {a["field"]!r} (rule 18)')
     if "habit" in a:
         known = list(w.weights or []) + ["custom"]
@@ -1048,7 +1063,11 @@ def check_more_test(c, a, w, test):
             c.error(f"habit {a['habit']!r} is not a habit in [habits.weights] (rule 18)")
     elif test in ("month_sum", "month_days") and reads == "habit_done":
         c.error('reads "habit_done" needs habit: the habit whose month it counts (rule 18)')
-    if test == "kind_first":
+    if test == "kind_sum" and reads != "activity_done":
+        c.error('test "kind_sum" reads the fact activity_done (Court Log, one fact per row) (rule 18)')
+    if test == "week_best" and reads not in ("exercise_week",):
+        c.error('test "week_best" reads a week fact with a number in it: exercise_week (rule 18)')
+    if test in ("kind_first", "kind_sum"):
         k = a.get("kinds")
         if "kinds" in a and not (isinstance(k, list) and k and all(is_text(x) for x in k)):
             c.error(f"kinds must be a non-empty list of activity kinds, found {k!r} (rule 18)")

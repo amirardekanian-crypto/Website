@@ -31,6 +31,9 @@ The decisions behind every line: [`../movement-section1-plan.md`](../movement-se
   tracking is never a zero. An entry from before Court Log (2026-11-21) stays in its kind's total and backdates nothing. A generic Match is never tennis or padel. A record month is its exact first and last day. It pays no XP, has no goal, shows no up or down
   colour and never pops up. Rules and limits: [`../ref/program-app/62-your-weeks.md`](../ref/program-app/62-your-weeks.md) → *Activity history*; checks:
   `scripts/activity-history/sql-check.mjs` (PGlite) and `scripts/headless/activity-history.js`.
+- **The 300 Move-minute week stops paying at the boundary of rulebook version 19** (stage174, LOCAL until released; `career.md` → the approved rewards). Move minutes
+  are still worked out and shown; a week that started before the boundary keeps its 150. Exercise minutes then pay through one-off milestones only (150 in 1, 4, 12
+  and 26 weeks, a 300 and a 500 week) and the Balanced Week (the Steps goal on 5 days and 150 Exercise minutes in one week).
 - **Steps records and comparisons use two kinds of number and never mix them** (Amir and Codex, 2026-12-17; local until released, findings in
   [`../steps-records-findings.md`](../steps-records-findings.md)). **Volume** (averages, trends, best day / training week / month / 7 days, the
   total, the first 28 days from the first recorded session against the latest 28) is the steps the athlete TYPED: never a credit, never scaled to a goal,
