@@ -268,6 +268,9 @@ the principles (their *How to add*).
 - `VOL-13` **A missing machine never bends the programme.**
   - It sat in that story and in /program-edit's Rule 4a without a line of its own.
   - Registered as it was on 2026-09-26 (Amir: yes to numbering the rules that lived only in skills).
+- `VOL-14` **Coming back after a break: 3 sets at most on any exercise, most at 2 or 3.**
+  - 2026-12-19, a returning athlete's restart cycle (in Farsi): *"no exercise above 3 sets, usually 2 or 3 sets; add other exercises if needed. 3 or 4 sets is too much for an athlete who wants to come back to training."*
+  - Saved the same day on his word ("save the rule").
 
 ## Testing
 
