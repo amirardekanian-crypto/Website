@@ -167,6 +167,7 @@ stale copy reached athletes.
 | VOL-11 | A new athlete's first cycle, or a first cycle back after 3+ weeks off, has no weighted exercise under 8 reps. Any retest is 8RM. | design | ✓ |
 | VOL-12 | Small muscles (biceps, triceps) take 6–12 sets a week in a foundation cycle, more in later cycles. | design · edit | |
 | VOL-13 | A missing machine never bends the programme: clear the 10-set floor with what the gym has. | design · edit | |
+| VOL-14 | A first cycle back after 3+ weeks off: no exercise over 3 working sets, most at 2–3; add an exercise instead of a set. | design · edit | |
 
 ### Testing
 | ID | Rule | Stage | Check |
@@ -921,6 +922,7 @@ same ID. Read a rule's story and its history before changing it.
   returning athlete's Cycle 3, after 10 of 20 sessions and then 22 days off.
 - `VOL-12` **Small muscles: 6–12 sets a week in a foundation cycle, more later.** Biceps and triceps sit below the major muscles' 10–20 (VOL-3) because the big pulls and presses already reach them at half a set (VOL-10). Whether the checker should report it is Amir's call at the end of the rule freeze (PRC-25).
 - `VOL-13` **A missing machine never bends the programme.** Clear the 10-set floor with what the gym has and move on (the VOL-10 story, 2026-09-08: *"when the machine is not there, just being able to hit the minimum of 10 sets a week is good"*).
+- `VOL-14` **Coming back after a break: 3 sets at most on any exercise, most at 2 or 3.** Tighter than VOL-8's cap of 4 for the cycle VOL-11 covers (a first cycle back after 3+ weeks off). A muscle that needs more sets gets another exercise, not a fourth set; where that leaves a muscle under VOL-4's floor, it goes on `floor-except:`. The case, 2026-12-19: a returning athlete's restart cycle was drafted with five lifts at 4 sets, and Amir cut every one to 3 or fewer: *"3–4 sets is too much for an athlete coming back to training."*
 
 ## Testing
 - `TST-1` **Light testing only:** derive an estimated 1RM from the heaviest logged set each cycle
