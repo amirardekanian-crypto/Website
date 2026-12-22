@@ -76,11 +76,11 @@
     "One set at a time": "یه ست، یه ست",
     "Reset": "ریست",
     "Reset?": "ریست؟",
-    "Stop here": "همین‌جا تمومش کن",
+    "Stop here": "تموم کردن جلسه",
     "Stop here?": "همین‌جا تمومش کنیم؟",
     "Ask Amir": "از امیر بپرس",
-    "More: Pause, Guided, Reset, Stop here and Ask Amir": "بیشتر: مکث، حالت هدایت‌شده، ریست، تمومش کن و از امیر بپرس",
-    "More: Pause, Reset, Stop here and Ask Amir": "بیشتر: مکث، ریست، تمومش کن و از امیر بپرس",
+    "More: Pause, Guided, Reset, Stop here and Ask Amir": "بیشتر: مکث، حالت هدایت‌شده، ریست، تموم کردن جلسه و از امیر بپرس",
+    "More: Pause, Reset, Stop here and Ask Amir": "بیشتر: مکث، ریست، تموم کردن جلسه و از امیر بپرس",
     "Sets done in this session": "ست‌های انجام‌شده تو این جلسه",
     "Session effort": "شدت جلسه",
     "Notes for Coach (optional)": "یادداشت برای مربی (اختیاری)",
@@ -452,7 +452,7 @@
     ],
     [
       "You're in the middle of Day (\\d+)\\. Finish it first\\. To end it early, tap ⋯ on its bar, then Stop here\\.",
-      "وسط روز {n1} هستی. اول اون رو تموم کن. برای زودتر تموم کردنش، روی ⋯ تو نوارش بزن، بعد «همین‌جا تمومش کن»."
+      "وسط روز {n1} هستی. اول اون رو تموم کن. اگه می‌خوای زودتر تمومش کنی، روی ⋯ تو نوارش بزن، بعد «تموم کردن جلسه»."
     ],
     [
       "Back to Day (\\d+)",
