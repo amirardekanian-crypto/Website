@@ -899,7 +899,8 @@
 // v505: app files changed (2026-12-22): A weight unit picked on an exercise is kept, and a lift new to the athlete opens in their own unit (2026-12-22, Amir: fix it).
 // v506: app files changed (2026-12-22): The Farsi of the session's Stop here button reads as an action, «تموم کردن جلسه», not as advice (2026-12-22, Amir: rename it; Codex approved the Farsi).
 // v507: app files changed (2026-12-22): How hard?
-const CACHE = 'aap-v507';
+// v508: app files changed (2026-12-22): A superset's weight box goes under the movement's name on a 320 px phone, so the name has room (2026-12-22, Amir: fix the kg tag at 320 px too).
+const CACHE = 'aap-v508';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

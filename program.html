@@ -4360,6 +4360,10 @@
     :where(#day-view, .step-scroll, #ws-body) .checklist-item:not(.collapsed):not(.is-prep) .ex-numline .nl-help::after { left: -10px; right: -8px; }
     :where(#day-view, .step-scroll, #ws-body) .ex-rest-bottom .rest-btn { min-width: 0; padding: 0 14px; gap: 8px; }
     :where(#day-view, .step-scroll, #ws-body) .round-wt { width: 58px; }
+    /* A superset's weight box goes under the movement's name and dose: beside it the name had 60 px and broke over four lines
+       ("Machine / Plate- / Loaded / Row"); the box and its unit tag keep their 108 px and 44 px (2026-12-22). */
+    :where(#day-view, .step-scroll, #ws-body) .round-group:not(.is-prep) .round-row-main { grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "l n p" "l d p" "l w p"; }
+    :where(#day-view, .step-scroll, #ws-body) .round-group:not(.is-prep) .round-row-main > .wt-field { grid-row: 3; grid-column: 2; justify-self: start; margin-top: 8px; }
   }
   /* 8. THE FINISH (Centre Court 3/3). One strong green thing at a time: in progress the card is one quiet line (the slim bar's
      line is the progress bar now); ready, the green moves here: a band that says so, then the rating, the note, the WhatsApp

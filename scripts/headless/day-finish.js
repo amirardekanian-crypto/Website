@@ -899,6 +899,8 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
   //    ran past the card and the whole day page scrolled sideways. The keys now take a line of their own when they do not fit. ──
   for (const [w, lang, oneLine] of [[320, 'en', false], [320, 'fa', false], [375, 'fa', false], [414, 'en', true], [414, 'fa', true]]) {
     const P = H.fixture(); P.athlete.lang = lang;
+    P.workouts.days[0].blocks.push({ title: 'Strength', exercises: [{ type: 'circuit', name: 'Row & Press Pair', rx: { rounds: 3, rpe: 8, rest: 90 },
+      items: [{ name: 'Machine Plate-Loaded Row', rx: { reps: 10 } }, { name: 'Dumbbell Bench Press', rx: { reps: 10 } }] }] });
     const { ctx, p } = await openDay(browser, { w, h: 740, prog: P });
     await clock(p); await tickOne(p);
     await H.until(p, () => !!document.querySelector('.ex-set-row.rpe-open .ex-set-rpe')); await H.settle(p);
@@ -912,6 +914,22 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     t.check(`How hard? at ${w} px in ${lang}: the day page does not scroll sideways, the word and the five keys sit inside the band, every key 44 px or wider, `
       + (oneLine ? 'all on one line' : 'the keys on a line of their own'),
       m.sideways === 0 && m.n === 5 && m.inside && m.minKey >= 44 && m.oneLine === oneLine && m.fa === (lang === 'fa'), JSON.stringify(m));
+    // A superset's weight box (2026-12-22, Amir: "fix the kg tag at 320 px too"): beside the box a 320 px phone left the movement's name
+    // 60 px, four broken lines; there the box goes under the name and dose. From 360 px it stays beside them, as before.
+    await p.evaluate(`(() => { const c = ${H.card('Row & Press Pair')}; if (c.classList.contains('collapsed')) toggleExpand(c); c.id = 'pairw'; c.scrollIntoView({ block: 'center' }); })()`);
+    await H.until(p, () => !!document.querySelector('#pairw .wt-field')); await H.settle(p);
+    const s = await p.evaluate(() => {
+      const c = document.getElementById('pairw'), card = c.getBoundingClientRect(), r = e => e.getBoundingClientRect();
+      return [...c.querySelectorAll('.round-row-main')].filter(x => x.querySelector('.wt-field')).map(row => {
+        const n = r(row.querySelector('.round-name')), f = r(row.querySelector('.wt-field')), tg = r(row.querySelector('.circ-unit'));
+        return { nameW: Math.round(n.width), fieldW: Math.round(f.width), tagW: Math.round(tg.width), tagH: Math.round(tg.height), under: f.top >= n.bottom - 1,
+          inCard: f.left >= card.left && f.right <= card.right && n.left >= card.left && n.right <= card.right };
+      }).concat([{ sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }]);
+    });
+    const rows = s.slice(0, -1);
+    t.check(`a superset at ${w} px in ${lang}: each movement's name has 90 px or more, its 108 px weight box and 40 × 44 px unit tag sit inside the card, `
+      + (w < 360 ? 'the box under the name' : 'the box beside the name') + ', no sideways scroll',
+      rows.length === 2 && rows.every(x => x.nameW >= 90 && x.fieldW === 108 && x.tagW >= 40 && x.tagH >= 44 && x.inCard && x.under === (w < 360)) && s[s.length - 1].sideways === 0, JSON.stringify(s));
     t.check(`How hard? at ${w} px in ${lang}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
     await ctx.close();
   }

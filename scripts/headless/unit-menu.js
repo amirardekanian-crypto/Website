@@ -258,7 +258,9 @@ const geo = (p, id) => p.evaluate(i => { const c = document.getElementById(i), h
     await openCard(p, SQ, 'sq');
     const hd = await p.evaluate(() => { const b = document.querySelector('#sq .ex-set-unit'), cs = getComputedStyle(b), h = document.querySelector('#sq .ex-set-header'), af = getComputedStyle(b, '::after');
       return { border: cs.borderTopWidth, h: Math.round(b.getBoundingClientRect().height), headerH: Math.round(h.getBoundingClientRect().height), after: af.content, text: b.textContent, up: cs.textTransform }; });
-    C.check('a set table\'s unit is the column header word with a chevron: no pill border, a 44 px target that does not grow the header row', hd.border === '0px' && hd.h >= 44 && hd.headerH <= 24 && /25BE|▾|▾/.test(hd.after) && hd.text === 'kg' && hd.up === 'uppercase', JSON.stringify(hd));
+    // In lower case like the header's other words (Set, Reps): the redesign's build rule 6 is sentence case, no all-caps labels
+    // (Content/redesign/02-build-rules.md). This check asked for capitals from 2026-10-19 and failed from the redesign until 2026-12-22.
+    C.check('a set table\'s unit is the column header word with a chevron: no pill border, a 44 px target that does not grow the header row, not in capitals', hd.border === '0px' && hd.h >= 44 && hd.headerH <= 24 && /25BE|▾|▾/.test(hd.after) && hd.text === 'kg' && hd.up !== 'uppercase', JSON.stringify(hd));
     C.check('no page errors (Name Tag set table)', !p.errs.length, JSON.stringify(p.errs));
     await ctx.close();
   }
