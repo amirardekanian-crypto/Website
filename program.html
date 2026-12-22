@@ -4143,15 +4143,18 @@
   body[data-dark] :where(#day-view, .step-scroll, #ws-body) :is(.ex-set-check, .row-tick).holding.waiting::after {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.5z' fill='%23F1F2F5'/%3E%3C/svg%3E"); }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-row .ex-set-check.kg-armed::before { border: 2px solid var(--danger); }   /* the weight asks first (kgLooksWrong()) */
-  /* How hard?: a sand band that hangs off its set, a caret up at that set's RPE slot, big keys */
-  :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe { grid-column: 1 / -1; display: none; position: relative; align-items: center; gap: 6px;
+  /* How hard?: a sand band that hangs off its set, a caret up at that set's RPE slot, big keys. The word and the keys share one
+     line while the five keys fit at 44 px; when they do not (a 320 px phone, the wider Farsi word on a 375 px one), the keys
+     move to a line of their own and share its width (2026-12-22: the row ran past the card and the day page scrolled sideways). */
+  :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe { grid-column: 1 / -1; display: none; flex-wrap: wrap; position: relative; align-items: center; gap: 6px;
     margin: 6px calc(-1 * var(--g)) -6px; padding: 10px var(--g) 12px; background: var(--sand); box-shadow: inset 0 -1px 0 var(--hair); }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe::before { content: ''; position: absolute; top: -6px;
     left: calc(100% - var(--g) - var(--c-tick) - var(--c-gap) - var(--c-tag) + 22px); width: 12px; height: 12px; border-radius: 2px 0 0 0; background: var(--sand); transform: rotate(45deg); }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-row.rpe-open .ex-set-rpe { display: flex; }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-row.rpe-open + .ex-set-row { margin-top: 6px; }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-row.rpe-open + .ex-set-row::before { display: none; }
-  :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe-q { display: block; flex: 1 0 auto; min-width: 44px; min-height: 44px; margin-right: 2px; padding: 0; border: 0; background: none;
+  :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe-keys { display: flex; flex: 1 1 calc(5 * 44px + 4 * 6px); justify-content: flex-end; gap: 6px; }
+  :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe-q { display: block; flex: 0 0 auto; min-width: 44px; min-height: 44px; margin-right: 2px; padding: 0; border: 0; background: none;
     text-align: left; white-space: nowrap; cursor: pointer; font: 600 var(--fs-small)/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; color: var(--green-ink);
     text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
   :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe .rpe-btn { flex: 0 1 52px; min-width: 44px; max-width: none; height: 48px; padding: 0; border: 0; border-radius: 10px;
@@ -4340,14 +4343,15 @@
     .step-scroll .ex-log .rpe-row .rpe-btn { flex: 1 1 0; }
   }
 
-  /* 7j. 320 px: the gutter is 16 (--g); the set table narrows its fixed columns so the kg and reps boxes hold "102.5", and
-     How hard? keeps its word on one line beside five 44 px keys. */
+  /* 7j. 320 px: the gutter is 16 (--g); the set table narrows its fixed columns so the kg and reps boxes hold "102.5". How hard?
+     has its word on one line and the five keys on the next (the band's own rule above): the word beside five 44 px keys never
+     fitted the card's 280 px. */
   @media (max-width: 359px) {
     :where(#day-view, .step-scroll, #ws-body) .ex-set-log { --c-set: 32px; --c-tag: 80px; --c-gap: 6px; margin-top: 20px; }
     :where(#day-view, .step-scroll, #ws-body) .ex-set-log .ex-set-row .ex-set-rpetag { padding: 0 9px; }
-    :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe { flex-wrap: nowrap; gap: 4px; padding-left: 8px; padding-right: 8px; }
-    :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe-q { display: block; flex: 1 0 auto; margin-right: 0; }
-    :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe .rpe-btn { flex: 0 0 44px; width: 44px; }
+    :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe { gap: 4px; padding-left: 8px; padding-right: 8px; }
+    :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe-q { margin-right: 0; }
+    :where(#day-view, .step-scroll, #ws-body) .ex-set-rpe-keys { flex-basis: calc(5 * 44px + 4 * 4px); gap: 4px; }
     :where(#day-view, .step-scroll, #ws-body) .ex-set-wlast { left: 0; }
     :where(#day-view, .step-scroll, #ws-body) .lt-ghost { letter-spacing: .3px; padding-left: 0; }
     :where(#day-view, .step-scroll, #ws-body) .ex-how { margin-top: 12px; }
@@ -36379,7 +36383,7 @@ function attachSetLog(card) {
       ${repsBox}
       <button class="ex-set-rpetag" type="button" aria-label="Rate set ${i+1}"></button>
       <button class="ex-set-check" type="button" aria-label="Mark set ${i+1} done as written"></button>
-      <div class="ex-set-rpe"><button type="button" class="ex-set-rpe-q" onclick="event.stopPropagation(); openHelp('rpe')" aria-label="How hard? What effort means">How hard?</button>${rpeBtns}</div>
+      <div class="ex-set-rpe"><button type="button" class="ex-set-rpe-q" onclick="event.stopPropagation(); openHelp('rpe')" aria-label="How hard? What effort means">How hard?</button><span class="ex-set-rpe-keys">${rpeBtns}</span></div>
     </div>`;
   });
   wrap.innerHTML = html;

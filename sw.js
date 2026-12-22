@@ -898,7 +898,8 @@
 // v504: program.html and i18n-fa ?v=165 changed (2026-12-18, stage175, released the same day): what deleting one of your own habits does to its points, said truly (only the last few days' points may change; earlier ones stay).
 // v505: app files changed (2026-12-22): A weight unit picked on an exercise is kept, and a lift new to the athlete opens in their own unit (2026-12-22, Amir: fix it).
 // v506: app files changed (2026-12-22): The Farsi of the session's Stop here button reads as an action, «تموم کردن جلسه», not as advice (2026-12-22, Amir: rename it; Codex approved the Farsi).
-const CACHE = 'aap-v506';
+// v507: app files changed (2026-12-22): How hard?
+const CACHE = 'aap-v507';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

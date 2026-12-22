@@ -894,6 +894,28 @@ const disarm = (p, sel) => p.evaluate(sel => { const b = document.querySelector(
     }
   }
 
+  // ── How hard? stays inside its card on a narrow phone (2026-12-22, Amir: "fix the 320 px sideways scroll on the day page"). The word
+  //    beside five 44 px keys needed more than a 320 px phone's card (in Farsi, more than a 375 px one's): once a set was ticked the row
+  //    ran past the card and the whole day page scrolled sideways. The keys now take a line of their own when they do not fit. ──
+  for (const [w, lang, oneLine] of [[320, 'en', false], [320, 'fa', false], [375, 'fa', false], [414, 'en', true], [414, 'fa', true]]) {
+    const P = H.fixture(); P.athlete.lang = lang;
+    const { ctx, p } = await openDay(browser, { w, h: 740, prog: P });
+    await clock(p); await tickOne(p);
+    await H.until(p, () => !!document.querySelector('.ex-set-row.rpe-open .ex-set-rpe')); await H.settle(p);
+    const m = await p.evaluate(() => {
+      const row = document.querySelector('.ex-set-row.rpe-open .ex-set-rpe'), cs = getComputedStyle(row), r = row.getBoundingClientRect();
+      const lo = r.left + parseFloat(cs.paddingLeft) - 0.5, hi = r.right - parseFloat(cs.paddingRight) + 0.5;
+      const keys = [...row.querySelectorAll('.rpe-btn')].map(b => b.getBoundingClientRect()), q = row.querySelector('.ex-set-rpe-q').getBoundingClientRect();
+      return { sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, n: keys.length, inside: keys.concat([q]).every(k => k.left >= lo && k.right <= hi),
+        minKey: Math.round(Math.min(...keys.map(k => k.width))), oneLine: keys.every(k => k.top < q.bottom - 1), fa: document.documentElement.classList.contains('is-fa') };
+    });
+    t.check(`How hard? at ${w} px in ${lang}: the day page does not scroll sideways, the word and the five keys sit inside the band, every key 44 px or wider, `
+      + (oneLine ? 'all on one line' : 'the keys on a line of their own'),
+      m.sideways === 0 && m.n === 5 && m.inside && m.minKey >= 44 && m.oneLine === oneLine && m.fa === (lang === 'fa'), JSON.stringify(m));
+    t.check(`How hard? at ${w} px in ${lang}: no page errors`, p.errs.length === 0, p.errs.join(' | '));
+    await ctx.close();
+  }
+
   await browser.close();
   const failed = t.report();
   console.log('screenshots: ' + shots);
