@@ -36050,6 +36050,7 @@ function saveSetLogValue(exName, log, day) {
   }
   if (String(day) === 'ws') { _lsRawSet(wsKey('set', wsNm(exName)), JSON.stringify(log)); missRefresh(day); return; }   // a Library session's sets: this phone's, its own
   localStorage.setItem(setLogKey(exName), JSON.stringify(log));
+  homeUnit.memo = null;   // a weight typed may change the athlete's usual unit
   missRefresh(day);
 }
 // A set or a round rating changed on a FINISHED day's card (a typo fixed in the weight box after Done, as kgCheckTicked()
@@ -37666,22 +37667,66 @@ function paintCircuitKg(card) {
 }
 
 // ── THE UNIT BUTTON (Amir, 2026-10-18: "let the client pick what to input: kg, lb, or plates, for a machine with no weight") ──
-// Which unit a card's weight boxes are in: the pick made on this card this visit (card._unit, in memory), else the unit already in
-// today's sets, else last time's (the carried LAST), else the lift's last logged session, else kilograms. So the choice follows the
-// data: pick pounds once and every later session of that lift opens in pounds, on any phone, with nothing else stored.
+// Which unit a card's weight boxes are in: the pick made on this card this visit (card._unit), else the unit already in today's sets,
+// else the pick stored for this exercise (unitPickOf(), since 2026-12-22), else last time's (the carried LAST), else the lift's last
+// logged session, else the athlete's own usual unit (homeUnit()). Pick pounds once and every later session of that lift opens in pounds.
 function cardUnit(card) {
   if (card._unit) return card._unit;
   const name = card.querySelector('.item-name').textContent.trim();
   const log = loadSetLog(logNameOf(card), parseInt(card.dataset.sets, 10) || 1, card.dataset.day);
-  const mine = log.find(s => s.w && weightOf(s.w).n != null) || log.find(s => s.lw && weightOf(s.lw).n != null);
-  if (mine) return weightOf(mine.w && weightOf(mine.w).n != null ? mine.w : mine.lw).unit;
+  const typed = log.find(s => s.w && weightOf(s.w).n != null);
+  if (typed) return weightOf(typed.w).unit;
+  const pick = unitPickOf(name);
+  if (pick) return pick;
+  const last = log.find(s => s.lw && weightOf(s.lw).n != null);
+  if (last) return weightOf(last.lw).unit;
   if (HIST) {
     for (const h of historyFor(name)) {
       const s = ((h.entry && h.entry.sets) || []).find(x => x && x.w && weightOf(x.w).n != null);
       if (s) return weightOf(s.w).unit;
     }
   }
-  return 'kg';
+  return homeUnit();
+}
+// ── A PICKED UNIT IS KEPT (2026-12-22, Amir: "fix it") ──
+// Until now a pick lived only on the card (card._unit), so pounds chosen before a number was typed went back to kg at the next
+// open: a language switch (a reload), or the phone closing the app between sets. Ghazal, an athlete who logs in pounds, lost it.
+// The pick is now stored per exercise name, <id>_unit_<name> = 'kg' | 'lb' | 'plates', and synced like any progress key. The
+// order a card reads its unit in: what is typed today (the weight carries its unit), the pick, last time's weight, the lift's
+// history, then the athlete's own usual unit (homeUnit()), never a flat kg for someone who logs in pounds.
+function unitPickKey(name) { return ATHLETE_ID + '_unit_' + String(name || '').replace(/\s+/g, '_'); }
+function unitPickOf(name) {
+  if (!name) return '';
+  try { const u = localStorage.getItem(unitPickKey(name)); return u === 'kg' || u === 'lb' || u === 'plates' ? u : ''; } catch (e) { return ''; }
+}
+function saveUnitPick(name, unit) {
+  if (!name || !ATHLETE_ID) return;
+  try { localStorage.setItem(unitPickKey(name), uKey(unit)); } catch (e) {}
+  homeUnit.memo = null;
+}
+// The unit this athlete weighs in when a lift has nothing of its own yet: pounds when more of the weights on this phone (today's,
+// last time's, circuits') are in pounds than in kilograms, else kg. Plates are a machine's stack, never a whole athlete's unit.
+// Worked out once and kept until a set's weight or a pick changes it (saveSetLogValue(), saveUnitPick()).
+function homeUnit() {
+  if (homeUnit.memo) return homeUnit.memo;
+  let kg = 0, lb = 0;
+  const count = v => { const u = weightOf(v); if (u.n == null) return; if (u.unit === 'lb') lb++; else if (u.unit === 'kg') kg++; };
+  try {
+    const pre = ATHLETE_ID + '_';
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.indexOf(pre) !== 0) continue;
+      const rel = k.slice(pre.length);
+      if (rel.indexOf('setlog_') === 0) {
+        const a = JSON.parse(localStorage.getItem(k) || '[]');
+        if (Array.isArray(a)) a.forEach(s => { if (s) count(s.w || s.lw || ''); });
+      } else if (rel.indexOf('cwlog_') === 0) {
+        const a = JSON.parse(localStorage.getItem(k) || '[]');
+        if (Array.isArray(a)) a.forEach(w => count(w || ''));
+      }
+    }
+  } catch (e) {}
+  return (homeUnit.memo = lb > kg ? 'lb' : 'kg');
 }
 // The weight to show under LAST for set i (B14, 2026-10-24): what the SERVER's history says the athlete lifted on that set last time,
 // the same source as the ⓘ's Last time and History, so a new phone shows it too. Fewer sets last time: its last weighed set. Nothing in the
@@ -37705,6 +37750,7 @@ function lastText(lw, unit) {
 function setCardUnit(card, unit) {
   card._unit = unit;
   const name = card.querySelector('.item-name').textContent.trim();
+  saveUnitPick(name, unit);   // kept past a reload (2026-12-22): see unitPickKey()
   const total = parseInt(card.dataset.sets, 10) || 1, day = card.dataset.day;
   const cur = loadSetLog(logNameOf(card), total, day);
   let changed = false;
@@ -38047,20 +38093,22 @@ function attachCircuitLog(card) {
 }
 
 // Which unit a circuit's weight boxes are in: the pick made this visit, else the unit already in its stored weights, else the unit it was
-// last logged in (its history), else kg. Like a set's (cardUnit()), it is never stored on its own.
+// last logged in (its history), else the athlete's own usual unit. The pick is stored per circuit, as a set's is (unitPickKey(), 2026-12-22).
 function circuitUnit(card) {
   if (card._unit) return card._unit;
   const name = card.querySelector('.item-name').textContent.trim();
   const g = loadCircuitWeights(cwn(card, name), card.querySelectorAll('.round-wt').length);
   const mine = g.find(x => weightOf(x).n != null);
   if (mine) return weightOf(mine).unit;
+  const pick = unitPickOf(name);
+  if (pick) return pick;
   if (HIST) {
     for (const h of historyFor(name)) {
       const it = ((h.entry && h.entry.items) || []).find(x => x && weightOf(x.w).n != null);
       if (it) return weightOf(it.w).unit;
     }
   }
-  return 'kg';
+  return homeUnit();
 }
 function paintCircuitUnit(card) {
   const u = circuitUnit(card);
@@ -38069,6 +38117,7 @@ function paintCircuitUnit(card) {
 function setCircuitUnit(card, unit) {
   card._unit = unit;
   const name = card.querySelector('.item-name').textContent.trim();
+  saveUnitPick(name, unit);   // kept past a reload (2026-12-22)
   const inputs = card.querySelectorAll('.round-wt');
   const g = loadCircuitWeights(cwn(card, name), inputs.length);
   let changed = false;

@@ -896,7 +896,8 @@
 // v502: app files changed (2026-12-18): The session tick survives a sync with a phone edited more recently, and the OK on the filed-day card; the saved-day news entry is dropped ([no news]).
 // v503: program.html, assets/js/emblems.js ?v=10 and i18n-fa ?v=164 changed (2026-12-18, stage174 / rulebook version 19, released the same day): the approved Steps, Exercise and Balanced Week rewards, the hours of each sport (a Your sports section), the activity day in What training pays, and the cabinet's units and notes for them.
 // v504: program.html and i18n-fa ?v=165 changed (2026-12-18, stage175, released the same day): what deleting one of your own habits does to its points, said truly (only the last few days' points may change; earlier ones stay).
-const CACHE = 'aap-v504';
+// v505: app files changed (2026-12-22): A weight unit picked on an exercise is kept, and a lift new to the athlete opens in their own unit (2026-12-22, Amir: fix it).
+const CACHE = 'aap-v505';
 
 // Pre-cached on install — the minimum needed to open the app offline.
 // The picture cache (step 8b). Its name must NOT start with aap-: activate deletes every aap-* cache that is not CACHE.

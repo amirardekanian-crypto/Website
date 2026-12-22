@@ -301,6 +301,48 @@ const pickUnit = async (p, u, btn = '#sq .ex-set-unit') => {
     await ctx.close();
   }
 
+  // ── 12. A pick is kept past a reload, and a new lift opens in the athlete's own unit (2026-12-22, Amir: "fix it") ──
+  // Ghazal logs in pounds: pounds picked before a number was typed went back to kg at the next open (a language switch is a reload), and every
+  // lift new to her opened in kg, so "80" (pounds) was stored as 80 kg.
+  {
+    const reopen = async (p, lang) => {
+      await p.evaluate(l => localStorage.setItem('aa_lang', l), lang);
+      await p.reload({ waitUntil: 'domcontentloaded' });
+      await H.until(p, () => document.getElementById('loading') && document.getElementById('loading').classList.contains('hidden'), 20000);
+      await H.settle(p);
+    };
+    const { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, prog: H.fixture(), hist: [], seed: { _setlog_Barbell_Back_Squat: EMPTY() }, stub: { library: H.library() } });
+    await openSquat(p);
+    await pickUnit(p, 'lb');
+    const kept = await p.evaluate(() => localStorage.getItem(ATHLETE_ID + '_unit_Barbell_Back_Squat'));
+    await reopen(p, 'fa');
+    await openSquat(p);
+    const fa = await p.evaluate(() => cardUnit(document.getElementById('sq')));
+    await reopen(p, 'en');
+    await openSquat(p);
+    const en = await unit(p);
+    C.check('lb picked with nothing typed is stored, and is still lb after switching to Farsi and back', kept === 'lb' && fa === 'lb' && en === 'lb', JSON.stringify([kept, fa, en]));
+    await p.fill(`${row(0)} .ex-set-weight`, '80');
+    C.check('then a number typed is stored in pounds', (await stored(p))[0] === '80 lb', JSON.stringify(await stored(p)));
+    await ctx.close();
+  }
+  {
+    // An athlete whose weights are mostly pounds opens a lift with nothing of its own: pounds. Mostly kg (or nothing at all): kg.
+    const LB = [0, 1, 2].map(() => ({ w: '', n: '', r: '', d: false, lw: '100 lb' }));
+    const KG = [0, 1, 2].map(() => ({ w: '', n: '', r: '', d: false, lw: '60' }));
+    let { ctx, p } = await H.openProgram(browser, { w: 390, h: 844, prog: H.fixture(), hist: [], seed: { _setlog_Leg_Press: LB, _setlog_Lat_Pulldown: LB, _setlog_Row: KG }, stub: { library: H.library() } });
+    await openSquat(p);
+    C.check('a lift new to an athlete who logs in pounds opens in lb', (await unit(p)) === 'lb', await unit(p));
+    await pickUnit(p, 'kg');
+    C.check('…and a pick of kg on it holds', (await unit(p)) === 'kg' && await p.evaluate(() => localStorage.getItem(ATHLETE_ID + '_unit_Barbell_Back_Squat')) === 'kg', await unit(p));
+    C.check('no page errors (kept pick, usual unit)', !p.errs.length, JSON.stringify(p.errs));
+    await ctx.close();
+    ({ ctx, p } = await H.openProgram(browser, { w: 390, h: 844, prog: H.fixture(), hist: [], seed: { _setlog_Leg_Press: KG, _setlog_Lat_Pulldown: KG, _setlog_Row: LB }, stub: { library: H.library() } }));
+    await openSquat(p);
+    C.check('an athlete who logs mostly in kg: a new lift opens in kg', (await unit(p)) === 'kg', await unit(p));
+    await ctx.close();
+  }
+
   await browser.close();
   process.exit(C.report() ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
